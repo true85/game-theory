@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 4: 혼합전략과 확률적 선택</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow-x:hidden;background:#0a0a1a;color:#e2e8f0;font-family:'Segoe UI','Malgun Gothic',sans-serif;line-height:1.6;min-height:100vh}
+a{color:#fbbf24;text-decoration:none}
+a:hover{text-decoration:underline}
+.back-link{display:inline-block;padding:1rem 2rem;font-size:1rem}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+.container{max-width:960px;margin:0 auto;padding:0 1.5rem 3rem}
+h1{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#fbbf24,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+h2{font-size:1.4rem;color:#fbbf24;margin-bottom:1rem;border-bottom:1px solid #fbbf2444;padding-bottom:0.5rem}
+.card{background:#1e1e3a;border-radius:12px;padding:1.5rem;margin-bottom:2rem;border:1px solid #ffffff10}
+label{font-size:0.9rem;color:#94a3b8}
+.payoff-grid{display:grid;grid-template-columns:auto auto auto;gap:0;margin:1rem auto;width:fit-content;border:1px solid #fbbf2466;border-radius:8px;overflow:hidden}
+.payoff-grid .header{background:#fbbf2422;padding:0.5rem 1rem;text-align:center;font-weight:600;color:#fbbf24;font-size:0.85rem}
+.payoff-grid .corner{background:#fbbf2411}
+.payoff-grid .row-label{background:#fbbf2411;padding:0.5rem 1rem;display:flex;align-items:center;justify-content:center;font-weight:600;color:#fbbf24;font-size:0.85rem}
+.payoff-cell{display:flex;align-items:center;gap:4px;padding:0.5rem;background:#0a0a1a55}
+.payoff-cell input{width:48px;background:#0a0a1a;border:1px solid #ffffff30;border-radius:4px;color:#e2e8f0;text-align:center;padding:4px;font-size:0.95rem}
+.payoff-cell input:focus{outline:none;border-color:#fbbf24}
+.payoff-cell span{color:#94a3b8;font-size:0.85rem}
+.slider-group{margin:1rem 0}
+.slider-group input[type=range]{width:100%;accent-color:#fbbf24;margin:0.3rem 0}
+.slider-label{display:flex;justify-content:space-between;align-items:center}
+.slider-val{font-size:1.1rem;font-weight:700;color:#fbbf24;min-width:50px;text-align:right}
+.result-box{display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:1rem}
+.result-item{flex:1;min-width:140px;background:#0a0a1a;border-radius:8px;padding:1rem;text-align:center;border:1px solid #ffffff10}
+.result-item .label{font-size:0.8rem;color:#94a3b8;margin-bottom:4px}
+.result-item .value{font-size:1.8rem;font-weight:700;color:#fbbf24}
+canvas{width:100%;border-radius:8px;margin-top:1rem;background:#0a0a1a;border:1px solid #ffffff10}
+.btn{background:#fbbf24;color:#0a0a1a;border:none;padding:0.7rem 1.5rem;border-radius:8px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:1rem}
+.btn:hover{background:#f59e0b}
+.steps{margin-top:1rem;background:#0a0a1a;border-radius:8px;padding:1.2rem;border:1px solid #ffffff10;font-size:0.95rem;line-height:1.9;white-space:pre-wrap;font-family:'Segoe UI',monospace}
+.steps .step-title{color:#fbbf24;font-weight:700}
+.steps .eq{color:#a5b4fc}
+.steps .ans{color:#34d399;font-weight:700}
+.steps .warn{color:#f87171;font-weight:700}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="ch03.html">&larr; 이전</a>
+    <a href="ch05.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1>Ch.04 혼합전략과 확률적 선택</h1>
+<p class="subtitle">혼합 비율을 조절하며 기대보수 변화를 관찰하고, 균형 확률을 자동 계산합니다.</p>
+
+<div class="container">
+
+<!-- Section 1 -->
+<div class="card">
+<h2>1. 기대보수 시각화</h2>
+<p style="color:#94a3b8;font-size:0.9rem;margin-bottom:0.5rem">보수 행렬을 편집하고, 슬라이더로 혼합전략 확률을 조정하세요.</p>
+
+<div class="payoff-grid" id="grid1">
+<div class="header corner"></div>
+<div class="header">좌 (q)</div>
+<div class="header">우 (1-q)</div>
+<div class="row-label">상 (p)</div>
+<div class="payoff-cell"><input id="s1a11" type="number" value="2"><span>,</span><input id="s1b11" type="number" value="1"></div>
+<div class="payoff-cell"><input id="s1a12" type="number" value="0"><span>,</span><input id="s1b12" type="number" value="3"></div>
+<div class="row-label">하 (1-p)</div>
+<div class="payoff-cell"><input id="s1a21" type="number" value="1"><span>,</span><input id="s1b21" type="number" value="2"></div>
+<div class="payoff-cell"><input id="s1a22" type="number" value="3"><span>,</span><input id="s1b22" type="number" value="0"></div>
+</div>
+
+<div class="slider-group">
+<div class="slider-label"><label>p (플레이어1이 '상' 선택 확률)</label><span class="slider-val" id="pVal">0.50</span></div>
+<input type="range" id="pSlider" min="0" max="1" step="0.01" value="0.50">
+</div>
+<div class="slider-group">
+<div class="slider-label"><label>q (플레이어2가 '좌' 선택 확률)</label><span class="slider-val" id="qVal">0.50</span></div>
+<input type="range" id="qSlider" min="0" max="1" step="0.01" value="0.50">
+</div>
+
+<div class="result-box">
+<div class="result-item"><div class="label">E[u1]</div><div class="value" id="eu1">-</div></div>
+<div class="result-item"><div class="label">E[u2]</div><div class="value" id="eu2">-</div></div>
+</div>
+
+<canvas id="graph" height="360"></canvas>
+<p style="color:#94a3b8;font-size:0.8rem;margin-top:0.4rem">x축 = p. 파란선: P2가 좌를 택할 때 P1 기대보수. 분홍선: P2가 우를 택할 때 P1 기대보수. 노란 점선: 현재 q 혼합. 초록 점: 무차별 교차점.</p>
+</div>
+
+<!-- Section 2 -->
+<div class="card">
+<h2>2. 혼합전략 균형 계산기</h2>
+<p style="color:#94a3b8;font-size:0.9rem;margin-bottom:0.5rem">보수 행렬을 입력하고 균형을 계산하세요.</p>
+
+<div class="payoff-grid" id="grid2">
+<div class="header corner"></div>
+<div class="header">좌</div>
+<div class="header">우</div>
+<div class="row-label">상</div>
+<div class="payoff-cell"><input id="s2a11" type="number" value="2"><span>,</span><input id="s2b11" type="number" value="1"></div>
+<div class="payoff-cell"><input id="s2a12" type="number" value="0"><span>,</span><input id="s2b12" type="number" value="3"></div>
+<div class="row-label">하</div>
+<div class="payoff-cell"><input id="s2a21" type="number" value="1"><span>,</span><input id="s2b21" type="number" value="2"></div>
+<div class="payoff-cell"><input id="s2a22" type="number" value="3"><span>,</span><input id="s2b22" type="number" value="0"></div>
+</div>
+
+<button class="btn" id="calcBtn">균형 계산</button>
+<div class="steps" id="stepsOut" style="display:none"></div>
+</div>
+
+</div>
+
+<script>
+// --- Section 1 ---
+const $ = id => document.getElementById(id);
+const pSlider = $('pSlider'), qSlider = $('qSlider');
+const pVal = $('pVal'), qVal = $('qVal');
+const eu1El = $('eu1'), eu2El = $('eu2');
+const canvas = $('graph'), ctx = canvas.getContext('2d');
+
+function getS1() {
+  return {
+    a11: +$('s1a11').value, b11: +$('s1b11').value,
+    a12: +$('s1a12').value, b12: +$('s1b12').value,
+    a21: +$('s1a21').value, b21: +$('s1b21').value,
+    a22: +$('s1a22').value, b22: +$('s1b22').value
+  };
+}
+
+function calcExpected(g, p, q) {
+  const eu1 = p*q*g.a11 + p*(1-q)*g.a12 + (1-p)*q*g.a21 + (1-p)*(1-q)*g.a22;
+  const eu2 = p*q*g.b11 + p*(1-q)*g.b12 + (1-p)*q*g.b21 + (1-p)*(1-q)*g.b22;
+  return {eu1, eu2};
+}
+
+function updateSection1() {
+  const p = +pSlider.value, q = +qSlider.value;
+  pVal.textContent = p.toFixed(2);
+  qVal.textContent = q.toFixed(2);
+  const g = getS1();
+  const {eu1, eu2} = calcExpected(g, p, q);
+  eu1El.textContent = eu1.toFixed(3);
+  eu2El.textContent = eu2.toFixed(3);
+  drawGraph(g, p, q);
+}
+
+function drawGraph(g, p, q) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const W = rect.width, H = 360;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.height = H + 'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+
+  const pad = {l:55, r:20, t:20, b:45};
+  const gw = W - pad.l - pad.r, gh = H - pad.t - pad.b;
+
+  // x-axis = p (0..1)
+  // Line A: P2 plays 좌 => E[u1](p) = p*a11 + (1-p)*a21
+  // Line B: P2 plays 우 => E[u1](p) = p*a12 + (1-p)*a22
+  // Line Q: P2 plays mix q => E[u1](p) = p*(q*a11+(1-q)*a12) + (1-p)*(q*a21+(1-q)*a22)
+  const lineL_0 = g.a21, lineL_1 = g.a11;
+  const lineR_0 = g.a22, lineR_1 = g.a12;
+  const lineQ_0 = q*g.a21+(1-q)*g.a22, lineQ_1 = q*g.a11+(1-q)*g.a12;
+
+  const allVals = [lineL_0, lineL_1, lineR_0, lineR_1, lineQ_0, lineQ_1];
+  let yMin = Math.min(...allVals), yMax = Math.max(...allVals);
+  const yPad = (yMax - yMin) * 0.15 || 1;
+  yMin -= yPad; yMax += yPad;
+
+  const toX = v => pad.l + v * gw;
+  const toY = v => pad.t + gh - (v - yMin) / (yMax - yMin) * gh;
+
+  // grid
+  ctx.strokeStyle = '#ffffff15'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const x = toX(i/5);
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t+gh); ctx.stroke();
+    const y = pad.t + gh * i / 5;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l+gw, y); ctx.stroke();
+  }
+
+  // axis labels
+  ctx.fillStyle = '#94a3b8'; ctx.font = '12px Segoe UI';
+  ctx.textAlign = 'center';
+  for (let i = 0; i <= 5; i++) {
+    ctx.fillText((i/5).toFixed(1), toX(i/5), pad.t+gh+18);
+  }
+  ctx.fillText('p', pad.l + gw/2, H - 5);
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let i = 0; i <= 5; i++) {
+    const yv = yMin + (yMax-yMin)*i/5;
+    ctx.fillText(yv.toFixed(1), pad.l-8, toY(yv));
+  }
+
+  function drawLine(y0, y1, color, dash) {
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+    ctx.setLineDash(dash||[]);
+    ctx.beginPath(); ctx.moveTo(toX(0), toY(y0)); ctx.lineTo(toX(1), toY(y1)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  drawLine(lineL_0, lineL_1, '#60a5fa', []);
+  drawLine(lineR_0, lineR_1, '#f472b6', []);
+  drawLine(lineQ_0, lineQ_1, '#fbbf24', [6,4]);
+
+  // intersection of 좌 and 우 lines: p*a11+(1-p)*a21 = p*a12+(1-p)*a22
+  const denom = (g.a11 - g.a21) - (g.a12 - g.a22);
+  if (Math.abs(denom) > 1e-9) {
+    const pStar = (g.a22 - g.a21) / denom;
+    if (pStar >= 0 && pStar <= 1) {
+      const yStar = pStar * g.a11 + (1-pStar) * g.a21;
+      ctx.fillStyle = '#34d399';
+      ctx.beginPath(); ctx.arc(toX(pStar), toY(yStar), 6, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#34d399'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'left';
+      ctx.fillText('p*=' + pStar.toFixed(2), toX(pStar)+10, toY(yStar)-8);
+    }
+  }
+
+  // vertical line at current p
+  ctx.strokeStyle = '#fbbf2488'; ctx.lineWidth = 1.5; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(toX(p), pad.t); ctx.lineTo(toX(p), pad.t+gh); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // current point on q-mix line
+  const curY = p*lineQ_1 + (1-p)*lineQ_0;
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath(); ctx.arc(toX(p), toY(curY), 5, 0, Math.PI*2); ctx.fill();
+
+  // legend
+  const lx = pad.l + 10, ly = pad.t + 14;
+  ctx.font = '12px Segoe UI'; ctx.textAlign = 'left';
+  ctx.fillStyle='#60a5fa'; ctx.fillRect(lx,ly,16,3); ctx.fillText(' P2: 좌', lx+20, ly+4);
+  ctx.fillStyle='#f472b6'; ctx.fillRect(lx,ly+18,16,3); ctx.fillText(' P2: 우', lx+20, ly+22);
+  ctx.strokeStyle='#fbbf24'; ctx.lineWidth=2; ctx.setLineDash([4,3]);
+  ctx.beginPath(); ctx.moveTo(lx,ly+37); ctx.lineTo(lx+16,ly+37); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='#fbbf24'; ctx.fillText(' 현재 q=' + q.toFixed(2) + ' 혼합', lx+20, ly+40);
+}
+
+pSlider.addEventListener('input', updateSection1);
+qSlider.addEventListener('input', updateSection1);
+document.querySelectorAll('#grid1 input').forEach(el => el.addEventListener('input', updateSection1));
+window.addEventListener('resize', updateSection1);
+updateSection1();
+
+// --- Section 2 ---
+function getS2() {
+  return {
+    a11: +$('s2a11').value, b11: +$('s2b11').value,
+    a12: +$('s2a12').value, b12: +$('s2b12').value,
+    a21: +$('s2a21').value, b21: +$('s2b21').value,
+    a22: +$('s2a22').value, b22: +$('s2b22').value
+  };
+}
+
+function fmtNum(n) {
+  return Number.isInteger(n) ? String(n) : n.toFixed(4);
+}
+
+$('calcBtn').addEventListener('click', () => {
+  const g = getS2();
+  const out = $('stepsOut');
+  out.style.display = 'block';
+
+  let html = '';
+
+  // Step 1: Find p* from P2's indifference
+  // P2 indifferent: p*b11+(1-p)*b21 = p*b12+(1-p)*b22
+  html += '<span class="step-title">[ 단계 1 ] P2의 무차별 조건 (p* 계산)</span>\n';
+  html += 'P2가 좌와 우에서 같은 기대보수를 얻으려면:\n';
+  html += '<span class="eq">p\u00B7(' + g.b11 + ') + (1-p)\u00B7(' + g.b21 + ') = p\u00B7(' + g.b12 + ') + (1-p)\u00B7(' + g.b22 + ')</span>\n';
+
+  const lhsP_coeff = g.b11 - g.b21;  // coefficient of p on LHS
+  const lhsP_const = g.b21;          // constant on LHS
+  const rhsP_coeff = g.b12 - g.b22;  // coefficient of p on RHS
+  const rhsP_const = g.b22;          // constant on RHS
+
+  html += '<span class="eq">' + lhsP_coeff + '\u00B7p + ' + lhsP_const + ' = ' + rhsP_coeff + '\u00B7p + ' + rhsP_const + '</span>\n';
+
+  const denomP = lhsP_coeff - rhsP_coeff;
+  const numP = rhsP_const - lhsP_const;
+
+  html += '<span class="eq">(' + lhsP_coeff + ' - ' + rhsP_coeff + ')\u00B7p = ' + rhsP_const + ' - ' + lhsP_const + '</span>\n';
+  html += '<span class="eq">' + denomP + '\u00B7p = ' + numP + '</span>\n';
+
+  let pStar = null;
+  if (Math.abs(denomP) < 1e-12) {
+    html += '<span class="warn">계수가 0이므로 p에 대한 해가 없거나 무한합니다.</span>\n\n';
+  } else {
+    pStar = numP / denomP;
+    html += '<span class="ans">p* = ' + numP + ' / ' + denomP + ' = ' + fmtNum(pStar) + '</span>\n\n';
+  }
+
+  // Step 2: Find q* from P1's indifference
+  // P1 indifferent: q*a11+(1-q)*a12 = q*a21+(1-q)*a22
+  html += '<span class="step-title">[ 단계 2 ] P1의 무차별 조건 (q* 계산)</span>\n';
+  html += 'P1이 상과 하에서 같은 기대보수를 얻으려면:\n';
+  html += '<span class="eq">q\u00B7(' + g.a11 + ') + (1-q)\u00B7(' + g.a12 + ') = q\u00B7(' + g.a21 + ') + (1-q)\u00B7(' + g.a22 + ')</span>\n';
+
+  const lhsQ_coeff = g.a11 - g.a12;
+  const lhsQ_const = g.a12;
+  const rhsQ_coeff = g.a21 - g.a22;
+  const rhsQ_const = g.a22;
+
+  html += '<span class="eq">' + lhsQ_coeff + '\u00B7q + ' + lhsQ_const + ' = ' + rhsQ_coeff + '\u00B7q + ' + rhsQ_const + '</span>\n';
+
+  const denomQ = lhsQ_coeff - rhsQ_coeff;
+  const numQ = rhsQ_const - lhsQ_const;
+
+  html += '<span class="eq">(' + lhsQ_coeff + ' - ' + rhsQ_coeff + ')\u00B7q = ' + rhsQ_const + ' - ' + lhsQ_const + '</span>\n';
+  html += '<span class="eq">' + denomQ + '\u00B7q = ' + numQ + '</span>\n';
+
+  let qStar = null;
+  if (Math.abs(denomQ) < 1e-12) {
+    html += '<span class="warn">계수가 0이므로 q에 대한 해가 없거나 무한합니다.</span>\n\n';
+  } else {
+    qStar = numQ / denomQ;
+    html += '<span class="ans">q* = ' + numQ + ' / ' + denomQ + ' = ' + fmtNum(qStar) + '</span>\n\n';
+  }
+
+  // Step 3: Equilibrium
+  html += '<span class="step-title">[ 단계 3 ] 혼합전략 내쉬 균형</span>\n';
+  if (pStar !== null && qStar !== null && pStar >= -1e-9 && pStar <= 1+1e-9 && qStar >= -1e-9 && qStar <= 1+1e-9) {
+    const pC = Math.max(0, Math.min(1, pStar));
+    const qC = Math.max(0, Math.min(1, qStar));
+    html += '<span class="ans">p* = ' + fmtNum(pC) + ',  q* = ' + fmtNum(qC) + '</span>\n';
+    html += '\uD50C\uB808\uC774\uC5B41: \uC0C1\uC744 ' + (pC*100).toFixed(1) + '%, \uD558\uB97C ' + ((1-pC)*100).toFixed(1) + '%\n';
+    html += '\uD50C\uB808\uC774\uC5B42: \uC88C\uB97C ' + (qC*100).toFixed(1) + '%, \uC6B0\uB97C ' + ((1-qC)*100).toFixed(1) + '%\n\n';
+
+    // Step 4: Expected payoffs
+    html += '<span class="step-title">[ 단계 4 ] 균형에서의 기대보수</span>\n';
+    const {eu1, eu2} = calcExpected(g, pC, qC);
+    html += '<span class="ans">E[u1] = ' + fmtNum(eu1) + '</span>\n';
+    html += '<span class="ans">E[u2] = ' + fmtNum(eu2) + '</span>';
+  } else {
+    html += '<span class="warn">내부 혼합전략 균형 없음</span>\n';
+    if (pStar !== null) html += 'p* = ' + fmtNum(pStar) + ' \u2192 [0,1] 범위 ' + (pStar < 0 || pStar > 1 ? '밖' : '안') + '\n';
+    if (qStar !== null) html += 'q* = ' + fmtNum(qStar) + ' \u2192 [0,1] 범위 ' + (qStar < 0 || qStar > 1 ? '밖' : '안') + '\n';
+    if (pStar === null || qStar === null) html += '\uD1F4\uD654\uB41C \uC870\uAC74\uC73C\uB85C \uB0B4\uBD80 \uADE0\uD615\uC744 \uAD6C\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.';
+  }
+
+  out.innerHTML = html;
+});
+</script>
+</body>
+</html>

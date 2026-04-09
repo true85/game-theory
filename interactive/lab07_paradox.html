@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 07: 유명 역설과 사고실험</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px;line-height:1.6}
+a{color:#ec4899;text-decoration:none}a:hover{text-decoration:underline}
+.back-link{display:inline-block;margin-bottom:20px;font-size:1.1rem}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#ec4899,#db2777);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:24px}
+.tab-btn{background:#1e1e3a;border:2px solid #2a2a5a;color:#ccc;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:0.85rem;transition:all .2s}
+.tab-btn:hover{border-color:#ec4899;color:#fff}
+.tab-btn.active{background:#ec4899;border-color:#ec4899;color:#fff;font-weight:700}
+.game-panel{display:none;max-width:800px;margin:0 auto}
+.game-panel.active{display:block}
+.card{background:#1e1e3a;border-radius:12px;padding:24px;margin-bottom:20px}
+.card h2{color:#ec4899;font-size:1.3rem;margin-bottom:4px}
+.card .eng{color:#888;font-size:0.85rem;margin-bottom:10px}
+.card .insight{color:#bbb;font-size:0.92rem;font-style:italic;border-left:3px solid #ec4899;padding-left:10px;margin-bottom:14px}
+.desc{background:#12122a;border-radius:8px;padding:16px;margin-bottom:16px;font-size:0.92rem;color:#ccc;line-height:1.7}
+.desc h3{color:#ec4899;font-size:1rem;margin-bottom:8px}
+.desc ul{margin-left:18px;margin-top:6px}.desc li{margin-bottom:4px}
+.key-point{background:#ec489915;border:1px solid #ec489940;border-radius:6px;padding:10px 12px;margin-top:10px;color:#f9a8d4}
+.ctrl{background:#12122a;border-radius:8px;padding:20px;margin-bottom:16px}
+.ctrl label{display:block;color:#aaa;font-size:0.9rem;margin-bottom:6px}
+.ctrl input[type=range]{width:100%;accent-color:#ec4899}
+.ctrl .val{text-align:center;font-size:1.4rem;color:#ec4899;font-weight:700;margin:8px 0}
+.ctrl .row{display:flex;gap:16px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.ctrl .row>*{flex:1;min-width:120px}
+.btn{padding:12px 24px;font-size:1rem;font-weight:700;border:2px solid #ec4899;background:transparent;color:#ec4899;border-radius:10px;cursor:pointer;transition:all .2s}
+.btn:hover{background:#ec4899;color:#fff;transform:translateY(-2px)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn-row{display:flex;gap:12px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.result-box{background:#12122a;border-radius:8px;padding:16px;margin-top:16px;text-align:center;min-height:60px}
+.result-box .big{font-size:1.5rem;font-weight:700;color:#ec4899}
+.result-box .detail{color:#aaa;font-size:0.9rem;margin-top:6px}
+.good{color:#6bffb8}.bad{color:#ff6b6b}.neutral{color:#fbbf24}
+.chart-wrap{position:relative;width:100%;max-width:500px;margin:16px auto}
+.chart-wrap canvas{width:100%;height:250px;background:#12122a;border-radius:8px}
+.stat-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.stat{background:#12122a;border-radius:8px;padding:12px 18px;text-align:center;min-width:100px}
+.stat .sv{font-size:1.3rem;font-weight:700;color:#ec4899}.stat .sl{color:#aaa;font-size:0.8rem}
+table.data{width:100%;border-collapse:collapse;font-size:0.9rem;margin:12px 0}
+table.data th,table.data td{border:1px solid #3a3a6a;padding:8px 12px;text-align:center}
+table.data th{background:#2a2a5a;color:#ccc}table.data td{background:#12122a}
+.slider-group{margin-bottom:14px}
+.slider-group .hdr{display:flex;justify-content:space-between;color:#aaa;font-size:0.88rem}
+.reset-btn{display:block;margin:10px auto 0;background:transparent;border:1px solid #555;color:#999;padding:6px 18px;border-radius:6px;cursor:pointer;font-size:0.85rem}
+.reset-btn:hover{border-color:#ec4899;color:#ec4899}
+.loc-bar{height:40px;background:#1a1a3a;border-radius:8px;position:relative;margin:12px 0;overflow:hidden}
+.loc-mark{position:absolute;top:0;height:100%;width:4px;transform:translateX(-50%)}
+.loc-zone{position:absolute;top:0;height:100%;opacity:0.3}
+@media(max-width:640px){
+  body{padding:12px}.tab-btn{padding:7px 10px;font-size:0.78rem}
+  .card{padding:16px}.ctrl{padding:14px}
+  .btn{padding:10px 16px;font-size:0.9rem}
+}
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="lab06_auction.html">&larr; 이전</a>
+    <a href="lab08_behavioral.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1>Lab 07: 유명 역설과 사고실험</h1>
+<p class="subtitle">직관을 배반하는 게임이론의 역설적 상황들을 직접 탐구합니다</p>
+
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+
+<script>
+var GAMES=[
+  {id:'newcomb',name:'뉴컴 문제',eng:"Newcomb's Problem"},
+  {id:'traveler',name:'여행자 딜레마',eng:"Traveler's Dilemma"},
+  {id:'bankrun',name:'자기 실현적 예언',eng:'Self-fulfilling Prophecy (Bank Run)'},
+  {id:'winner',name:'승자의 저주',eng:"Winner's Curse"},
+  {id:'coase',name:'코스 정리',eng:'Coase Theorem'},
+  {id:'pirate',name:'해적 퍼즐',eng:'Pirate Puzzle'},
+  {id:'truel',name:'3인 결투',eng:'Truel'},
+  {id:'cournot',name:'쿠르노 경쟁',eng:'Cournot Competition'},
+  {id:'bertrand',name:'베르트랑 경쟁',eng:'Bertrand Competition'},
+  {id:'hotelling',name:'핫텔링 모델',eng:"Hotelling's Model"}
+];
+
+// Build tabs
+var tabsEl=document.getElementById('tabs');
+GAMES.forEach(function(g,i){
+  var b=document.createElement('button');
+  b.className='tab-btn'+(i===0?' active':'');
+  b.textContent=g.name;
+  b.onclick=function(){switchTab(i)};
+  tabsEl.appendChild(b);
+});
+
+function switchTab(idx){
+  document.querySelectorAll('.tab-btn').forEach(function(b,i){b.classList.toggle('active',i===idx)});
+  document.querySelectorAll('.game-panel').forEach(function(p,i){p.classList.toggle('active',i===idx)});
+}
+
+var panels=document.getElementById('panels');
+
+// ===== 1. NEWCOMB =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel active';
+  div.innerHTML=`
+  <div class="card">
+    <h2>뉴컴 문제</h2><div class="eng">Newcomb's Problem</div>
+    <div class="insight">거의 완벽한 예측자가 있다면, 상자 하나만 가져갈 것인가 둘 다 가져갈 것인가?</div>
+    <div class="desc">
+      <h3>상황 설정</h3>
+      <p>테이블 위에 두 상자가 있습니다.</p>
+      <ul>
+        <li><b>투명 상자</b>: 1만원이 들어있음 (확실)</li>
+        <li><b>불투명 상자</b>: 100만원 또는 0원 (예측자가 결정)</li>
+      </ul>
+      <p>거의 완벽한 예측자가 당신의 선택을 미리 예측했습니다:</p>
+      <ul>
+        <li>불투명 상자만 가져갈 것이라고 예측 → 100만원을 넣어둠</li>
+        <li>둘 다 가져갈 것이라고 예측 → 0원을 넣어둠</li>
+      </ul>
+      <div class="key-point"><b>지배전략 논증</b>: 이미 결정된 상태이므로 둘 다 가져가는 게 항상 +1만원 유리.<br>
+      <b>기대값 논증</b>: 예측자 정확도가 높으면 불투명 상자만 가져가는 게 기대값이 높다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div class="slider-group">
+      <div class="hdr"><span>예측자 정확도</span><span id="nc-acc-v">90%</span></div>
+      <input type="range" min="50" max="100" value="90" id="nc-acc" oninput="ncUpdate()">
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="sv" id="nc-ev1">—</div><div class="sl">불투명만 기대값</div></div>
+      <div class="stat"><div class="sv" id="nc-ev2">—</div><div class="sl">둘 다 기대값</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="ncPlay(1)">불투명 상자만</button>
+      <button class="btn" onclick="ncPlay(2)">둘 다 가져감</button>
+    </div>
+    <div class="result-box" id="nc-result"></div>
+    <div class="stat-row" id="nc-stats" style="display:none">
+      <div class="stat"><div class="sv" id="nc-rounds">0</div><div class="sl">라운드</div></div>
+      <div class="stat"><div class="sv" id="nc-total">0</div><div class="sl">총 수익(만원)</div></div>
+      <div class="stat"><div class="sv" id="nc-avg">0</div><div class="sl">평균 수익</div></div>
+    </div>
+    <button class="reset-btn" onclick="ncReset()">초기화</button>
+  </div>`;
+  panels.appendChild(div);
+  var ncState={rounds:0,total:0};
+  window.ncUpdate=function(){
+    var a=+document.getElementById('nc-acc').value;
+    document.getElementById('nc-acc-v').textContent=a+'%';
+    var p=a/100;
+    var ev1=p*100+(1-p)*0;
+    var ev2=(1-p)*101+p*1;
+    document.getElementById('nc-ev1').textContent=ev1.toFixed(1)+'만';
+    document.getElementById('nc-ev2').textContent=ev2.toFixed(1)+'만';
+  };
+  window.ncPlay=function(choice){
+    var a=+document.getElementById('nc-acc').value/100;
+    var predicted=(choice===1)?
+      (Math.random()<a?1:2):
+      (Math.random()<a?2:1);
+    var opaque=(predicted===1)?100:0;
+    var gain=(choice===1)?opaque:opaque+1;
+    ncState.rounds++;ncState.total+=gain;
+    document.getElementById('nc-stats').style.display='flex';
+    document.getElementById('nc-rounds').textContent=ncState.rounds;
+    document.getElementById('nc-total').textContent=ncState.total;
+    document.getElementById('nc-avg').textContent=(ncState.total/ncState.rounds).toFixed(1)+'만';
+    var r=document.getElementById('nc-result');
+    var cls=gain>=100?'good':gain>0?'neutral':'bad';
+    r.innerHTML=`<div class="big ${cls}">${gain}만원</div>
+      <div class="detail">예측자 판단: "${predicted===1?'불투명만':'둘 다'}" → 불투명 상자에 ${opaque}만원 | 당신: ${choice===1?'불투명만':'둘 다'}</div>`;
+  };
+  window.ncReset=function(){ncState={rounds:0,total:0};document.getElementById('nc-result').innerHTML='';document.getElementById('nc-stats').style.display='none';};
+  ncUpdate();
+})();
+
+// ===== 2. TRAVELER'S DILEMMA =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>여행자 딜레마</h2><div class="eng">Traveler's Dilemma</div>
+    <div class="insight">내시균형은 최소 금액이지만, 실험에서는 대부분 높은 금액을 적는다.</div>
+    <div class="desc">
+      <h3>상황 설정</h3>
+      <p>항공사가 두 여행자에게 파손된 짐의 가치를 2~100 사이에서 적으라고 합니다.</p>
+      <ul>
+        <li>같은 금액 → 둘 다 그 금액을 받음</li>
+        <li>다른 금액 → 낮은 금액 기준, <b>낮게 쓴 사람 +보너스</b>, <b>높게 쓴 사람 -보너스</b></li>
+      </ul>
+      <div class="key-point">보너스가 2일 때, 내시균형은 둘 다 2를 적는 것! 하지만 역진귀납: 100→99→98→...→2.<br>실험에서 사람들은 대부분 97~100을 적습니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div class="slider-group">
+      <div class="hdr"><span>보너스/패널티</span><span id="tv-bonus-v">2</span></div>
+      <input type="range" min="1" max="20" value="2" id="tv-bonus">
+    </div>
+    <div class="slider-group">
+      <div class="hdr"><span>내 청구액</span><span id="tv-claim-v">50</span></div>
+      <input type="range" min="2" max="100" value="50" id="tv-claim" oninput="document.getElementById('tv-claim-v').textContent=this.value">
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="tvPlay()">제출</button>
+    </div>
+    <div class="result-box" id="tv-result"></div>
+    <div class="stat-row" id="tv-stats" style="display:none">
+      <div class="stat"><div class="sv" id="tv-rounds">0</div><div class="sl">라운드</div></div>
+      <div class="stat"><div class="sv" id="tv-total">0</div><div class="sl">총 수익</div></div>
+      <div class="stat"><div class="sv" id="tv-avg">0</div><div class="sl">평균</div></div>
+    </div>
+    <button class="reset-btn" onclick="tvReset()">초기화</button>
+  </div>`;
+  panels.appendChild(div);
+  var tvS={rounds:0,total:0};
+  window.tvPlay=function(){
+    var bonus=+document.getElementById('tv-bonus').value;
+    document.getElementById('tv-bonus-v').textContent=bonus;
+    var my=+document.getElementById('tv-claim').value;
+    // AI: mix of rational and behavioral
+    var opp=Math.random()<0.3?(2+Math.floor(Math.random()*10)):(70+Math.floor(Math.random()*31));
+    var gain;
+    if(my===opp) gain=my;
+    else if(my<opp) gain=my+bonus;
+    else gain=opp-bonus;
+    if(gain<0)gain=0;
+    tvS.rounds++;tvS.total+=gain;
+    document.getElementById('tv-stats').style.display='flex';
+    document.getElementById('tv-rounds').textContent=tvS.rounds;
+    document.getElementById('tv-total').textContent=tvS.total;
+    document.getElementById('tv-avg').textContent=(tvS.total/tvS.rounds).toFixed(1);
+    var cls=gain>=my?'good':gain>0?'neutral':'bad';
+    document.getElementById('tv-result').innerHTML=`<div class="big ${cls}">${gain}</div>
+      <div class="detail">나: ${my} | 상대: ${opp} | ${my===opp?'동일':(my<opp?'내가 낮음 → +'+bonus:'상대가 낮음 → -'+bonus)}</div>`;
+  };
+  window.tvReset=function(){tvS={rounds:0,total:0};document.getElementById('tv-result').innerHTML='';document.getElementById('tv-stats').style.display='none';};
+})();
+
+// ===== 3. BANK RUN =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>자기 실현적 예언: 뱅크런</h2><div class="eng">Self-fulfilling Prophecy (Bank Run)</div>
+    <div class="insight">"은행이 위험하다"는 믿음 자체가 은행을 실제로 위험하게 만든다.</div>
+    <div class="desc">
+      <h3>상황 설정</h3>
+      <p>은행에 예금자 100명이 있습니다. 은행은 장기 투자를 해서 모든 사람이 기다리면 높은 이자를 받습니다.</p>
+      <ul>
+        <li>다수가 유지 → 은행 건전, 높은 이자 (10% 수익)</li>
+        <li>30% 이상 인출 → 은행 유동성 위기 → 나머지도 손실</li>
+        <li>50% 이상 인출 → 은행 파산! 늦게 인출한 사람은 0</li>
+      </ul>
+      <div class="key-point">두 개의 내시균형: (모두 유지 = 좋은 균형) vs (모두 인출 = 나쁜 균형). 기대가 결과를 결정합니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div class="slider-group">
+      <div class="hdr"><span>은행에 대한 시장 신뢰도</span><span id="br-conf-v">70%</span></div>
+      <input type="range" min="0" max="100" value="70" id="br-conf" oninput="document.getElementById('br-conf-v').textContent=this.value+'%'">
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="brPlay(0)">예금 유지</button>
+      <button class="btn" onclick="brPlay(1)">인출</button>
+    </div>
+    <div class="result-box" id="br-result"></div>
+    <div class="stat-row" id="br-stats" style="display:none">
+      <div class="stat"><div class="sv" id="br-rounds">0</div><div class="sl">라운드</div></div>
+      <div class="stat"><div class="sv" id="br-total">0</div><div class="sl">총 수익</div></div>
+    </div>
+    <button class="reset-btn" onclick="brReset()">초기화</button>
+  </div>`;
+  panels.appendChild(div);
+  var brS={rounds:0,total:0};
+  window.brPlay=function(choice){
+    var conf=+document.getElementById('br-conf').value/100;
+    // Each of 99 other depositors withdraws based on inverse of confidence
+    var withdrawers=0;
+    for(var i=0;i<99;i++) if(Math.random()>conf) withdrawers++;
+    if(choice===1) withdrawers++;
+    var totalW=withdrawers;
+    var pct=totalW/100;
+    var gain;
+    if(choice===0){
+      if(pct<0.3) gain=110;
+      else if(pct<0.5) gain=Math.round(110-200*(pct-0.3));
+      else gain=0;
+    } else {
+      if(pct<0.5) gain=100;
+      else gain=Math.round(100*(1-pct)*2);
+    }
+    if(gain<0)gain=0;
+    brS.rounds++;brS.total+=gain;
+    document.getElementById('br-stats').style.display='flex';
+    document.getElementById('br-rounds').textContent=brS.rounds;
+    document.getElementById('br-total').textContent=brS.total;
+    var cls=gain>=100?'good':gain>0?'neutral':'bad';
+    var status=pct<0.3?'건전':pct<0.5?'유동성 위기':'파산!';
+    document.getElementById('br-result').innerHTML=`<div class="big ${cls}">${gain}원</div>
+      <div class="detail">인출률: ${(pct*100).toFixed(0)}% → 은행 상태: <b>${status}</b> | 나: ${choice===0?'유지':'인출'}</div>`;
+  };
+  window.brReset=function(){brS={rounds:0,total:0};document.getElementById('br-result').innerHTML='';document.getElementById('br-stats').style.display='none';};
+})();
+
+// ===== 4. WINNER'S CURSE =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>승자의 저주</h2><div class="eng">Winner's Curse</div>
+    <div class="insight">경매에서 이겼다면, 당신은 과다 지불했을 가능성이 높다.</div>
+    <div class="desc">
+      <h3>상황 설정</h3>
+      <p>유전의 가치를 각 회사가 독립적으로 추정합니다. 실제 가치를 모르지만, 각 추정값은 실제 가치 주위에 분포합니다.</p>
+      <ul>
+        <li>최고가 입찰자가 낙찰</li>
+        <li>낙찰가 > 실제 가치 → 손실!</li>
+        <li>가장 높게 추정한 사람이 이기므로, 낙찰자는 체계적으로 과대 추정한 사람</li>
+      </ul>
+      <div class="key-point">합리적 입찰자는 "내가 이긴다면 내 추정이 가장 높다는 뜻"이라는 조건부 추론을 해야 합니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div class="slider-group">
+      <div class="hdr"><span>경쟁 입찰자 수</span><span id="wc-n-v">5</span></div>
+      <input type="range" min="2" max="20" value="5" id="wc-n" oninput="document.getElementById('wc-n-v').textContent=this.value">
+    </div>
+    <div class="slider-group">
+      <div class="hdr"><span>내 입찰가</span><span id="wc-bid-v">50</span></div>
+      <input type="range" min="1" max="100" value="50" id="wc-bid" oninput="document.getElementById('wc-bid-v').textContent=this.value">
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="wcPlay()">입찰!</button>
+    </div>
+    <div class="result-box" id="wc-result"></div>
+    <div class="stat-row" id="wc-stats" style="display:none">
+      <div class="stat"><div class="sv" id="wc-wins">0</div><div class="sl">낙찰</div></div>
+      <div class="stat"><div class="sv" id="wc-profit">0</div><div class="sl">총 손익</div></div>
+      <div class="stat"><div class="sv" id="wc-rounds">0</div><div class="sl">라운드</div></div>
+    </div>
+    <button class="reset-btn" onclick="wcReset()">초기화</button>
+  </div>`;
+  panels.appendChild(div);
+  var wcS={rounds:0,wins:0,profit:0};
+  window.wcPlay=function(){
+    var n=+document.getElementById('wc-n').value;
+    var myBid=+document.getElementById('wc-bid').value;
+    var trueVal=30+Math.floor(Math.random()*41); // 30~70
+    var bids=[];
+    for(var i=0;i<n;i++) bids.push(Math.max(1,Math.round(trueVal+((Math.random()-0.5)*40))));
+    var maxOpp=Math.max.apply(null,bids);
+    var won=myBid>=maxOpp;
+    var gain=won?(trueVal-myBid):0;
+    wcS.rounds++;if(won)wcS.wins++;wcS.profit+=gain;
+    document.getElementById('wc-stats').style.display='flex';
+    document.getElementById('wc-wins').textContent=wcS.wins;
+    document.getElementById('wc-profit').textContent=wcS.profit;
+    document.getElementById('wc-rounds').textContent=wcS.rounds;
+    var cls=gain>0?'good':gain===0?'neutral':'bad';
+    document.getElementById('wc-result').innerHTML=`<div class="big ${cls}">${won?gain+'원'+(gain<0?' (과다지불!)':''):'미낙찰'}</div>
+      <div class="detail">실제 가치: <b>${trueVal}</b> | 내 입찰: ${myBid} | 최고 경쟁가: ${maxOpp}</div>`;
+  };
+  window.wcReset=function(){wcS={rounds:0,wins:0,profit:0};document.getElementById('wc-result').innerHTML='';document.getElementById('wc-stats').style.display='none';};
+})();
+
+// ===== 5. COASE =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>코스 정리</h2><div class="eng">Coase Theorem</div>
+    <div class="insight">거래비용이 없으면 소유권 배분과 무관하게 협상으로 효율적 결과에 도달한다.</div>
+    <div class="desc">
+      <h3>상황 설정</h3>
+      <p>공장(오염 발생)과 주민(피해) 사이의 외부효과 문제입니다.</p>
+      <ul>
+        <li>공장 이윤: 100 (오염 발생 시)</li>
+        <li>주민 피해: 60</li>
+        <li>사회적 순이익: 100-60 = 40 (가동이 효율적)</li>
+      </ul>
+      <p>거래비용을 슬라이더로 조절하며 협상 결과가 어떻게 변하는지 관찰합니다.</p>
+      <div class="key-point">거래비용=0이면 소유권 배분과 무관하게 효율적 결과 달성. 거래비용이 높으면 비효율 발생.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div class="slider-group">
+      <div class="hdr"><span>거래비용</span><span id="co-tc-v">0</span></div>
+      <input type="range" min="0" max="80" value="0" id="co-tc" oninput="coCalc()">
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="coCalc('factory')">소유권: 공장</button>
+      <button class="btn" onclick="coCalc('resident')">소유권: 주민</button>
+    </div>
+    <div class="result-box" id="co-result"><div class="detail">소유권 배분을 선택하세요</div></div>
+  </div>`;
+  panels.appendChild(div);
+  window.coCalc=function(owner){
+    if(!owner)return;
+    var tc=+document.getElementById('co-tc').value;
+    document.getElementById('co-tc-v').textContent=tc;
+    var factoryProfit=100,damage=60,surplus=factoryProfit-damage;
+    var result,fPay,rPay,efficient;
+    if(owner==='factory'){
+      if(tc<=surplus){
+        var compensation=damage+tc/2;
+        fPay=factoryProfit-0; rPay=-damage;
+        var rBargain=damage+Math.floor((surplus-tc)/2);
+        result=`공장 가동 (효율적). 주민이 ${rBargain}을 받고 합의.`;
+        fPay=factoryProfit-rBargain;rPay=rBargain-damage;efficient=true;
+      } else {
+        result=`거래비용(${tc})이 너무 높아 협상 실패. 공장 가동, 주민 피해 감수.`;
+        fPay=factoryProfit;rPay=-damage;efficient=true;
+      }
+    } else {
+      if(tc<=surplus){
+        var payment=damage+Math.floor((surplus-tc)/2);
+        result=`공장이 ${payment}을 지불하고 가동 (효율적).`;
+        fPay=factoryProfit-payment;rPay=payment-damage;efficient=true;
+      } else {
+        result=`거래비용(${tc})이 너무 높아 협상 실패. 공장 가동 불가!`;
+        fPay=0;rPay=0;efficient=false;
+      }
+    }
+    var social=fPay+rPay;
+    var cls=efficient?'good':'bad';
+    document.getElementById('co-result').innerHTML=`<div class="big ${cls}">${efficient?'효율적':'비효율적'}</div>
+      <div class="detail">${result}<br>공장 순이익: ${fPay} | 주민 순이익: ${rPay} | 사회적 순이익: ${social}</div>`;
+  };
+})();
+
+// ===== 6. PIRATE PUZZLE =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>해적 퍼즐</h2><div class="eng">Pirate Puzzle</div>
+    <div class="insight">5명의 해적이 100개의 금화를 분배 — 역진귀납의 놀라운 결과.</div>
+    <div class="desc">
+      <h3>규칙</h3>
+      <ul>
+        <li>해적 5→4→3→2→1 순서로 분배안을 제안 (5가 선장)</li>
+        <li>과반수(본인 포함) 찬성 시 통과, 아니면 제안자는 바다에 빠지고 다음 해적이 제안</li>
+        <li>모든 해적은 완벽하게 합리적이며, 살아남기 > 돈 > 다른 해적 죽이기 순서로 선호</li>
+      </ul>
+      <div class="key-point">역진귀납 결과: 해적5가 (98, 0, 1, 0, 1) 또는 (98, 0, 0, 1, 1)을 제안하고 통과!</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div style="text-align:center;margin-bottom:12px;color:#aaa">역진귀납 단계별 풀이</div>
+    <div id="pi-steps"></div>
+    <div class="btn-row">
+      <button class="btn" id="pi-btn" onclick="piStep()">다음 단계</button>
+      <button class="reset-btn" onclick="piReset()">처음부터</button>
+    </div>
+  </div>`;
+  panels.appendChild(div);
+  var piStage=0;
+  var piData=[
+    {title:'Step 1: 해적이 1명만 남은 경우 (해적1)',text:'해적1이 혼자 남으면 100개 모두 가져갑니다. 투표 불필요.', alloc:'해적1: 100'},
+    {title:'Step 2: 해적이 2명 남은 경우 (해적2 제안)',text:'해적2가 제안. 과반수=2명 중 1명(자기 자신). 자기가 찬성하면 통과.<br>해적2는 (100, 0)을 제안 — 해적1에게 줄 필요가 없습니다.', alloc:'해적2: 100, 해적1: 0'},
+    {title:'Step 3: 해적 3명 (해적3 제안)',text:'해적3은 3명 중 2명 찬성 필요. 자기 + 1명 더.<br>해적1은 해적2가 제안하면 0을 받으므로, 1만 줘도 찬성합니다.', alloc:'해적3: 99, 해적2: 0, 해적1: 1'},
+    {title:'Step 4: 해적 4명 (해적4 제안)',text:'해적4는 4명 중 2명 찬성 필요. 자기 + 1명 더.<br>해적2는 해적3이 제안하면 0을 받으므로, 1만 줘도 찬성합니다.', alloc:'해적4: 99, 해적3: 0, 해적2: 1, 해적1: 0'},
+    {title:'Step 5: 전체 5명 (해적5=선장 제안)',text:'해적5는 5명 중 3명 찬성 필요. 자기 + 2명 더.<br>해적3과 해적1은 해적4가 제안하면 0을 받으므로, 각각 1만 줘도 찬성합니다!', alloc:'해적5: 98, 해적4: 0, 해적3: 1, 해적2: 0, 해적1: 1'}
+  ];
+  function renderPi(){
+    var html='';
+    for(var i=0;i<piStage;i++){
+      var d=piData[i];
+      html+=`<div style="background:#12122a;border-radius:8px;padding:14px;margin-bottom:10px;border-left:3px solid #ec4899">
+        <div style="color:#ec4899;font-weight:700;margin-bottom:6px">${d.title}</div>
+        <div style="color:#ccc;font-size:0.9rem">${d.text}</div>
+        <div style="color:#fbbf24;font-size:0.9rem;margin-top:6px"><b>분배:</b> ${d.alloc}</div>
+      </div>`;
+    }
+    document.getElementById('pi-steps').innerHTML=html||'<div style="text-align:center;color:#666;padding:20px">버튼을 클릭해 역진귀납을 시작하세요</div>';
+    document.getElementById('pi-btn').textContent=piStage>=5?'완료':'다음 단계 ('+(piStage+1)+'/5)';
+    document.getElementById('pi-btn').disabled=piStage>=5;
+  }
+  window.piStep=function(){if(piStage<5){piStage++;renderPi();}};
+  window.piReset=function(){piStage=0;renderPi();};
+  renderPi();
+})();
+
+// ===== 7. TRUEL =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>3인 결투</h2><div class="eng">Truel</div>
+    <div class="insight">가장 약한 사수가 가장 높은 생존 확률을 가지는 역설.</div>
+    <div class="desc">
+      <h3>상황 설정</h3>
+      <p>세 명의 사수가 돌아가며 한 명을 쏩니다 (A→B→C→A→...).</p>
+      <ul>
+        <li>A: 명중률 30% (최약체)</li>
+        <li>B: 명중률 50%</li>
+        <li>C: 명중률 100% (최강자)</li>
+      </ul>
+      <p>당신은 A입니다. 누구를 먼저 쏘겠습니까?</p>
+      <div class="key-point">A의 최적 전략은 <b>허공에 쏘는 것</b>! B와 C가 서로 싸우게 두고, 살아남은 한 명과 대결하는 게 유리합니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div style="text-align:center;color:#aaa;margin-bottom:12px">당신은 A (명중률 30%). 누구를 쏘겠습니까?</div>
+    <div class="btn-row">
+      <button class="btn" onclick="trPlay('B')">B를 쏜다 (50%)</button>
+      <button class="btn" onclick="trPlay('C')">C를 쏜다 (100%)</button>
+      <button class="btn" onclick="trPlay('air')">허공에 쏜다</button>
+    </div>
+    <div class="result-box" id="tr-result"></div>
+    <div class="stat-row" id="tr-stats" style="display:none">
+      <div class="stat"><div class="sv" id="tr-sim">0</div><div class="sl">시뮬레이션</div></div>
+      <div class="stat"><div class="sv" id="tr-survive">0%</div><div class="sl">A 생존율</div></div>
+    </div>
+    <button class="reset-btn" onclick="trReset()">초기화</button>
+  </div>`;
+  panels.appendChild(div);
+  var trS={sim:0,wins:0};
+  window.trPlay=function(target){
+    var N=1000,wins=0;
+    for(var s=0;s<N;s++){
+      var alive={A:true,B:true,C:true};
+      // A's first shot
+      if(target==='B'&&Math.random()<0.3) alive.B=false;
+      else if(target==='C'&&Math.random()<0.3) alive.C=false;
+      // simulate rest
+      var turn=1; // 0=A,1=B,2=C
+      for(var r=0;r<100;r++){
+        var aliveList=[];
+        if(alive.A)aliveList.push('A');if(alive.B)aliveList.push('B');if(alive.C)aliveList.push('C');
+        if(aliveList.length<=1)break;
+        var shooter=['A','B','C'][turn];
+        if(!alive[shooter]){turn=(turn+1)%3;continue;}
+        var acc=shooter==='A'?0.3:shooter==='B'?0.5:1.0;
+        // Each shooter targets the strongest alive opponent
+        var tgt;
+        if(shooter==='A') tgt=alive.C?'C':(alive.B?'B':null);
+        else if(shooter==='B') tgt=alive.C?'C':(alive.A?'A':null);
+        else tgt=alive.B?'B':(alive.A?'A':null);
+        if(tgt&&Math.random()<acc) alive[tgt]=false;
+        turn=(turn+1)%3;
+      }
+      if(alive.A)wins++;
+    }
+    trS.sim+=N;trS.wins+=wins;
+    document.getElementById('tr-stats').style.display='flex';
+    document.getElementById('tr-sim').textContent=trS.sim;
+    document.getElementById('tr-survive').textContent=(trS.wins/trS.sim*100).toFixed(1)+'%';
+    var rate=(wins/N*100).toFixed(1);
+    var cls=wins/N>0.35?'good':wins/N>0.2?'neutral':'bad';
+    document.getElementById('tr-result').innerHTML=`<div class="big ${cls}">A 생존율: ${rate}%</div>
+      <div class="detail">전략: ${target==='air'?'허공에 쏘기':target+'를 쏘기'} | ${N}회 시뮬레이션</div>`;
+  };
+  window.trReset=function(){trS={sim:0,wins:0};document.getElementById('tr-result').innerHTML='';document.getElementById('tr-stats').style.display='none';};
+})();
+
+// ===== 8. COURNOT =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>쿠르노 경쟁</h2><div class="eng">Cournot Competition</div>
+    <div class="insight">두 기업이 동시에 생산량을 결정 — 과점 시장의 기본 모델.</div>
+    <div class="desc">
+      <h3>상황 설정</h3>
+      <p>역수요 함수: P = 100 - Q (Q = q1 + q2). 한계비용 c = 10.</p>
+      <ul>
+        <li>이윤 = q * (P - c) = q * (90 - q1 - q2)</li>
+        <li>최적반응: q1 = (90 - q2) / 2</li>
+        <li>내시균형: q1 = q2 = 30, P = 40, 이윤 = 각 900</li>
+      </ul>
+      <div class="key-point">독점(Q=45, 이윤=2025) > 쿠르노(Q=60, 이윤=1800) > 완전경쟁(Q=90, 이윤=0)</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div class="slider-group">
+      <div class="hdr"><span>내 생산량 (q1)</span><span id="co-q1-v">30</span></div>
+      <input type="range" min="0" max="90" value="30" id="co-q1" oninput="coUpdate()">
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="sv" id="co-q2">30</div><div class="sl">상대 생산량</div></div>
+      <div class="stat"><div class="sv" id="co-price">40</div><div class="sl">시장 가격</div></div>
+      <div class="stat"><div class="sv" id="co-p1">900</div><div class="sl">내 이윤</div></div>
+      <div class="stat"><div class="sv" id="co-p2">900</div><div class="sl">상대 이윤</div></div>
+    </div>
+    <div class="result-box" id="co-chart-info">
+      <div class="detail">슬라이더를 움직여 생산량을 바꿔보세요. 상대는 최적반응합니다.</div>
+    </div>
+  </div>`;
+  panels.appendChild(div);
+  window.coUpdate=function(){
+    var q1=+document.getElementById('co-q1').value;
+    document.getElementById('co-q1-v').textContent=q1;
+    var q2=Math.max(0,Math.round((90-q1)/2));
+    var P=Math.max(0,100-q1-q2);
+    var p1=q1*Math.max(0,P-10);
+    var p2=q2*Math.max(0,P-10);
+    document.getElementById('co-q2').textContent=q2;
+    document.getElementById('co-price').textContent=P;
+    document.getElementById('co-p1').textContent=p1;
+    document.getElementById('co-p2').textContent=p2;
+    var cls=p1>900?'good':p1===900?'neutral':'bad';
+    var msg=q1===30?'내시균형 생산량입니다!':q1<30?'과소생산 — 상대에게 유리합니다':'과다생산 — 가격 하락으로 이윤 감소';
+    document.getElementById('co-chart-info').innerHTML=`<div class="big ${cls}">${p1}</div><div class="detail">${msg}</div>`;
+  };
+})();
+
+// ===== 9. BERTRAND =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>베르트랑 경쟁</h2><div class="eng">Bertrand Competition</div>
+    <div class="insight">가격 경쟁에서는 두 기업만으로도 완전경쟁 결과가 나오는 역설.</div>
+    <div class="desc">
+      <h3>상황 설정</h3>
+      <p>두 기업이 동일 상품을 팔며 동시에 가격을 결정합니다. 한계비용 c = 10.</p>
+      <ul>
+        <li>낮은 가격의 기업이 전체 수요 독점</li>
+        <li>같은 가격이면 수요를 반씩 나눔</li>
+        <li>수요: Q = 100 - P</li>
+      </ul>
+      <div class="key-point">내시균형: P1 = P2 = 10 (한계비용)! 쿠르노와 달리 두 기업만으로도 이윤이 0이 됩니다.<br>이것이 <b>베르트랑 역설</b> — 현실에서는 제품 차별화, 용량 제한 등으로 완화됩니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div class="slider-group">
+      <div class="hdr"><span>내 가격</span><span id="be-p1-v">55</span></div>
+      <input type="range" min="10" max="100" value="55" id="be-p1" oninput="beUpdate()">
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="sv" id="be-p2">—</div><div class="sl">상대 가격</div></div>
+      <div class="stat"><div class="sv" id="be-pr1">—</div><div class="sl">내 이윤</div></div>
+      <div class="stat"><div class="sv" id="be-pr2">—</div><div class="sl">상대 이윤</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="bePlay()">가격 결정!</button>
+    </div>
+    <div class="result-box" id="be-result"></div>
+    <button class="reset-btn" onclick="beReset()">초기화</button>
+  </div>`;
+  panels.appendChild(div);
+  var beRounds=[];
+  window.beUpdate=function(){
+    document.getElementById('be-p1-v').textContent=document.getElementById('be-p1').value;
+  };
+  window.bePlay=function(){
+    var p1=+document.getElementById('be-p1').value;
+    var p2=Math.max(10,p1-1+Math.floor(Math.random()*3)); // AI slightly undercuts or matches
+    if(Math.random()<0.3) p2=10+Math.floor(Math.random()*5); // sometimes plays NE
+    p2=Math.min(100,Math.max(10,p2));
+    var q1,q2;
+    if(p1<p2){q1=100-p1;q2=0;}
+    else if(p1>p2){q1=0;q2=100-p2;}
+    else{q1=(100-p1)/2;q2=(100-p2)/2;}
+    var pr1=q1*(p1-10),pr2=q2*(p2-10);
+    document.getElementById('be-p2').textContent=p2;
+    document.getElementById('be-pr1').textContent=Math.round(pr1);
+    document.getElementById('be-pr2').textContent=Math.round(pr2);
+    var cls=pr1>pr2?'good':pr1===pr2?'neutral':'bad';
+    var msg=p1===p2?'동일 가격 — 수요 분할':p1<p2?'당신이 더 싸서 수요 독점!':'상대가 더 싸서 수요를 빼앗김';
+    document.getElementById('be-result').innerHTML=`<div class="big ${cls}">${Math.round(pr1)}</div><div class="detail">${msg}</div>`;
+  };
+  window.beReset=function(){document.getElementById('be-result').innerHTML='';document.getElementById('be-p2').textContent='—';document.getElementById('be-pr1').textContent='—';document.getElementById('be-pr2').textContent='—';};
+})();
+
+// ===== 10. HOTELLING =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>핫텔링 모델</h2><div class="eng">Hotelling's Model</div>
+    <div class="insight">해변의 아이스크림 가게 두 곳이 결국 한가운데로 모이는 이유.</div>
+    <div class="desc">
+      <h3>상황 설정</h3>
+      <p>길이 1의 해변에 고객이 균등 분포합니다. 두 가게가 위치를 선택합니다.</p>
+      <ul>
+        <li>고객은 가장 가까운 가게로 감</li>
+        <li>두 가게 사이의 중점에서 고객이 나뉨</li>
+        <li>각 가게의 매출 = 자기 쪽 고객 비율</li>
+      </ul>
+      <div class="key-point">내시균형: 둘 다 0.5(정중앙)에 위치! 사회적으로는 0.25와 0.75가 최적이지만, 각자 중앙으로 이동할 유인이 있습니다.<br>정치에서 후보가 중도로 수렴하는 <b>중위투표자 정리</b>와 같은 원리입니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div class="slider-group">
+      <div class="hdr"><span>내 위치 (가게 A)</span><span id="ho-a-v">0.25</span></div>
+      <input type="range" min="0" max="100" value="25" id="ho-a" oninput="hoUpdate()">
+    </div>
+    <div class="slider-group">
+      <div class="hdr"><span>상대 위치 (가게 B)</span><span id="ho-b-v">0.75</span></div>
+      <input type="range" min="0" max="100" value="75" id="ho-b" oninput="hoUpdate()">
+    </div>
+    <div class="loc-bar" id="ho-bar">
+      <div class="loc-zone" id="ho-zoneA" style="background:#ec4899;left:0"></div>
+      <div class="loc-zone" id="ho-zoneB" style="background:#60a5fa;right:0"></div>
+      <div class="loc-mark" id="ho-markA" style="background:#ec4899"></div>
+      <div class="loc-mark" id="ho-markB" style="background:#60a5fa"></div>
+      <div class="loc-mark" id="ho-mid" style="background:#fbbf24;width:2px;opacity:0.7"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:#666;margin-bottom:12px"><span>0</span><span>0.5</span><span>1</span></div>
+    <div class="stat-row">
+      <div class="stat"><div class="sv" id="ho-sa" style="color:#ec4899">50%</div><div class="sl">A 점유율</div></div>
+      <div class="stat"><div class="sv" id="ho-sb" style="color:#60a5fa">50%</div><div class="sl">B 점유율</div></div>
+    </div>
+    <div class="result-box" id="ho-msg"><div class="detail">슬라이더로 위치를 바꿔보세요</div></div>
+  </div>`;
+  panels.appendChild(div);
+  window.hoUpdate=function(){
+    var a=+document.getElementById('ho-a').value/100;
+    var b=+document.getElementById('ho-b').value/100;
+    document.getElementById('ho-a-v').textContent=a.toFixed(2);
+    document.getElementById('ho-b-v').textContent=b.toFixed(2);
+    var mid,shareA,shareB;
+    if(Math.abs(a-b)<0.001){shareA=0.5;shareB=0.5;mid=a;}
+    else{
+      var left=Math.min(a,b),right=Math.max(a,b);
+      mid=(left+right)/2;
+      if(a<b){shareA=mid;shareB=1-mid;}
+      else{shareA=1-mid;shareB=mid;}
+    }
+    document.getElementById('ho-markA').style.left=(a*100)+'%';
+    document.getElementById('ho-markB').style.left=(b*100)+'%';
+    document.getElementById('ho-mid').style.left=(mid*100)+'%';
+    if(a<=b){
+      document.getElementById('ho-zoneA').style.left='0';
+      document.getElementById('ho-zoneA').style.width=(mid*100)+'%';
+      document.getElementById('ho-zoneB').style.left=(mid*100)+'%';
+      document.getElementById('ho-zoneB').style.width=((1-mid)*100)+'%';
+    } else {
+      document.getElementById('ho-zoneB').style.left='0';
+      document.getElementById('ho-zoneB').style.width=(mid*100)+'%';
+      document.getElementById('ho-zoneA').style.left=(mid*100)+'%';
+      document.getElementById('ho-zoneA').style.width=((1-mid)*100)+'%';
+    }
+    document.getElementById('ho-sa').textContent=(shareA*100).toFixed(1)+'%';
+    document.getElementById('ho-sb').textContent=(shareB*100).toFixed(1)+'%';
+    var isNE=Math.abs(a-0.5)<0.02&&Math.abs(b-0.5)<0.02;
+    var isOpt=Math.abs(a-0.25)<0.03&&Math.abs(b-0.75)<0.03||Math.abs(a-0.75)<0.03&&Math.abs(b-0.25)<0.03;
+    var msg=isNE?'내시균형! 둘 다 중앙에 위치. 고객 이동거리는 최대.':isOpt?'사회적 최적! 고객 평균 이동거리 최소.':'A가 중앙 쪽으로 이동하면 점유율 증가 가능';
+    document.getElementById('ho-msg').innerHTML=`<div class="detail">${msg}</div>`;
+  };
+  hoUpdate();
+})();
+</script>
+</body>
+</html>

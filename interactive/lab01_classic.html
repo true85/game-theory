@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 01: 클래식 2인 게임</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px;line-height:1.6}
+a{color:#f97316;text-decoration:none}a:hover{text-decoration:underline}
+.back-link{display:inline-block;margin-bottom:20px;font-size:1.1rem}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#f97316,#ea580c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:24px}
+.tab-btn{background:#1e1e3a;border:2px solid #2a2a5a;color:#ccc;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:0.9rem;transition:all .2s}
+.tab-btn:hover{border-color:#f97316;color:#fff}
+.tab-btn.active{background:#f97316;border-color:#f97316;color:#fff;font-weight:700}
+.game-panel{display:none}.game-panel.active{display:block}
+.game-card{background:#1e1e3a;border-radius:12px;padding:24px;max-width:780px;margin:0 auto 24px}
+.game-title{font-size:1.4rem;color:#f97316;margin-bottom:4px;font-weight:700}
+.game-eng{font-size:0.85rem;color:#888;margin-bottom:10px}
+.game-insight{color:#bbb;font-size:0.92rem;margin-bottom:14px;font-style:italic;border-left:3px solid #f97316;padding-left:10px}
+.desc-section{background:#12122a;border-radius:8px;padding:16px;margin-bottom:18px;font-size:0.92rem;color:#ccc;line-height:1.7}
+.desc-section h3{color:#f97316;font-size:1rem;margin-bottom:8px}
+.desc-section ul{margin-left:18px;margin-top:6px}
+.desc-section li{margin-bottom:4px}
+.desc-section .key-point{background:#f9731615;border:1px solid #f9731640;border-radius:6px;padding:10px 12px;margin-top:10px;color:#fbbf24}
+.matrix-wrap{overflow-x:auto;margin-bottom:20px}
+.matrix{border-collapse:collapse;margin:0 auto;font-size:0.95rem}
+.matrix th,.matrix td{border:1px solid #3a3a6a;padding:10px 16px;text-align:center;min-width:90px}
+.matrix th{background:#2a2a5a;color:#ccc;font-weight:600}
+.matrix td{background:#12122a;transition:background .3s,transform .3s}
+.matrix td.highlight{background:#f9731633;outline:2px solid #f97316;transform:scale(1.05);z-index:1;position:relative}
+.matrix .corner{background:#1e1e3a}
+.matrix .row-head{background:#2a2a5a;color:#ccc;font-weight:600}
+.p1{color:#60a5fa}.p2{color:#34d399}
+.choice-area{display:flex;gap:16px;justify-content:center;margin:20px 0}
+.choice-btn{flex:1;max-width:220px;padding:16px 10px;font-size:1.15rem;font-weight:700;border:2px solid #f97316;background:transparent;color:#f97316;border-radius:10px;cursor:pointer;transition:all .2s}
+.choice-btn:hover:not(:disabled){background:#f97316;color:#fff;transform:translateY(-2px)}
+.choice-btn:disabled{opacity:.4;cursor:default}
+.result-area{text-align:center;min-height:70px;margin:16px 0}
+.result-text{font-size:1.1rem;opacity:0;transition:opacity .5s}
+.result-text.show{opacity:1}
+.result-text .my-score{color:#6bffb8}.result-text .opp-score{color:#ff6b6b}
+.score-bar{display:flex;justify-content:center;gap:24px;margin:12px 0;font-size:0.95rem}
+.score-bar span{padding:6px 14px;background:#12122a;border-radius:6px}
+.score-bar .label{color:#aaa}
+.reset-btn{display:block;margin:10px auto 0;background:transparent;border:1px solid #555;color:#999;padding:6px 18px;border-radius:6px;cursor:pointer;font-size:0.85rem}
+.reset-btn:hover{border-color:#f97316;color:#f97316}
+.ne-badge{display:inline-block;background:#f9731630;color:#f97316;border-radius:4px;padding:2px 8px;font-size:0.78rem;font-weight:600;margin-left:6px}
+.compare-section{max-width:960px;margin:40px auto 20px}
+.compare-section h2{text-align:center;color:#f97316;margin-bottom:16px;font-size:1.3rem}
+.compare-table{width:100%;border-collapse:collapse;font-size:0.85rem}
+.compare-table th,.compare-table td{border:1px solid #3a3a6a;padding:10px 12px;text-align:center}
+.compare-table th{background:#2a2a5a;color:#ccc;font-weight:600}
+.compare-table td{background:#12122a}
+.compare-table tr:hover td{background:#1e1e3a}
+.compare-table td:first-child{color:#f97316;font-weight:600;text-align:left}
+@media(max-width:640px){
+  body{padding:12px}
+  .tab-btn{padding:7px 10px;font-size:0.8rem}
+  .game-card{padding:16px}
+  .choice-btn{padding:12px 8px;font-size:1rem}
+  .matrix th,.matrix td{padding:7px 10px;min-width:70px;font-size:0.85rem}
+  .compare-table{font-size:0.78rem}
+  .compare-table th,.compare-table td{padding:7px 8px}
+}
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="lab02_sequential.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1>Lab 01: 클래식 2인 게임</h1>
+<p class="subtitle">8가지 대표 동시 게임을 AI와 대전하며 전략적 구조의 차이를 체험합니다</p>
+
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+
+<div class="compare-section">
+  <h2>8가지 게임 비교</h2>
+  <table class="compare-table">
+    <thead>
+      <tr><th>게임</th><th>지배전략</th><th>내시균형</th><th>핵심 갈등</th><th>파레토 효율?</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>죄수의 딜레마</td><td>배신</td><td>(배신,배신)</td><td>개인 합리성 vs 집단 최적</td><td>NE가 비효율</td></tr>
+      <tr><td>치킨</td><td>없음</td><td>2개 비대칭</td><td>양보 vs 벼랑끝</td><td>NE는 효율적</td></tr>
+      <tr><td>사슴사냥</td><td>없음</td><td>2개 대칭</td><td>신뢰 기반 협력 vs 안전</td><td>보수 지배 NE 존재</td></tr>
+      <tr><td>성별전쟁</td><td>없음</td><td>2개 비대칭</td><td>조정 + 분배 갈등</td><td>NE는 효율적</td></tr>
+      <tr><td>매-비둘기</td><td>없음</td><td>2개 비대칭</td><td>강경 vs 양보 (진화)</td><td>NE는 효율적</td></tr>
+      <tr><td>매칭 페니</td><td>없음</td><td>혼합전략만</td><td>순수 경쟁 (제로섬)</td><td>해당 없음</td></tr>
+      <tr><td>데드락</td><td>배신</td><td>(배신,배신)</td><td>딜레마 없음 — 배신이 최선</td><td>NE가 효율적</td></tr>
+      <tr><td>화합</td><td>협력</td><td>(협력,협력)</td><td>갈등 없음 — 협력이 최선</td><td>NE가 효율적</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+const GAMES = [
+  {
+    id:'pd', name:'죄수의 딜레마', eng:'Prisoner\'s Dilemma',
+    insight:'둘 다 협력하면 좋지만, 각자 배반이 유리해서 결국 공멸하는 사회적 딜레마의 원형.',
+    desc:`<h3>상황 설정</h3>
+<p>두 용의자가 따로 심문받습니다. 각자 <b>협력(묵비권)</b> 또는 <b>배신(자백)</b>을 선택합니다.</p>
+<ul>
+<li>둘 다 협력 → 가벼운 형벌 (3, 3)</li>
+<li>한쪽만 배신 → 배신자 석방, 협력자 중형 (5, 0) 또는 (0, 5)</li>
+<li>둘 다 배신 → 보통 형벌 (1, 1)</li>
+</ul>
+<h3>핵심 분석</h3>
+<p>배신이 <b>지배전략</b>입니다. 상대가 뭘 하든 배신이 더 유리합니다. 하지만 둘 다 배신하면 (1,1)로, 둘 다 협력한 (3,3)보다 나쁩니다.</p>
+<div class="key-point">내시균형 (배신, 배신)이 파레토 비효율적 — 이것이 "딜레마"의 핵심입니다.</div>`,
+    labels:['협력','배신'], oppLabels:['협력','배신'],
+    payoffs:[[[3,3],[0,5]],[[5,0],[1,1]]],
+    ne:'(배신, 배신)',
+    ai:function(){ return 1; }
+  },
+  {
+    id:'chicken', name:'치킨 게임', eng:'Chicken Game',
+    insight:'두 차가 정면 돌진 — 먼저 비키면 겁쟁이, 둘 다 안 비키면 충돌.',
+    desc:`<h3>상황 설정</h3>
+<p>두 운전자가 서로를 향해 돌진합니다. 각자 <b>양보(핸들 꺾기)</b> 또는 <b>강경(직진)</b>을 선택합니다.</p>
+<ul>
+<li>둘 다 양보 → 무승부, 체면 유지 (3, 3)</li>
+<li>한쪽만 강경 → 강경한 쪽 승리, 양보한 쪽 굴욕 (4, 2) 또는 (2, 4)</li>
+<li>둘 다 강경 → 충돌! 최악의 결과 (0, 0)</li>
+</ul>
+<h3>핵심 분석</h3>
+<p>지배전략이 없습니다. 상대가 강경이면 나는 양보가 낫고, 상대가 양보면 나는 강경이 낫습니다. 내시균형이 2개 (양보,강경)과 (강경,양보) 존재합니다.</p>
+<div class="key-point">쿠바 미사일 위기, 노사 협상 등 벼랑끝 전술(brinkmanship)의 모델입니다.</div>`,
+    labels:['양보','강경'], oppLabels:['양보','강경'],
+    payoffs:[[[3,3],[2,4]],[[4,2],[0,0]]],
+    ne:'(양보,강경) 또는 (강경,양보)',
+    ai:function(){ return Math.random()<0.5?0:1; }
+  },
+  {
+    id:'stag', name:'사슴사냥', eng:'Stag Hunt',
+    insight:'함께 사슴 잡으면 대박, 혼자 토끼 잡으면 안전 — 신뢰의 문제.',
+    desc:`<h3>상황 설정</h3>
+<p>두 사냥꾼이 협력하여 <b>사슴</b>을 잡거나, 각자 <b>토끼</b>를 잡을 수 있습니다.</p>
+<ul>
+<li>둘 다 사슴 → 큰 보상 (4, 4)</li>
+<li>한쪽만 사슴 → 사슴 실패, 토끼꾼은 성공 (0, 3) 또는 (3, 0)</li>
+<li>둘 다 토끼 → 각자 작은 보상 (3, 3)</li>
+</ul>
+<h3>핵심 분석</h3>
+<p>내시균형이 2개: (사슴,사슴)은 <b>보수 지배</b>(payoff dominant), (토끼,토끼)는 <b>위험 지배</b>(risk dominant). 상대를 신뢰할 수 있느냐가 핵심입니다.</p>
+<div class="key-point">국제 협력, 기술 표준 채택, 팀 프로젝트에서의 신뢰 문제를 모델링합니다.</div>`,
+    labels:['사슴','토끼'], oppLabels:['사슴','토끼'],
+    payoffs:[[[4,4],[0,3]],[[3,0],[3,3]]],
+    ne:'(사슴,사슴) 또는 (토끼,토끼)',
+    ai:function(){ return Math.random()<0.5?0:1; }
+  },
+  {
+    id:'bos', name:'성별 전쟁', eng:'Battle of the Sexes',
+    insight:'커플이 함께 가는 게 중요하지만, 어디로 갈지는 의견이 다르다.',
+    desc:`<h3>상황 설정</h3>
+<p>커플이 데이트 장소를 정합니다. A는 <b>영화</b>를, B는 <b>축구</b>를 선호하지만, 따로 가면 둘 다 불행합니다.</p>
+<ul>
+<li>둘 다 영화 → A 더 행복 (3, 2)</li>
+<li>둘 다 축구 → B 더 행복 (2, 3)</li>
+<li>따로따로 → 둘 다 불행 (0, 0)</li>
+</ul>
+<h3>핵심 분석</h3>
+<p><b>조정 문제 + 분배 갈등</b>이 결합됩니다. 함께 가는 것 자체가 중요하지만, 누가 양보하느냐의 문제가 남습니다.</p>
+<div class="key-point">기술 표준 경쟁(VHS vs 베타맥스), 교통 규칙(좌측/우측통행) 등 조정 문제의 모델입니다.</div>`,
+    labels:['영화','축구'], oppLabels:['영화','축구'],
+    payoffs:[[[3,2],[0,0]],[[0,0],[2,3]]],
+    ne:'(영화,영화) 또는 (축구,축구)',
+    ai:function(){ return Math.random()<0.5?0:1; }
+  },
+  {
+    id:'hd', name:'매-비둘기 게임', eng:'Hawk-Dove Game',
+    insight:'자원을 두고 강경(매) vs 양보(비둘기) — 진화생물학의 핵심 모델.',
+    desc:`<h3>상황 설정</h3>
+<p>두 동물이 자원(가치 V=4)을 놓고 경쟁합니다. 싸움 비용은 C=6입니다.</p>
+<ul>
+<li>둘 다 비둘기 → 자원을 나눔 (2, 2)</li>
+<li>매 vs 비둘기 → 매가 독차지 (4, 0) 또는 (0, 4)</li>
+<li>둘 다 매 → 싸워서 자원 획득하나 비용 발생 (-1, -1)</li>
+</ul>
+<h3>핵심 분석</h3>
+<p>치킨 게임과 구조가 같지만 <b>진화적 해석</b>이 핵심입니다. 메이너드 스미스가 제안한 <b>진화적으로 안정한 전략(ESS)</b>에서는 매와 비둘기가 일정 비율로 공존합니다.</p>
+<div class="key-point">ESS에서 매의 비율 = V/C. 자원 가치가 높거나 싸움 비용이 낮으면 공격적 전략이 늘어납니다.</div>`,
+    labels:['비둘기','매'], oppLabels:['비둘기','매'],
+    payoffs:[[[2,2],[0,4]],[[4,0],[-1,-1]]],
+    ne:'(비둘기,매) 또는 (매,비둘기)',
+    ai:function(){ return Math.random()<0.5?0:1; }
+  },
+  {
+    id:'mp', name:'매칭 페니', eng:'Matching Pennies',
+    insight:'같으면 A 승, 다르면 B 승 — 순수전략 내시균형이 없는 제로섬 게임.',
+    desc:`<h3>상황 설정</h3>
+<p>두 플레이어가 동시에 동전의 <b>앞</b> 또는 <b>뒤</b>를 보여줍니다.</p>
+<ul>
+<li>같은 면 → 나(매처)의 승리 (+1, -1)</li>
+<li>다른 면 → 상대(미스매처)의 승리 (-1, +1)</li>
+</ul>
+<h3>핵심 분석</h3>
+<p><b>순수전략 내시균형이 존재하지 않습니다.</b> 어떤 순수전략 조합이든 한 쪽이 이탈할 유인이 있습니다. 유일한 내시균형은 <b>혼합전략</b>: 각자 50:50으로 랜덤 선택.</p>
+<div class="key-point">축구 페널티킥(좌/우), 군사 기만전략, 가위바위보의 수학적 구조입니다.</div>`,
+    labels:['앞면','뒷면'], oppLabels:['앞면','뒷면'],
+    payoffs:[[[1,-1],[-1,1]],[[-1,1],[1,-1]]],
+    ne:'혼합전략 (50:50)',
+    ai:function(){ return Math.random()<0.5?0:1; }
+  },
+  {
+    id:'deadlock', name:'데드락', eng:'Deadlock',
+    insight:'죄수의 딜레마와 비슷하지만 배반이 서로에게 최선 — 딜레마가 없다.',
+    desc:`<h3>상황 설정</h3>
+<p>죄수의 딜레마와 구조가 비슷하지만, 보수 순서가 달라서 <b>상호 배신이 상호 협력보다 좋은</b> 상황입니다.</p>
+<ul>
+<li>둘 다 협력 → (2, 2)</li>
+<li>한쪽만 배신 → 배신자 (3, 0) 또는 (0, 3)</li>
+<li>둘 다 배신 → (4, 4) ← 이게 최선!</li>
+</ul>
+<h3>핵심 분석</h3>
+<p>배신이 지배전략이면서 동시에 <b>(배신,배신)이 파레토 효율적</b>입니다. 따라서 딜레마가 없습니다.</p>
+<div class="key-point">군비 경쟁에서 양측 모두 군비 증강을 원하는 상황 — 협력할 유인 자체가 없습니다.</div>`,
+    labels:['협력','배신'], oppLabels:['협력','배신'],
+    payoffs:[[[2,2],[0,3]],[[3,0],[4,4]]],
+    ne:'(배신, 배신)',
+    ai:function(){ return 1; }
+  },
+  {
+    id:'harmony', name:'화합 게임', eng:'Harmony Game',
+    insight:'협력이 지배전략 — 딜레마 없이 자연스럽게 최선의 결과에 도달.',
+    desc:`<h3>상황 설정</h3>
+<p>죄수의 딜레마의 정반대입니다. <b>협력이 지배전략</b>이면서 동시에 <b>(협력,협력)이 파레토 효율적</b>입니다.</p>
+<ul>
+<li>둘 다 협력 → (4, 4) ← 최선!</li>
+<li>한쪽만 배신 → (3, 0) 또는 (0, 3)</li>
+<li>둘 다 배신 → (1, 1)</li>
+</ul>
+<h3>핵심 분석</h3>
+<p>개인 합리성과 집단 최적이 완벽히 일치합니다. 각자 자기 이익을 추구하면 자연스럽게 최선에 도달합니다.</p>
+<div class="key-point">"보이지 않는 손"이 작동하는 이상적 시장, 양쪽 모두 윈-윈인 무역 상황의 모델입니다.</div>`,
+    labels:['협력','배신'], oppLabels:['협력','배신'],
+    payoffs:[[[4,4],[3,0]],[[0,3],[1,1]]],
+    ne:'(협력, 협력)',
+    ai:function(){ return 0; }
+  }
+];
+
+const state = GAMES.map(()=>({rounds:0,myTotal:0,oppTotal:0,history:[]}));
+
+function buildTabs(){
+  const t=document.getElementById('tabs');
+  GAMES.forEach((g,i)=>{
+    const btn=document.createElement('button');
+    btn.className='tab-btn'+(i===0?' active':'');
+    btn.textContent=g.name;
+    btn.onclick=()=>switchTab(i);
+    t.appendChild(btn);
+  });
+}
+
+function buildPanels(){
+  const p=document.getElementById('panels');
+  GAMES.forEach((g,i)=>{
+    const div=document.createElement('div');
+    div.className='game-panel'+(i===0?' active':'');
+    div.id='panel-'+i;
+    div.innerHTML=`
+      <div class="game-card">
+        <div class="game-title">${g.name} <span class="ne-badge">NE: ${g.ne}</span></div>
+        <div class="game-eng">${g.eng}</div>
+        <div class="game-insight">${g.insight}</div>
+        <div class="desc-section">${g.desc}</div>
+        <div class="matrix-wrap">
+          <table class="matrix" id="matrix-${i}">
+            <tr><th class="corner"><span class="p1">나</span> \\ <span class="p2">상대</span></th><th>${g.oppLabels[0]}</th><th>${g.oppLabels[1]}</th></tr>
+            <tr><th class="row-head">${g.labels[0]}</th>
+              <td id="cell-${i}-0-0">${fmt(g.payoffs[0][0])}</td>
+              <td id="cell-${i}-0-1">${fmt(g.payoffs[0][1])}</td></tr>
+            <tr><th class="row-head">${g.labels[1]}</th>
+              <td id="cell-${i}-1-0">${fmt(g.payoffs[1][0])}</td>
+              <td id="cell-${i}-1-1">${fmt(g.payoffs[1][1])}</td></tr>
+          </table>
+        </div>
+        <div class="choice-area">
+          <button class="choice-btn" id="btn-${i}-0" onclick="play(${i},0)">${g.labels[0]}</button>
+          <button class="choice-btn" id="btn-${i}-1" onclick="play(${i},1)">${g.labels[1]}</button>
+        </div>
+        <div class="result-area" id="result-${i}">
+          <div class="result-text" id="rtext-${i}">선택지를 클릭하세요</div>
+        </div>
+        <div class="score-bar" id="score-${i}">
+          <span><span class="label">라운드</span> <strong id="sr-${i}">0</strong></span>
+          <span><span class="label">내 점수</span> <strong class="my-score" id="sm-${i}">0</strong></span>
+          <span><span class="label">상대 점수</span> <strong class="opp-score" id="so-${i}">0</strong></span>
+        </div>
+        <button class="reset-btn" onclick="resetGame(${i})">점수 초기화</button>
+      </div>`;
+    p.appendChild(div);
+  });
+}
+
+function fmt(pair){ return `<span class="p1">${pair[0]}</span>, <span class="p2">${pair[1]}</span>`; }
+
+function switchTab(idx){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  document.querySelectorAll('.game-panel').forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+
+function play(gi, choice){
+  const g=GAMES[gi], s=state[gi];
+  const b0=document.getElementById(`btn-${gi}-0`), b1=document.getElementById(`btn-${gi}-1`);
+  b0.disabled=b1.disabled=true;
+  for(let r=0;r<2;r++) for(let c=0;c<2;c++)
+    document.getElementById(`cell-${gi}-${r}-${c}`).classList.remove('highlight');
+  const oppChoice = g.ai(s.history);
+  s.history.push(choice);
+  const pay = g.payoffs[choice][oppChoice];
+  s.rounds++; s.myTotal+=pay[0]; s.oppTotal+=pay[1];
+  const rt=document.getElementById(`rtext-${gi}`);
+  rt.classList.remove('show');
+  setTimeout(()=>{
+    document.getElementById(`cell-${gi}-${choice}-${oppChoice}`).classList.add('highlight');
+    rt.innerHTML=`나: <strong>${g.labels[choice]}</strong> vs 상대: <strong>${g.oppLabels[oppChoice]}</strong> &nbsp;&rarr;&nbsp; 보수 <span class="my-score">${pay[0]}</span> : <span class="opp-score">${pay[1]}</span>`;
+    rt.classList.add('show');
+    document.getElementById(`sr-${gi}`).textContent=s.rounds;
+    document.getElementById(`sm-${gi}`).textContent=s.myTotal;
+    document.getElementById(`so-${gi}`).textContent=s.oppTotal;
+    b0.disabled=b1.disabled=false;
+  }, 300);
+}
+
+function resetGame(gi){
+  const s=state[gi];
+  s.rounds=s.myTotal=s.oppTotal=0;s.history=[];
+  document.getElementById(`sr-${gi}`).textContent='0';
+  document.getElementById(`sm-${gi}`).textContent='0';
+  document.getElementById(`so-${gi}`).textContent='0';
+  const rt=document.getElementById(`rtext-${gi}`);
+  rt.classList.remove('show');
+  setTimeout(()=>{rt.textContent='선택지를 클릭하세요';rt.classList.add('show');},50);
+  for(let r=0;r<2;r++) for(let c=0;c<2;c++)
+    document.getElementById(`cell-${gi}-${r}-${c}`).classList.remove('highlight');
+}
+
+buildTabs();
+buildPanels();
+</script>
+</body>
+</html>

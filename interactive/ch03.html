@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch.03 균형 개념의 핵심 이해 - Game Theory Interactive</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow-x:hidden;font-family:'Segoe UI','Malgun Gothic',sans-serif;background:#0a0a1a;color:#e0e0e0;min-height:100vh;line-height:1.6}
+
+a{color:#f472b6;text-decoration:none}a:hover{text-decoration:underline}
+/* Navigation */
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+
+h1{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#f472b6,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+
+/* Sections */
+.section{max-width:1100px;margin:0 auto 60px;padding:0 24px}
+.section-title{font-size:1.5em;color:#f1f5f9;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.section-title .icon{width:36px;height:36px;background:linear-gradient(135deg,#f472b6,#ec4899);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1em;flex-shrink:0}
+.section-desc{color:#94a3b8;margin-bottom:24px;padding-left:48px;font-size:.95em}
+
+/* Cards */
+.card{background:linear-gradient(135deg,#1e1e3a,#16162e);border:1px solid #2a2a4a;border-radius:16px;padding:32px;margin-bottom:24px}
+
+/* Matrix */
+.matrix-container{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.matrix-wrap{flex:1.2;min-width:340px}
+.payoff-table{width:100%;border-collapse:separate;border-spacing:5px;margin-top:16px}
+.payoff-table th{padding:10px 12px;font-weight:600;font-size:.85em;color:#94a3b8;text-align:center}
+.payoff-table th.p2-header{color:#60a5fa}
+.payoff-table th.p1-header{color:#f472b6}
+.payoff-table td{background:#12122a;border-radius:12px;padding:18px 14px;text-align:center;position:relative;transition:all .4s ease;border:2px solid transparent}
+.payoff-table td.is-ne{border-color:#f472b6;box-shadow:0 0 24px rgba(244,114,182,.3),inset 0 0 20px rgba(244,114,182,.06);animation:neGlow 2s ease-in-out infinite alternate}
+@keyframes neGlow{
+  0%{box-shadow:0 0 18px rgba(244,114,182,.2),inset 0 0 15px rgba(244,114,182,.04)}
+  100%{box-shadow:0 0 32px rgba(244,114,182,.4),inset 0 0 28px rgba(244,114,182,.08)}
+}
+.payoff-pair{font-size:1.4em;font-weight:700;margin-bottom:2px}
+.payoff-p1{color:#f472b6}
+.payoff-p2{color:#60a5fa}
+.payoff-sep{color:#4a4a6a;margin:0 3px}
+.ne-badge{display:inline-block;background:linear-gradient(135deg,#f472b6,#ec4899);color:#0a0a1a;font-size:.65em;font-weight:700;padding:2px 10px;border-radius:10px;margin-top:6px;opacity:0;transform:scale(.7) translateY(6px);transition:all .35s cubic-bezier(.34,1.56,.64,1)}
+.ne-badge.show{opacity:1;transform:scale(1) translateY(0)}
+
+/* Deviation analysis */
+.deviation-info{font-size:.72em;color:#6b7280;margin-top:8px;line-height:1.5;min-height:36px}
+.deviation-info .no-deviate{color:#34d399}
+.deviation-info .wants-deviate{color:#fb923c}
+
+/* Controls panel */
+.controls-panel{flex:1;min-width:280px}
+.control-group{margin-bottom:16px}
+.control-group-label{display:block;font-size:.82em;color:#94a3b8;margin-bottom:6px;font-weight:600}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.input-cell{background:#12122a;border-radius:8px;padding:10px 12px}
+.input-cell .cell-label{font-size:.7em;color:#6b7280;margin-bottom:4px}
+.input-cell input[type=range]{width:100%;accent-color:#f472b6;margin-top:2px;cursor:pointer}
+.input-cell .val-display{text-align:center;font-weight:700;font-size:1.1em;margin-top:2px;transition:color .2s}
+.input-cell .val-display.p1c{color:#f472b6}
+.input-cell .val-display.p2c{color:#60a5fa}
+
+/* Preset buttons */
+.preset-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.preset-btn{background:#2a2a4a;border:1px solid #3a3a5a;color:#e0e0e0;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:.8em;transition:all .2s;font-family:inherit}
+.preset-btn:hover{border-color:#f472b6;background:#2a2a5a;color:#f472b6}
+
+/* Stats */
+.stats-bar{display:flex;gap:16px;flex-wrap:wrap;margin-top:20px}
+.stat-box{background:#12122a;border-radius:10px;padding:14px 20px;flex:1;min-width:130px;text-align:center;transition:all .3s}
+.stat-box .stat-val{font-size:1.8em;font-weight:700;color:#f472b6;transition:all .3s}
+.stat-box .stat-label{font-size:.75em;color:#6b7280;margin-top:2px}
+
+/* Section 2 - Efficiency */
+.pd-controls{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:20px}
+.pd-slider{background:#12122a;border-radius:10px;padding:14px 16px}
+.pd-slider label{display:flex;justify-content:space-between;align-items:center;font-size:.85em;margin-bottom:8px}
+.pd-slider label span:first-child{color:#94a3b8;font-weight:600}
+.pd-slider label .val{color:#f472b6;font-weight:700;font-size:1.1em;min-width:32px;text-align:right}
+.pd-slider input[type=range]{width:100%;accent-color:#f472b6;cursor:pointer}
+.constraint-msg{font-size:.85em;padding:10px 16px;border-radius:8px;margin-bottom:20px;transition:all .3s;text-align:center}
+.constraint-msg.valid{color:#34d399;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.2)}
+.constraint-msg.invalid{color:#f87171;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2)}
+
+/* Chart area */
+.chart-area{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.chart-wrap{flex:1.4;min-width:320px}
+.chart-canvas-wrap{background:#12122a;border-radius:12px;padding:20px;position:relative}
+.pd-matrix-wrap{flex:1;min-width:260px}
+.pd-table{width:100%;border-collapse:separate;border-spacing:4px}
+.pd-table th{padding:8px;font-size:.82em;color:#6b7280;text-align:center}
+.pd-table td{background:#12122a;border-radius:8px;padding:14px 12px;text-align:center;position:relative;transition:all .4s;border:2px solid transparent;font-size:1.05em;font-weight:600}
+.pd-table td.pd-ne{border-color:#f472b6;box-shadow:0 0 14px rgba(244,114,182,.2)}
+.pd-table td.pd-pareto{border-color:#34d399;box-shadow:0 0 14px rgba(52,211,153,.2)}
+
+/* Gap visual */
+.gap-visual{display:flex;gap:16px;flex-wrap:wrap;margin-top:24px}
+.gap-card{background:#12122a;border-radius:12px;padding:18px;flex:1;min-width:150px;text-align:center}
+.gap-card .gap-title{font-size:.76em;color:#6b7280;margin-bottom:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.gap-bar-wrap{height:120px;display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-bottom:10px}
+.gap-bar{width:30px;border-radius:6px 6px 0 0;transition:height .5s cubic-bezier(.34,1.56,.64,1);position:relative;min-height:4px}
+.gap-bar .bar-val{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:.75em;font-weight:700;white-space:nowrap}
+.gap-card .gap-val{font-size:1.5em;font-weight:700;transition:all .3s}
+.gap-card .gap-sub{font-size:.72em;color:#6b7280;margin-top:4px}
+
+/* Legend */
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:.8em;color:#94a3b8}
+.legend-item{display:flex;align-items:center;gap:6px}
+.legend-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+
+/* Responsive */
+@media(max-width:768px){
+  .header h1{font-size:1.8em}
+  .card{padding:20px}
+  .matrix-container{flex-direction:column}
+  .chart-area{flex-direction:column}
+  .gap-visual{flex-direction:column}
+  .payoff-table th{font-size:.75em;padding:6px}
+  .payoff-pair{font-size:1.1em}
+}
+
+/* Footer */
+.footer{text-align:center;padding:40px;color:#4a4a6a;font-size:.85em}
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="ch02.html">&larr; 이전</a>
+    <a href="ch04.html">다음 &rarr;</a>
+  </div>
+</div>
+
+<h1>Ch.03 균형 개념의 핵심 이해</h1>
+<p class="subtitle">보수를 직접 조절하며 내시균형의 존재와 효율성을 탐구합니다</p>
+
+<!-- ============ Section 1: Nash Equilibrium Explorer ============ -->
+<div class="section">
+  <div class="section-title">
+    <div class="icon">&#9878;</div>
+    내시균형 탐색기
+  </div>
+  <p class="section-desc">2&times;2 보수 행렬의 값을 자유롭게 조절하고, 순수전략 내시균형이 실시간으로 어떻게 변하는지 관찰하세요.</p>
+
+  <div class="card">
+    <div class="matrix-container">
+      <!-- Matrix display -->
+      <div class="matrix-wrap">
+        <div style="display:flex;gap:14px;align-items:center;margin-bottom:4px;flex-wrap:wrap">
+          <span style="font-size:.85em;color:#6b7280">보수 행렬</span>
+          <span style="font-size:.78em;color:#f472b6">&#9679; 플레이어 1 (행)</span>
+          <span style="font-size:.78em;color:#60a5fa">&#9679; 플레이어 2 (열)</span>
+        </div>
+        <table class="payoff-table">
+          <tr>
+            <th></th>
+            <th class="p2-header">P2: 전략 L</th>
+            <th class="p2-header">P2: 전략 R</th>
+          </tr>
+          <tr>
+            <th class="p1-header">P1: 전략 U</th>
+            <td id="cell-00">
+              <div class="payoff-pair"><span class="payoff-p1" id="disp-00-p1">3</span><span class="payoff-sep">,</span><span class="payoff-p2" id="disp-00-p2">3</span></div>
+              <div class="ne-badge" id="ne-00">NE</div>
+              <div class="deviation-info" id="dev-00"></div>
+            </td>
+            <td id="cell-01">
+              <div class="payoff-pair"><span class="payoff-p1" id="disp-01-p1">0</span><span class="payoff-sep">,</span><span class="payoff-p2" id="disp-01-p2">5</span></div>
+              <div class="ne-badge" id="ne-01">NE</div>
+              <div class="deviation-info" id="dev-01"></div>
+            </td>
+          </tr>
+          <tr>
+            <th class="p1-header">P1: 전략 D</th>
+            <td id="cell-10">
+              <div class="payoff-pair"><span class="payoff-p1" id="disp-10-p1">5</span><span class="payoff-sep">,</span><span class="payoff-p2" id="disp-10-p2">0</span></div>
+              <div class="ne-badge" id="ne-10">NE</div>
+              <div class="deviation-info" id="dev-10"></div>
+            </td>
+            <td id="cell-11">
+              <div class="payoff-pair"><span class="payoff-p1" id="disp-11-p1">1</span><span class="payoff-sep">,</span><span class="payoff-p2" id="disp-11-p2">1</span></div>
+              <div class="ne-badge" id="ne-11">NE</div>
+              <div class="deviation-info" id="dev-11"></div>
+            </td>
+          </tr>
+        </table>
+        <div class="stats-bar">
+          <div class="stat-box">
+            <div class="stat-val" id="ne-count">0</div>
+            <div class="stat-label">순수전략 NE 수</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="ne-cells-label" style="font-size:1em;color:#94a3b8">-</div>
+            <div class="stat-label">NE 위치</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input controls -->
+      <div class="controls-panel">
+        <div class="control-group">
+          <span class="control-group-label">P1: U, P2: L</span>
+          <div class="input-row">
+            <div class="input-cell">
+              <div class="cell-label">P1 보수</div>
+              <input type="range" min="-10" max="10" value="3" data-r="0" data-c="0" data-p="1">
+              <div class="val-display p1c" id="sv-00-1">3</div>
+            </div>
+            <div class="input-cell">
+              <div class="cell-label">P2 보수</div>
+              <input type="range" min="-10" max="10" value="3" data-r="0" data-c="0" data-p="2">
+              <div class="val-display p2c" id="sv-00-2">3</div>
+            </div>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="control-group-label">P1: U, P2: R</span>
+          <div class="input-row">
+            <div class="input-cell">
+              <div class="cell-label">P1 보수</div>
+              <input type="range" min="-10" max="10" value="0" data-r="0" data-c="1" data-p="1">
+              <div class="val-display p1c" id="sv-01-1">0</div>
+            </div>
+            <div class="input-cell">
+              <div class="cell-label">P2 보수</div>
+              <input type="range" min="-10" max="10" value="5" data-r="0" data-c="1" data-p="2">
+              <div class="val-display p2c" id="sv-01-2">5</div>
+            </div>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="control-group-label">P1: D, P2: L</span>
+          <div class="input-row">
+            <div class="input-cell">
+              <div class="cell-label">P1 보수</div>
+              <input type="range" min="-10" max="10" value="5" data-r="1" data-c="0" data-p="1">
+              <div class="val-display p1c" id="sv-10-1">5</div>
+            </div>
+            <div class="input-cell">
+              <div class="cell-label">P2 보수</div>
+              <input type="range" min="-10" max="10" value="0" data-r="1" data-c="0" data-p="2">
+              <div class="val-display p2c" id="sv-10-2">0</div>
+            </div>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="control-group-label">P1: D, P2: R</span>
+          <div class="input-row">
+            <div class="input-cell">
+              <div class="cell-label">P1 보수</div>
+              <input type="range" min="-10" max="10" value="1" data-r="1" data-c="1" data-p="1">
+              <div class="val-display p1c" id="sv-11-1">1</div>
+            </div>
+            <div class="input-cell">
+              <div class="cell-label">P2 보수</div>
+              <input type="range" min="-10" max="10" value="1" data-r="1" data-c="1" data-p="2">
+              <div class="val-display p2c" id="sv-11-2">1</div>
+            </div>
+          </div>
+        </div>
+        <div class="preset-bar">
+          <button class="preset-btn" onclick="loadPreset('pd')">죄수의 딜레마</button>
+          <button class="preset-btn" onclick="loadPreset('bos')">성별 전쟁</button>
+          <button class="preset-btn" onclick="loadPreset('match')">동전 맞추기</button>
+          <button class="preset-btn" onclick="loadPreset('stag')">사슴 사냥</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Section 2: Efficiency Comparison ============ -->
+<div class="section">
+  <div class="section-title">
+    <div class="icon">&#9881;</div>
+    균형의 효율성 비교
+  </div>
+  <p class="section-desc">죄수의 딜레마에서 내시균형, 파레토 최적, 미니맥스 보수를 비교하고 효율성 격차를 확인하세요.</p>
+
+  <div class="card">
+    <div class="pd-controls">
+      <div class="pd-slider">
+        <label><span>T (유혹 Temptation)</span><span class="val" id="val-T">5</span></label>
+        <input type="range" min="-5" max="10" step="0.5" value="5" id="sl-T">
+      </div>
+      <div class="pd-slider">
+        <label><span>R (보상 Reward)</span><span class="val" id="val-R">3</span></label>
+        <input type="range" min="-5" max="10" step="0.5" value="3" id="sl-R">
+      </div>
+      <div class="pd-slider">
+        <label><span>P (처벌 Punishment)</span><span class="val" id="val-P">1</span></label>
+        <input type="range" min="-5" max="10" step="0.5" value="1" id="sl-P">
+      </div>
+      <div class="pd-slider">
+        <label><span>S (봉 Sucker)</span><span class="val" id="val-S">0</span></label>
+        <input type="range" min="-5" max="10" step="0.5" value="0" id="sl-S">
+      </div>
+    </div>
+    <div class="constraint-msg valid" id="constraint-msg">T &gt; R &gt; P &gt; S 조건을 만족합니다.</div>
+
+    <div class="chart-area">
+      <!-- SVG Bar chart -->
+      <div class="chart-wrap">
+        <div class="chart-canvas-wrap">
+          <svg id="eff-chart" viewBox="0 0 520 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block"></svg>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#f472b6"></div>내시균형 (P, P)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#34d399"></div>파레토 최적 (R, R)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#60a5fa"></div>미니맥스</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#fbbf24"></div>효율성 격차</div>
+        </div>
+      </div>
+
+      <!-- PD matrix -->
+      <div class="pd-matrix-wrap">
+        <div style="font-size:.85em;color:#6b7280;margin-bottom:10px">죄수의 딜레마 보수 행렬</div>
+        <table class="pd-table">
+          <tr>
+            <th></th>
+            <th style="color:#60a5fa">P2: 협력</th>
+            <th style="color:#60a5fa">P2: 배반</th>
+          </tr>
+          <tr>
+            <th style="color:#f472b6">P1: 협력</th>
+            <td id="pd-00"><span class="payoff-p1" id="pd-00-1">3</span><span class="payoff-sep">,</span><span class="payoff-p2" id="pd-00-2">3</span></td>
+            <td id="pd-01"><span class="payoff-p1" id="pd-01-1">0</span><span class="payoff-sep">,</span><span class="payoff-p2" id="pd-01-2">5</span></td>
+          </tr>
+          <tr>
+            <th style="color:#f472b6">P1: 배반</th>
+            <td id="pd-10"><span class="payoff-p1" id="pd-10-1">5</span><span class="payoff-sep">,</span><span class="payoff-p2" id="pd-10-2">0</span></td>
+            <td id="pd-11"><span class="payoff-p1" id="pd-11-1">1</span><span class="payoff-sep">,</span><span class="payoff-p2" id="pd-11-2">1</span></td>
+          </tr>
+        </table>
+        <div style="margin-top:14px;font-size:.76em;color:#6b7280;line-height:1.8">
+          <div><span style="display:inline-block;width:12px;height:12px;border:2px solid #f472b6;border-radius:3px;vertical-align:middle;margin-right:6px"></span>내시균형 (NE)</div>
+          <div><span style="display:inline-block;width:12px;height:12px;border:2px solid #34d399;border-radius:3px;vertical-align:middle;margin-right:6px"></span>파레토 최적</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gap cards -->
+    <div class="gap-visual">
+      <div class="gap-card">
+        <div class="gap-title">P1 보수 비교</div>
+        <div class="gap-bar-wrap">
+          <div class="gap-bar" id="gb-p1-ne" style="background:linear-gradient(0deg,#f472b680,#f472b6)">
+            <div class="bar-val" style="color:#f472b6" id="gb-p1-ne-v">1</div>
+          </div>
+          <div class="gap-bar" id="gb-p1-po" style="background:linear-gradient(0deg,#34d39980,#34d399)">
+            <div class="bar-val" style="color:#34d399" id="gb-p1-po-v">3</div>
+          </div>
+          <div class="gap-bar" id="gb-p1-mm" style="background:linear-gradient(0deg,#60a5fa80,#60a5fa)">
+            <div class="bar-val" style="color:#60a5fa" id="gb-p1-mm-v">1</div>
+          </div>
+        </div>
+        <div class="gap-val" style="color:#fbbf24" id="gap-p1">+2</div>
+        <div class="gap-sub">파레토 - NE 격차</div>
+      </div>
+      <div class="gap-card">
+        <div class="gap-title">P2 보수 비교</div>
+        <div class="gap-bar-wrap">
+          <div class="gap-bar" id="gb-p2-ne" style="background:linear-gradient(0deg,#f472b680,#f472b6)">
+            <div class="bar-val" style="color:#f472b6" id="gb-p2-ne-v">1</div>
+          </div>
+          <div class="gap-bar" id="gb-p2-po" style="background:linear-gradient(0deg,#34d39980,#34d399)">
+            <div class="bar-val" style="color:#34d399" id="gb-p2-po-v">3</div>
+          </div>
+          <div class="gap-bar" id="gb-p2-mm" style="background:linear-gradient(0deg,#60a5fa80,#60a5fa)">
+            <div class="bar-val" style="color:#60a5fa" id="gb-p2-mm-v">1</div>
+          </div>
+        </div>
+        <div class="gap-val" style="color:#fbbf24" id="gap-p2">+2</div>
+        <div class="gap-sub">파레토 - NE 격차</div>
+      </div>
+      <div class="gap-card">
+        <div class="gap-title">사회적 후생 (합계)</div>
+        <div class="gap-bar-wrap">
+          <div class="gap-bar" id="gb-sw-ne" style="background:linear-gradient(0deg,#f472b680,#f472b6)">
+            <div class="bar-val" style="color:#f472b6" id="gb-sw-ne-v">2</div>
+          </div>
+          <div class="gap-bar" id="gb-sw-po" style="background:linear-gradient(0deg,#34d39980,#34d399)">
+            <div class="bar-val" style="color:#34d399" id="gb-sw-po-v">6</div>
+          </div>
+        </div>
+        <div class="gap-val" style="color:#fbbf24" id="gap-sw">+4</div>
+        <div class="gap-sub">사회적 후생 격차</div>
+      </div>
+      <div class="gap-card">
+        <div class="gap-title">효율성 비율</div>
+        <div style="margin-top:28px">
+          <div class="gap-val" style="color:#fbbf24;font-size:2.2em" id="eff-ratio">33%</div>
+          <div class="gap-sub">NE 후생 / 파레토 후생</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">Game Theory Interactive &mdash; Chapter 03</div>
+
+<script>
+// ===== Section 1: Nash Equilibrium Explorer =====
+
+// payoffs[r][c*2+(p-1)] where p=1 for P1, p=2 for P2
+const payoffs = [[3,3,0,5],[5,0,1,1]];
+
+function getP(r,c,p){ return payoffs[r][c*2+(p-1)]; }
+function setP(r,c,p,v){ payoffs[r][c*2+(p-1)] = v; }
+
+// Bind all sliders in section 1
+document.querySelectorAll('.controls-panel input[type=range]').forEach(function(el){
+  el.addEventListener('input', function(){
+    var r = +this.dataset.r, c = +this.dataset.c, p = +this.dataset.p, v = +this.value;
+    setP(r, c, p, v);
+    document.getElementById('sv-' + r + c + '-' + p).textContent = v;
+    updateNE();
+  });
+});
+
+var presets = {
+  pd:    [[3,3,0,5],[5,0,1,1]],
+  bos:   [[3,2,0,0],[0,0,2,3]],
+  match: [[1,-1,-1,1],[-1,1,1,-1]],
+  stag:  [[4,4,0,3],[3,0,2,2]]
+};
+
+function loadPreset(name){
+  var p = presets[name];
+  if(!p) return;
+  payoffs[0] = p[0].slice();
+  payoffs[1] = p[1].slice();
+  for(var r=0;r<2;r++){
+    for(var c=0;c<2;c++){
+      for(var pl=1;pl<=2;pl++){
+        var v = getP(r,c,pl);
+        var sl = document.querySelector('input[data-r="'+r+'"][data-c="'+c+'"][data-p="'+pl+'"]');
+        if(sl) sl.value = v;
+        var dv = document.getElementById('sv-'+r+c+'-'+pl);
+        if(dv) dv.textContent = v;
+      }
+    }
+  }
+  updateNE();
+}
+
+var p1Strats = ['U','D'], p2Strats = ['L','R'];
+var cellNames = [['(U,L)','(U,R)'],['(D,L)','(D,R)']];
+
+function updateNE(){
+  var neFlags = [[false,false],[false,false]];
+  var count = 0;
+  var locs = [];
+
+  for(var r=0;r<2;r++){
+    for(var c=0;c<2;c++){
+      var p1 = getP(r,c,1), p2 = getP(r,c,2);
+      var otherR = 1-r, otherC = 1-c;
+      var p1dev = getP(otherR, c, 1);
+      var p2dev = getP(r, otherC, 2);
+      var p1wants = p1dev > p1;
+      var p2wants = p2dev > p2;
+      var isNE = !p1wants && !p2wants;
+      neFlags[r][c] = isNE;
+
+      // Update deviation info
+      var devEl = document.getElementById('dev-'+r+c);
+      var html = '';
+      if(p1wants){
+        html += '<span class="wants-deviate">P1: '+p1Strats[otherR]+'로 이탈 유인 ('+p1+' &rarr; '+p1dev+')</span><br>';
+      } else {
+        html += '<span class="no-deviate">P1: 이탈 유인 없음</span><br>';
+      }
+      if(p2wants){
+        html += '<span class="wants-deviate">P2: '+p2Strats[otherC]+'로 이탈 유인 ('+p2+' &rarr; '+p2dev+')</span>';
+      } else {
+        html += '<span class="no-deviate">P2: 이탈 유인 없음</span>';
+      }
+      devEl.innerHTML = html;
+
+      // Update payoff display
+      document.getElementById('disp-'+r+c+'-p1').textContent = p1;
+      document.getElementById('disp-'+r+c+'-p2').textContent = p2;
+
+      // NE highlight
+      var cell = document.getElementById('cell-'+r+c);
+      var badge = document.getElementById('ne-'+r+c);
+      if(isNE){
+        cell.classList.add('is-ne');
+        badge.classList.add('show');
+        count++;
+        locs.push(cellNames[r][c]);
+      } else {
+        cell.classList.remove('is-ne');
+        badge.classList.remove('show');
+      }
+    }
+  }
+
+  document.getElementById('ne-count').textContent = count;
+  document.getElementById('ne-cells-label').textContent = count ? locs.join(', ') : '없음';
+}
+
+
+// ===== Section 2: Efficiency Comparison =====
+
+var slT = document.getElementById('sl-T');
+var slR = document.getElementById('sl-R');
+var slP = document.getElementById('sl-P');
+var slS = document.getElementById('sl-S');
+
+[slT, slR, slP, slS].forEach(function(sl){
+  sl.addEventListener('input', onPD);
+});
+
+function fmt(v){
+  return v === Math.floor(v) ? String(v) : v.toFixed(1);
+}
+
+function onPD(){
+  var T = +slT.value, R = +slR.value, P = +slP.value, S = +slS.value;
+  document.getElementById('val-T').textContent = fmt(T);
+  document.getElementById('val-R').textContent = fmt(R);
+  document.getElementById('val-P').textContent = fmt(P);
+  document.getElementById('val-S').textContent = fmt(S);
+
+  // Constraint
+  var valid = T > R && R > P && P > S;
+  var msg = document.getElementById('constraint-msg');
+  if(valid){
+    msg.innerHTML = 'T &gt; R &gt; P &gt; S 조건을 만족합니다.';
+    msg.className = 'constraint-msg valid';
+  } else {
+    msg.innerHTML = 'T &gt; R &gt; P &gt; S 조건을 위반합니다! 값을 조정해주세요.';
+    msg.className = 'constraint-msg invalid';
+  }
+
+  // PD matrix: CC=(R,R), CD=(S,T), DC=(T,S), DD=(P,P)
+  document.getElementById('pd-00-1').textContent = fmt(R);
+  document.getElementById('pd-00-2').textContent = fmt(R);
+  document.getElementById('pd-01-1').textContent = fmt(S);
+  document.getElementById('pd-01-2').textContent = fmt(T);
+  document.getElementById('pd-10-1').textContent = fmt(T);
+  document.getElementById('pd-10-2').textContent = fmt(S);
+  document.getElementById('pd-11-1').textContent = fmt(P);
+  document.getElementById('pd-11-2').textContent = fmt(P);
+
+  // Highlight cells
+  ['pd-00','pd-01','pd-10','pd-11'].forEach(function(id){
+    document.getElementById(id).className = '';
+  });
+  if(T > R && P > S) document.getElementById('pd-11').className = 'pd-ne';
+  if(R > P) document.getElementById('pd-00').className = 'pd-pareto';
+
+  // Minimax: P1 rows=[R,S] and [T,P], minimax = max(min(R,S), min(T,P))
+  var mm1 = Math.max(Math.min(R, S), Math.min(T, P));
+  var mm2 = mm1; // symmetric
+
+  updateGapBars(P, R, mm1, P, R, mm2);
+  drawChart(T, R, P, S, mm1, mm2);
+}
+
+function setBar(barId, h, valId, v){
+  document.getElementById(barId).style.height = Math.max(4, h) + 'px';
+  document.getElementById(valId).textContent = fmt(v);
+}
+
+function updateGapBars(ne1, po1, mm1, ne2, po2, mm2){
+  var allVals = [ne1, po1, mm1, ne2, po2, mm2];
+  var minV = Math.min.apply(null, allVals.concat([-0.5]));
+  var maxV = Math.max.apply(null, allVals.concat([0.5]));
+  var range = maxV - minV || 1;
+  function barH(v){ return Math.max(4, ((v - minV) / range) * 100); }
+
+  setBar('gb-p1-ne', barH(ne1), 'gb-p1-ne-v', ne1);
+  setBar('gb-p1-po', barH(po1), 'gb-p1-po-v', po1);
+  setBar('gb-p1-mm', barH(mm1), 'gb-p1-mm-v', mm1);
+  document.getElementById('gap-p1').textContent = '+' + fmt(po1 - ne1);
+
+  setBar('gb-p2-ne', barH(ne2), 'gb-p2-ne-v', ne2);
+  setBar('gb-p2-po', barH(po2), 'gb-p2-po-v', po2);
+  setBar('gb-p2-mm', barH(mm2), 'gb-p2-mm-v', mm2);
+  document.getElementById('gap-p2').textContent = '+' + fmt(po2 - ne2);
+
+  var swNe = ne1 + ne2, swPo = po1 + po2;
+  var swMin = Math.min(swNe, swPo, -0.5), swMax = Math.max(swNe, swPo, 0.5);
+  var swRange = swMax - swMin || 1;
+  function swH(v){ return Math.max(4, ((v - swMin) / swRange) * 100); }
+  setBar('gb-sw-ne', swH(swNe), 'gb-sw-ne-v', swNe);
+  setBar('gb-sw-po', swH(swPo), 'gb-sw-po-v', swPo);
+  document.getElementById('gap-sw').textContent = '+' + fmt(swPo - swNe);
+
+  var ratio = swPo !== 0 ? Math.round((swNe / swPo) * 100) : 0;
+  document.getElementById('eff-ratio').textContent = ratio + '%';
+}
+
+function drawChart(T, R, P, S, mm1, mm2){
+  var svg = document.getElementById('eff-chart');
+  var W = 520, H = 280;
+  var pad = {t: 35, b: 50, l: 55, r: 25};
+  var cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+
+  var groups = [
+    {label: 'NE (P,P)',   vals: [P, P],     color: '#f472b6', colorFade: '#f472b640'},
+    {label: '파레토 (R,R)', vals: [R, R],     color: '#34d399', colorFade: '#34d39940'},
+    {label: '미니맥스',      vals: [mm1, mm2], color: '#60a5fa', colorFade: '#60a5fa40'}
+  ];
+
+  var allV = [];
+  groups.forEach(function(g){ allV = allV.concat(g.vals); });
+  allV.push(0);
+  var minV = Math.min.apply(null, allV);
+  var maxV = Math.max.apply(null, allV);
+  // Add some padding
+  var vRange = maxV - minV || 1;
+  minV -= vRange * 0.1;
+  maxV += vRange * 0.15;
+  vRange = maxV - minV;
+
+  function yPos(v){ return pad.t + ch - ((v - minV) / vRange) * ch; }
+  var zeroY = Math.min(pad.t + ch, Math.max(pad.t, yPos(0)));
+
+  var gw = cw / groups.length;
+  var bw = Math.min(gw * 0.25, 28);
+  var html = '';
+
+  // Background grid
+  var steps = 5;
+  for(var i = 0; i <= steps; i++){
+    var v = minV + (vRange / steps) * i;
+    var yy = yPos(v);
+    html += '<line x1="'+pad.l+'" y1="'+yy+'" x2="'+(W-pad.r)+'" y2="'+yy+'" stroke="#1e1e3a" stroke-width="1"/>';
+    html += '<text x="'+(pad.l-10)+'" y="'+(yy+4)+'" fill="#4a4a6a" font-size="10" text-anchor="end" font-family="Segoe UI,sans-serif">'+fmt(v)+'</text>';
+  }
+
+  // Zero line
+  if(minV < 0 && maxV > 0){
+    html += '<line x1="'+pad.l+'" y1="'+zeroY+'" x2="'+(W-pad.r)+'" y2="'+zeroY+'" stroke="#3a3a5a" stroke-width="1" stroke-dasharray="5,3"/>';
+  }
+
+  // Bars
+  groups.forEach(function(g, gi){
+    var cx = pad.l + gw * gi + gw / 2;
+    g.vals.forEach(function(v, vi){
+      var bx = vi === 0 ? (cx - bw - 3) : (cx + 3);
+      var by, bh;
+      if(v >= 0){
+        by = yPos(v);
+        bh = zeroY - by;
+      } else {
+        by = zeroY;
+        bh = yPos(v) - zeroY;
+      }
+      bh = Math.max(bh, 2);
+      var fill = vi === 0 ? g.color : g.colorFade.replace('40','80');
+      html += '<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" rx="4" fill="'+fill+'" opacity="0.9">';
+      html += '<animate attributeName="height" from="0" to="'+bh+'" dur="0.4s" fill="freeze"/>';
+      html += '<animate attributeName="y" from="'+zeroY+'" to="'+by+'" dur="0.4s" fill="freeze"/>';
+      html += '</rect>';
+      // Value label
+      var labelY = v >= 0 ? (by - 8) : (by + bh + 14);
+      html += '<text x="'+(bx + bw/2)+'" y="'+labelY+'" fill="'+g.color+'" font-size="10" font-weight="700" text-anchor="middle" font-family="Segoe UI,sans-serif">'+fmt(v)+'</text>';
+    });
+    // Group label
+    html += '<text x="'+cx+'" y="'+(H-12)+'" fill="#94a3b8" font-size="10.5" text-anchor="middle" font-family="Segoe UI,sans-serif">'+g.label+'</text>';
+    // P1/P2 sub labels
+    html += '<text x="'+(cx-bw/2-3)+'" y="'+(H-26)+'" fill="#f472b680" font-size="8" text-anchor="middle" font-family="Segoe UI,sans-serif">P1</text>';
+    html += '<text x="'+(cx+bw/2+3)+'" y="'+(H-26)+'" fill="#60a5fa80" font-size="8" text-anchor="middle" font-family="Segoe UI,sans-serif">P2</text>';
+  });
+
+  // Efficiency gap arrow between NE and Pareto
+  if(R > P){
+    var neBarX = pad.l + gw * 0 + gw / 2;
+    var poBarX = pad.l + gw * 1 + gw / 2;
+    var neBarY = yPos(P);
+    var poBarY = yPos(R);
+    var midX = (neBarX + poBarX) / 2;
+    var midY = (neBarY + poBarY) / 2;
+    html += '<line x1="'+(neBarX+bw+8)+'" y1="'+neBarY+'" x2="'+(poBarX-bw-8)+'" y2="'+poBarY+'" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.7"/>';
+    html += '<rect x="'+(midX-26)+'" y="'+(midY-11)+'" width="52" height="20" rx="5" fill="#fbbf2420" stroke="#fbbf2440" stroke-width="1"/>';
+    html += '<text x="'+midX+'" y="'+(midY+4)+'" fill="#fbbf24" font-size="9.5" font-weight="700" text-anchor="middle" font-family="Segoe UI,sans-serif">'+fmt(R-P)+'</text>';
+  }
+
+  // Title
+  html += '<text x="'+(W/2)+'" y="18" fill="#6b7280" font-size="11" text-anchor="middle" font-family="Segoe UI,sans-serif">각 플레이어별 보수 비교</text>';
+
+  svg.innerHTML = html;
+}
+
+// Initialize both sections
+updateNE();
+onPD();
+</script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>교재 02: 정상형 게임의 표현과 해석</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px;line-height:1.8}
+a{color:#94a3b8;text-decoration:none}a:hover{text-decoration:underline}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1.page-title{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#94a3b8,#64748b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.md-content{max-width:900px;margin:0 auto;padding:0 10px}
+.md-content h1{font-size:1.8rem;color:#f1f5f9;margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid #2a2a4a}
+.md-content h2{font-size:1.4rem;color:#cbd5e1;margin:32px 0 12px}
+.md-content h3{font-size:1.15rem;color:#94a3b8;margin:24px 0 8px}
+.md-content p{margin-bottom:14px;color:#d1d5db}
+.md-content strong{color:#f1f5f9}
+.md-content em{color:#a5b4fc}
+.md-content ul,.md-content ol{margin:12px 0 12px 24px;color:#d1d5db}
+.md-content li{margin-bottom:6px}
+.md-content blockquote{border-left:3px solid #6366f1;background:#1e1e3a;padding:12px 16px;margin:16px 0;border-radius:0 8px 8px 0;color:#a5b4fc}
+.md-content blockquote p{margin-bottom:4px}
+.md-content table{width:100%;border-collapse:collapse;margin:16px 0;font-size:0.9rem}
+.md-content th{background:#2a2a5a;color:#cbd5e1;padding:10px 14px;text-align:left;border:1px solid #3a3a6a;font-weight:600}
+.md-content td{background:#12122a;color:#d1d5db;padding:10px 14px;border:1px solid #3a3a6a}
+.md-content tr:hover td{background:#1e1e3a}
+.md-content code{background:#1e1e3a;color:#a5b4fc;padding:2px 6px;border-radius:4px;font-size:0.9em;font-family:'Cascadia Code',Consolas,monospace}
+.md-content pre{background:#12122a;border:1px solid #2a2a4a;border-radius:8px;padding:16px;margin:16px 0;overflow-x:auto}
+.md-content pre code{background:none;padding:0;font-size:0.88rem;line-height:1.6}
+.md-content hr{border:none;border-top:1px solid #2a2a4a;margin:32px 0}
+@media(max-width:640px){
+  body{padding:12px;line-height:1.7}
+  .md-content h1{font-size:1.4rem}
+  .md-content h2{font-size:1.2rem}
+  .md-content table{font-size:0.8rem}
+  .md-content th,.md-content td{padding:7px 10px}
+}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="doc01.html">&larr; 이전</a>
+    <a href="doc03.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1 class="page-title">교재 02: 정상형 게임의 표현과 해석</h1>
+<p class="subtitle">챕터 2 이론 교재</p>
+<div class="md-content" id="content"></div>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+var md = `# 챕터 2: 정상형 게임의 표현과 해석
+
+> "모든 가능성을 한 장의 표에 담는다."
+
+동시 게임에서 플레이어들은 상대의 선택을 모른 채 결정을 내린다. 이 상황을 가장 직관적으로 표현하는 방법이 **보수 행렬(payoff matrix)**, 즉 정상형(normal form) 표현이다. 이 장에서는 행렬로 게임을 읽고, 그 안에서 합리적 선택을 찾아가는 기초 도구를 익힌다.
+
+---
+
+## 2.1 행렬 형태의 게임 표현
+
+### 정상형 게임이란
+
+정상형 게임은 게임을 **표(행렬)** 형태로 요약한 것이다.
+
+- 행(row): 플레이어 1의 전략들
+- 열(column): 플레이어 2의 전략들
+- 칸: 해당 전략 조합에서의 보수 (플레이어1 보수, 플레이어2 보수)
+
+### 기본 예시: 두 기업의 가격 결정
+
+기업 A와 B가 각각 고가 또는 저가 정책을 선택한다.
+
+|  | B: 고가 | B: 저가 |
+|--|:---:|:---:|
+| **A: 고가** | (6, 6) | (1, 8) |
+| **A: 저가** | (8, 1) | (3, 3) |
+
+**읽는 법**: A가 고가, B가 저가를 선택하면 → A는 1, B는 8을 얻는다.
+
+### 행렬의 장점과 제약
+
+**장점:**
+- 모든 전략 조합과 결과를 한눈에 파악 가능
+- 지배관계, 최적반응 등을 시각적으로 분석 가능
+
+**제약:**
+- 플레이어가 3명 이상이면 표현이 복잡해진다 (3차원 이상)
+- 전략이 연속적이면 (예: 가격을 0원~1000원 사이에서 결정) 행렬로 표현 불가
+- 순서가 있는 게임의 정보 흐름을 담지 못한다
+
+---
+
+## 2.2 전략 조합과 결과 대응
+
+### 전략 프로파일
+
+모든 플레이어의 전략을 하나로 묶은 것을 **전략 프로파일(strategy profile)**이라 한다.
+
+\`\`\`
+전략 프로파일 s = (s₁, s₂)
+예: s = (고가, 저가) → 결과: (1, 8)
+\`\`\`
+
+### 표기법
+
+- sᵢ : 플레이어 i의 전략
+- s₋ᵢ : 플레이어 i를 **제외한** 나머지 플레이어들의 전략
+- uᵢ(sᵢ, s₋ᵢ) : 플레이어 i의 보수
+
+이 표기가 중요한 이유: "나의 보수는 **나의 전략**과 **나머지의 전략**에 의해 결정된다"는 구조를 명확히 보여준다.
+
+### 결과 매핑
+
+전략 프로파일 → 결과는 **일대일 대응**이다. 모든 플레이어의 전략이 정해지면 결과(보수)가 유일하게 결정된다.
+
+| 전략 프로파일 | A의 보수 | B의 보수 |
+|:---:|:---:|:---:|
+| (고가, 고가) | 6 | 6 |
+| (고가, 저가) | 1 | 8 |
+| (저가, 고가) | 8 | 1 |
+| (저가, 저가) | 3 | 3 |
+
+---
+
+## 2.3 지배전략과 지배관계
+
+### 강한 지배 (Strict Dominance)
+
+전략 A가 전략 B를 **강하게 지배**한다 = 상대가 뭘 하든 A가 B보다 **항상** 더 좋다.
+
+> **예시: 위의 가격 게임에서 기업 A의 관점**
+>
+> | 상대(B)의 선택 | A가 고가일 때 | A가 저가일 때 |
+> |:---:|:---:|:---:|
+> | B: 고가 | 6 | **8** |
+> | B: 저가 | 1 | **3** |
+>
+> B가 고가를 택하든 저가를 택하든, A는 저가가 항상 더 낫다.
+> → **저가가 고가를 강하게 지배**한다.
+
+### 약한 지배 (Weak Dominance)
+
+전략 A가 전략 B를 **약하게 지배**한다 = 상대가 뭘 하든 A가 B보다 **같거나 더 좋고**, 적어도 하나의 경우에서는 **더 좋다**.
+
+### 지배전략 (Dominant Strategy)
+
+다른 모든 전략을 지배하는 전략이 있으면, 그것이 **지배전략**이다.
+
+- 지배전략이 있으면 선택이 쉽다: 무조건 그것을 택하면 된다
+- 하지만 지배전략이 항상 존재하는 것은 아니다
+
+### 피지배전략의 반복 제거 (IESDS)
+
+지배당하는 전략을 하나씩 제거해 나가는 방법이다.
+
+> **예시: 3×3 게임**
+>
+> |  | B: 좌 | B: 중 | B: 우 |
+> |--|:---:|:---:|:---:|
+> | **A: 상** | (4, 3) | (5, 1) | (6, 2) |
+> | **A: 중** | (2, 1) | (3, 4) | (3, 6) |
+> | **A: 하** | (3, 0) | (9, 2) | (0, 8) |
+>
+> **1단계**: A의 관점 — "중"은 "상"에 의해 지배되는가?
+> - B가 좌: 4 > 2 ✓, B가 중: 5 > 3 ✓, B가 우: 6 > 3 ✓
+> - "상"이 "중"을 강하게 지배 → "중" 제거
+>
+> **2단계**: 남은 게임에서 다시 지배관계를 확인하고 반복한다.
+
+이 과정을 반복하면 게임이 단순해지고, 운이 좋으면 하나의 전략 조합만 남는다.
+
+---
+
+## 2.4 최적반응의 개념
+
+### 정의
+
+**최적반응(best response)**이란 상대의 특정 전략이 주어졌을 때, 나에게 가장 높은 보수를 주는 전략이다.
+
+\`\`\`
+BRᵢ(s₋ᵢ) = argmax uᵢ(sᵢ, s₋ᵢ)
+\`\`\`
+
+쉽게 말하면: "상대가 X를 한다면, 나는 무엇이 최선인가?"
+
+### 예시로 찾기
+
+앞의 가격 게임에서:
+
+**A의 최적반응:**
+- B가 고가 → A는 저가(8) > 고가(6) → **BR_A(고가) = 저가**
+- B가 저가 → A는 저가(3) > 고가(1) → **BR_A(저가) = 저가**
+
+**B의 최적반응:**
+- A가 고가 → B는 저가(8) > 고가(6) → **BR_B(고가) = 저가**
+- A가 저가 → B는 저가(3) > 고가(1) → **BR_B(저가) = 저가**
+
+### 행렬에서 최적반응 표시하기
+
+관행적으로 최적반응인 보수에 밑줄을 긋거나 ★를 표시한다:
+
+|  | B: 고가 | B: 저가 |
+|--|:---:|:---:|
+| **A: 고가** | (6, 6) | (1, **8★**) |
+| **A: 저가** | (**8★**, 1) | (**3★**, **3★**) |
+
+두 플레이어 모두 ★가 붙은 칸 → 상호 최적반응 → 균형 후보 (3장에서 상세히)
+
+---
+
+## 2.5 상호 최적반응의 직관
+
+### 핵심 아이디어
+
+두 플레이어의 전략이 **서로에 대해 동시에 최적반응**인 상태 — 이것이 바로 내시균형의 직관이다.
+
+> "내가 이 전략을 바꿀 이유가 없고, 상대도 바꿀 이유가 없다."
+
+### 위 예시에서
+
+(저가, 저가)에서:
+- A: B가 저가니까 나도 저가가 최선 ✓
+- B: A가 저가니까 나도 저가가 최선 ✓
+- → **아무도 일방적으로 바꿀 유인이 없다**
+
+(고가, 고가)에서:
+- A: B가 고가면 나는 저가가 더 좋다 (6 < 8) ✗
+- → A가 이탈할 유인이 있으므로 안정적이지 않다
+
+### 상호 최적반응 찾기 절차
+
+1. 각 플레이어별로 최적반응을 모두 구한다
+2. 양쪽 모두 최적반응인 전략 조합을 찾는다
+3. 그 조합이 균형 후보다
+
+---
+
+## 2.6 혼합전략의 필요성
+
+### 순수전략만으로는 부족한 경우
+
+모든 게임에 순수전략 균형이 있는 것은 아니다.
+
+> **예시: 가위바위보**
+>
+> |  | 가위 | 바위 | 보 |
+> |--|:---:|:---:|:---:|
+> | **가위** | (0,0) | (-1,1) | (1,-1) |
+> | **바위** | (1,-1) | (0,0) | (-1,1) |
+> | **보** | (-1,1) | (1,-1) | (0,0) |
+>
+> 최적반응을 구해보면:
+> - 상대가 가위 → 나는 바위
+> - 상대가 바위 → 나는 보
+> - 상대가 보 → 나는 가위
+>
+> **어떤 칸에서도 양쪽이 동시에 최적반응이 아니다** → 순수전략 균형이 없다!
+
+### 혼합전략의 예고
+
+이런 게임에서는 **확률적으로 전략을 선택**하는 것이 합리적일 수 있다. 가위바위보에서 각각 1/3 확률로 내는 것이 직관적으로 "맞다"고 느껴지는 것처럼.
+
+혼합전략의 자세한 분석은 4장에서 다룬다.
+
+---
+
+## 2.7 정상형 모델의 한계와 범위
+
+### 정상형이 적합한 경우
+
+- 플레이어가 동시에 선택하는 상황
+- 전략의 수가 유한하고 적은 경우
+- 게임의 구조가 단순하고 1회성인 경우
+
+### 정상형의 한계
+
+| 한계 | 설명 |
+|------|------|
+| **순서 표현 불가** | 누가 먼저 움직이는지, 무엇을 관찰했는지를 담지 못한다 |
+| **연속 전략 미표현** | 가격, 수량 등 연속적 선택을 행렬로 나타내기 어렵다 |
+| **반복 상황 미반영** | 같은 게임이 여러 번 반복되는 경우의 전략적 고려를 담지 못한다 |
+| **정보 구조 미반영** | 누가 무엇을 아는지를 세밀하게 표현하기 어렵다 |
+
+### 다른 표현 방식과의 관계
+
+| 표현 방식 | 적합한 상황 | 챕터 |
+|----------|-----------|------|
+| 정상형 (행렬) | 동시 게임, 유한 전략 | 2~5장 |
+| 전개형 (게임트리) | 순차 게임, 정보 구조 | 6~7장 |
+| 특성함수형 | 연합 형성, 협조 게임 | 9장 |
+
+정상형은 게임이론의 **출발점**이지 전부가 아니다. 하지만 가장 기본적인 분석 도구이므로, 여기서 익힌 개념들(지배, 최적반응, 균형)은 이후 모든 분석의 토대가 된다.
+
+---
+
+## 핵심 정리
+
+| 개념 | 한 줄 요약 |
+|------|-----------|
+| 정상형 | 게임을 행렬(표)로 표현한 형태 |
+| 전략 프로파일 | 모든 플레이어의 전략 조합 |
+| 강한 지배 | 상대가 뭘 하든 항상 더 나은 전략 |
+| 피지배전략 제거 | 지배당하는 전략을 순서대로 제거 |
+| 최적반응 | 상대의 전략이 주어졌을 때 나의 최선 |
+| 상호 최적반응 | 양쪽 모두 서로에게 최적반응 → 균형 후보 |
+
+> **다음 챕터 예고**: 3장에서는 상호 최적반응의 아이디어를 공식화한 **내시균형**을 본격적으로 다루고, 균형이 가지는 의미와 한계를 살펴본다.
+
+---
+
+*[인터랙티브 예시 후보]*
+- 보수 행렬에서 지배전략을 클릭으로 찾아보기
+- 최적반응을 하이라이트하며 균형을 발견하는 도구
+- 피지배전략 반복 제거 과정을 단계별로 시각화
+- 다양한 보수를 입력하고 지배관계가 어떻게 바뀌는지 실험
+`;
+document.getElementById("content").innerHTML = marked.parse(md);
+</script>
+</body>
+</html>

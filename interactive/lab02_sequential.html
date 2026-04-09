@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 02: 순차/동적 게임</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px;line-height:1.6}
+a{color:#14b8a6;text-decoration:none}a:hover{text-decoration:underline}
+.back-link{display:inline-block;margin-bottom:20px;font-size:1.1rem}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#14b8a6,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:24px}
+.tab-btn{background:#1e1e3a;border:2px solid #2a2a5a;color:#ccc;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:0.9rem;transition:all .2s}
+.tab-btn:hover{border-color:#14b8a6;color:#fff}
+.tab-btn.active{background:#14b8a6;border-color:#14b8a6;color:#fff;font-weight:700}
+.game-panel{display:none}.game-panel.active{display:block}
+.game-card{background:#1e1e3a;border-radius:12px;padding:24px;max-width:780px;margin:0 auto 24px}
+.game-title{font-size:1.4rem;color:#14b8a6;margin-bottom:4px;font-weight:700}
+.eng{font-size:0.85rem;color:#888;margin-bottom:10px}
+.insight{color:#bbb;font-size:0.92rem;margin-bottom:14px;font-style:italic;border-left:3px solid #14b8a6;padding-left:10px}
+.desc{background:#12122a;border-radius:8px;padding:16px;margin-bottom:18px;font-size:0.92rem;color:#ccc;line-height:1.7}
+.desc h3{color:#14b8a6;font-size:1rem;margin-bottom:8px}
+.desc ul{margin-left:18px;margin-top:6px}
+.desc li{margin-bottom:4px}
+.desc .key-point{background:#14b8a615;border:1px solid #14b8a640;border-radius:6px;padding:10px 12px;margin-top:10px;color:#5eead4}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:18px 0}
+.ctrl label{color:#aaa;font-size:0.92rem}
+.ctrl input[type=range]{width:200px;accent-color:#14b8a6}
+.ctrl input[type=number]{width:60px;background:#12122a;border:1px solid #3a3a6a;color:#e0e0e0;border-radius:4px;padding:4px 6px;text-align:center;font-size:0.9rem}
+.ctrl select{background:#12122a;border:1px solid #3a3a6a;color:#e0e0e0;border-radius:4px;padding:4px 8px;font-size:0.9rem}
+.btn{padding:10px 20px;font-size:1rem;font-weight:700;border:2px solid #14b8a6;background:transparent;color:#14b8a6;border-radius:8px;cursor:pointer;transition:all .2s}
+.btn:hover:not(:disabled){background:#14b8a6;color:#fff;transform:translateY(-2px)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn-sm{padding:6px 14px;font-size:0.85rem}
+.btn-danger{border-color:#ef4444;color:#ef4444}.btn-danger:hover:not(:disabled){background:#ef4444;color:#fff}
+.btn-warn{border-color:#f59e0b;color:#f59e0b}.btn-warn:hover:not(:disabled){background:#f59e0b;color:#fff}
+.result-box{background:#12122a;border:1px solid #3a3a6a;border-radius:8px;padding:16px;margin:16px 0;text-align:center;min-height:60px}
+.result-box .big{font-size:1.6rem;font-weight:700;color:#14b8a6}
+.result-box .detail{font-size:0.9rem;color:#aaa;margin-top:6px}
+.stat-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0}
+.stat{background:#12122a;border-radius:6px;padding:8px 14px;text-align:center;min-width:100px}
+.stat .sv{font-size:1.2rem;font-weight:700;color:#14b8a6}
+.stat .sl{font-size:0.78rem;color:#888;margin-top:2px}
+.reset-btn{display:block;margin:10px auto 0;background:transparent;border:1px solid #555;color:#999;padding:6px 18px;border-radius:6px;cursor:pointer;font-size:0.85rem}
+.reset-btn:hover{border-color:#14b8a6;color:#14b8a6}
+.game-tree{display:flex;flex-direction:column;align-items:center;gap:10px;margin:16px 0}
+.tree-node{background:#2a2a5a;border:2px solid #3a3a6a;border-radius:8px;padding:8px 14px;font-size:0.88rem;text-align:center;position:relative;transition:all .3s}
+.tree-node.active{border-color:#14b8a6;background:#14b8a630;box-shadow:0 0 12px #14b8a640}
+.tree-node.chosen{border-color:#5eead4;background:#14b8a650}
+.tree-branches{display:flex;gap:30px;justify-content:center;align-items:flex-start}
+.tree-branch{display:flex;flex-direction:column;align-items:center;gap:6px}
+.tree-line{width:2px;height:20px;background:#3a3a6a}
+.tree-label{font-size:0.78rem;color:#14b8a6;font-weight:600}
+.chain{display:flex;align-items:center;gap:0;overflow-x:auto;padding:10px 0;margin:16px 0}
+.chain-node{min-width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;border:2px solid #3a3a6a;background:#2a2a5a;transition:all .3s;flex-shrink:0;text-align:center;line-height:1.2}
+.chain-node.current{border-color:#14b8a6;background:#14b8a630;box-shadow:0 0 10px #14b8a640}
+.chain-node.taken{border-color:#ef4444;background:#ef444430}
+.chain-node.passed{border-color:#5eead4;background:#14b8a620}
+.chain-arrow{color:#3a3a6a;font-size:1.2rem;flex-shrink:0;margin:0 2px}
+.pirate-inputs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:12px 0}
+.pirate-input-group{text-align:center}
+.pirate-input-group label{display:block;font-size:0.78rem;color:#aaa;margin-bottom:2px}
+.pirate-input-group input{width:55px;background:#12122a;border:1px solid #3a3a6a;color:#e0e0e0;border-radius:4px;padding:4px;text-align:center;font-size:0.95rem}
+.log{background:#0a0a1a;border:1px solid #2a2a5a;border-radius:6px;padding:10px;margin:10px 0;max-height:200px;overflow-y:auto;font-size:0.82rem;color:#aaa;line-height:1.6}
+.log .round-entry{border-bottom:1px solid #1e1e3a;padding:4px 0}
+.log .win{color:#5eead4}.log .lose{color:#ef4444}.log .draw{color:#f59e0b}
+.slider-val{display:inline-block;min-width:36px;text-align:center;color:#14b8a6;font-weight:700;font-size:1.1rem}
+.offer-bar{display:flex;height:30px;border-radius:6px;overflow:hidden;margin:8px 0}
+.offer-bar .mine{background:#14b8a6;transition:width .3s}
+.offer-bar .theirs{background:#3a3a6a;transition:width .3s}
+.offer-bar-labels{display:flex;justify-content:space-between;font-size:0.78rem;color:#aaa}
+.compare-box{background:#14b8a610;border:1px solid #14b8a630;border-radius:6px;padding:10px;margin-top:10px;font-size:0.85rem;color:#bbb}
+.step-box{background:#1a1a3a;border-left:3px solid #14b8a6;padding:10px 12px;margin:6px 0;border-radius:0 6px 6px 0;font-size:0.85rem}
+.step-box .step-title{color:#14b8a6;font-weight:700;margin-bottom:4px}
+@media(max-width:640px){
+  body{padding:12px}
+  .tab-btn{padding:7px 10px;font-size:0.78rem}
+  .game-card{padding:16px}
+  .ctrl input[type=range]{width:140px}
+  .chain-node{min-width:46px;height:46px;font-size:0.68rem}
+  .stat{min-width:80px;padding:6px 10px}
+  .stat .sv{font-size:1rem}
+  .pirate-input-group input{width:45px}
+}
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="lab01_classic.html">&larr; 이전</a>
+    <a href="lab03_info.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1>Lab 02: 순차/동적 게임</h1>
+<p class="subtitle">10가지 순차 게임을 AI와 대전하며 역진귀납, 신뢰, 협상의 동학을 체험합니다</p>
+
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+
+<script>
+const GAMES = [
+// ── 1. 최후통첩 게임 ──
+{
+  id:'ultimatum', name:'최후통첩 게임', eng:'Ultimatum Game',
+  insight:'합리적이라면 1원이라도 수락해야 하지만, 인간은 불공정한 제안을 거절하여 벌을 준다.',
+  desc:`<h3>규칙</h3>
+<p><b>제안자</b>가 100원을 분배합니다. <b>응답자</b>(AI)는 수락 또는 거절합니다.</p>
+<ul>
+<li>수락 → 제안대로 분배</li>
+<li>거절 → 둘 다 0원</li>
+</ul>
+<h3>핵심 분석</h3>
+<p>부분게임 완전균형(SPNE)에서는 제안자가 최소 금액(예: 1원)을 제안하고, 응답자는 0보다 나으므로 수락합니다. 하지만 실험에서는 <b>40-50%</b> 제안이 가장 흔하고, 20% 미만 제안은 약 50%가 거절됩니다.</p>
+<div class="key-point">공정성 선호, 불평등 회피, 부정적 호혜성 — 행동경제학의 핵심 발견입니다.</div>`,
+  build(el, idx) {
+    const s = {rounds:0, accepted:0, totalOffer:0, myTotal:0, oppTotal:0};
+    el.innerHTML=`
+      <div class="ctrl">
+        <label>제안 금액:</label>
+        <input type="range" id="ult-slider-${idx}" min="0" max="100" value="50">
+        <span class="slider-val" id="ult-val-${idx}">50</span>원
+      </div>
+      <div class="offer-bar" id="ult-bar-${idx}"><div class="mine" style="width:50%"></div><div class="theirs" style="width:50%"></div></div>
+      <div class="offer-bar-labels"><span>나: <span id="ult-my-${idx}">50</span>원</span><span>상대: <span id="ult-opp-${idx}">50</span>원</span></div>
+      <div class="ctrl"><button class="btn" id="ult-go-${idx}">제안하기</button></div>
+      <div class="result-box" id="ult-res-${idx}"><div class="detail">슬라이더로 금액을 정한 뒤 제안하세요</div></div>
+      <div class="stat-row">
+        <div class="stat"><div class="sv" id="ult-sr-${idx}">0</div><div class="sl">라운드</div></div>
+        <div class="stat"><div class="sv" id="ult-ar-${idx}">-</div><div class="sl">수락률</div></div>
+        <div class="stat"><div class="sv" id="ult-ao-${idx}">-</div><div class="sl">평균 제안</div></div>
+        <div class="stat"><div class="sv" id="ult-mt-${idx}">0</div><div class="sl">내 총수익</div></div>
+      </div>
+      <button class="reset-btn" onclick="GAMES[${idx}].reset(${idx})">초기화</button>`;
+    const slider=el.querySelector(`#ult-slider-${idx}`);
+    const valEl=el.querySelector(`#ult-val-${idx}`);
+    const myEl=el.querySelector(`#ult-my-${idx}`);
+    const oppEl=el.querySelector(`#ult-opp-${idx}`);
+    const bar=el.querySelector(`#ult-bar-${idx}`);
+    slider.oninput=()=>{
+      const v=+slider.value; valEl.textContent=v;
+      myEl.textContent=100-v; oppEl.textContent=v;
+      bar.children[0].style.width=(100-v)+'%';
+      bar.children[1].style.width=v+'%';
+    };
+    el.querySelector(`#ult-go-${idx}`).onclick=()=>{
+      const offer=+slider.value;
+      // AI threshold: random 15-45 (models fairness preference)
+      const threshold=15+Math.random()*30;
+      const accepted=offer>=threshold;
+      s.rounds++; s.totalOffer+=offer;
+      if(accepted){s.accepted++; s.myTotal+=(100-offer); s.oppTotal+=offer;}
+      const res=el.querySelector(`#ult-res-${idx}`);
+      if(accepted){
+        res.innerHTML=`<div class="big" style="color:#5eead4">수락!</div><div class="detail">나: ${100-offer}원, 상대: ${offer}원 획득</div>`;
+      } else {
+        res.innerHTML=`<div class="big" style="color:#ef4444">거절!</div><div class="detail">둘 다 0원 (AI 최소 수용선: ${Math.round(threshold)}원)</div>`;
+      }
+      el.querySelector(`#ult-sr-${idx}`).textContent=s.rounds;
+      el.querySelector(`#ult-ar-${idx}`).textContent=Math.round(s.accepted/s.rounds*100)+'%';
+      el.querySelector(`#ult-ao-${idx}`).textContent=Math.round(s.totalOffer/s.rounds);
+      el.querySelector(`#ult-mt-${idx}`).textContent=s.myTotal;
+    };
+    this.reset=(idx)=>{
+      s.rounds=s.accepted=s.totalOffer=s.myTotal=s.oppTotal=0;
+      el.querySelector(`#ult-sr-${idx}`).textContent='0';
+      el.querySelector(`#ult-ar-${idx}`).textContent='-';
+      el.querySelector(`#ult-ao-${idx}`).textContent='-';
+      el.querySelector(`#ult-mt-${idx}`).textContent='0';
+      el.querySelector(`#ult-res-${idx}`).innerHTML='<div class="detail">슬라이더로 금액을 정한 뒤 제안하세요</div>';
+    };
+  }
+},
+// ── 2. 독재자 게임 ──
+{
+  id:'dictator', name:'독재자 게임', eng:'Dictator Game',
+  insight:'거절 가능성이 없어도 인간은 완전히 이기적이지 않다 - 내재적 공정성.',
+  desc:`<h3>규칙</h3>
+<p><b>독재자</b>(당신)가 100원을 분배합니다. 상대는 <b>거절할 수 없습니다</b>.</p>
+<ul>
+<li>독재자가 결정하면 그대로 분배됩니다</li>
+<li>합리적 예측: 독재자가 0원을 줌</li>
+</ul>
+<h3>핵심 분석</h3>
+<p>최후통첩 게임과 달리 전략적 고려(거절 위험)가 없습니다. 그럼에도 실험에서 평균 <b>20-30%</b>를 줍니다. 이는 <b>순수한 이타성</b> 또는 <b>사회적 규범</b>의 증거입니다.</p>
+<div class="key-point">최후통첩과 비교: 거절 위험 제거 시 얼마나 덜 주는지가 "전략적 공정성 vs 내재적 공정성"을 구분합니다.</div>`,
+  build(el, idx) {
+    const s = {rounds:0, totalGiving:0, myTotal:0};
+    el.innerHTML=`
+      <div class="ctrl">
+        <label>상대에게 줄 금액:</label>
+        <input type="range" id="dict-slider-${idx}" min="0" max="100" value="30">
+        <span class="slider-val" id="dict-val-${idx}">30</span>원
+      </div>
+      <div class="offer-bar" id="dict-bar-${idx}"><div class="mine" style="width:70%"></div><div class="theirs" style="width:30%"></div></div>
+      <div class="offer-bar-labels"><span>나: <span id="dict-my-${idx}">70</span>원</span><span>상대: <span id="dict-opp-${idx}">30</span>원</span></div>
+      <div class="ctrl"><button class="btn" id="dict-go-${idx}">결정하기</button></div>
+      <div class="result-box" id="dict-res-${idx}"><div class="detail">슬라이더로 금액을 정한 뒤 결정하세요</div></div>
+      <div class="stat-row">
+        <div class="stat"><div class="sv" id="dict-sr-${idx}">0</div><div class="sl">라운드</div></div>
+        <div class="stat"><div class="sv" id="dict-ag-${idx}">-</div><div class="sl">평균 기부</div></div>
+        <div class="stat"><div class="sv" id="dict-mt-${idx}">0</div><div class="sl">내 총수익</div></div>
+      </div>
+      <div class="compare-box" id="dict-cmp-${idx}">최후통첩 게임과 비교 데이터가 여기에 표시됩니다.</div>
+      <button class="reset-btn" onclick="GAMES[${idx}].reset(${idx})">초기화</button>`;
+    const slider=el.querySelector(`#dict-slider-${idx}`);
+    const valEl=el.querySelector(`#dict-val-${idx}`);
+    const myEl=el.querySelector(`#dict-my-${idx}`);
+    const oppEl=el.querySelector(`#dict-opp-${idx}`);
+    const bar=el.querySelector(`#dict-bar-${idx}`);
+    slider.oninput=()=>{
+      const v=+slider.value; valEl.textContent=v;
+      myEl.textContent=100-v; oppEl.textContent=v;
+      bar.children[0].style.width=(100-v)+'%';
+      bar.children[1].style.width=v+'%';
+    };
+    el.querySelector(`#dict-go-${idx}`).onclick=()=>{
+      const giving=+slider.value;
+      s.rounds++; s.totalGiving+=giving; s.myTotal+=(100-giving);
+      const res=el.querySelector(`#dict-res-${idx}`);
+      res.innerHTML=`<div class="big">${100-giving}원 획득</div><div class="detail">상대에게 ${giving}원 분배 (거절 불가)</div>`;
+      el.querySelector(`#dict-sr-${idx}`).textContent=s.rounds;
+      const avg=Math.round(s.totalGiving/s.rounds);
+      el.querySelector(`#dict-ag-${idx}`).textContent=avg+'원';
+      el.querySelector(`#dict-mt-${idx}`).textContent=s.myTotal;
+      // Compare with ultimatum
+      const ultState=GAMES[0];
+      const cmp=el.querySelector(`#dict-cmp-${idx}`);
+      cmp.innerHTML=`<b>비교:</b> 독재자 평균 기부 <b>${avg}원</b> | 실험 평균: 독재자 ~25원, 최후통첩 ~42원<br>거절 위험 없이도 ${avg>0?avg+'원을 주고 있습니다':'0원 — 완전히 이기적입니다'}!`;
+    };
+    this.reset=(idx)=>{
+      s.rounds=s.totalGiving=s.myTotal=0;
+      el.querySelector(`#dict-sr-${idx}`).textContent='0';
+      el.querySelector(`#dict-ag-${idx}`).textContent='-';
+      el.querySelector(`#dict-mt-${idx}`).textContent='0';
+      el.querySelector(`#dict-res-${idx}`).innerHTML='<div class="detail">슬라이더로 금액을 정한 뒤 결정하세요</div>';
+      el.querySelector(`#dict-cmp-${idx}`).innerHTML='최후통첩 게임과 비교 데이터가 여기에 표시됩니다.';
+    };
+  }
+},
+// ── 3. 신뢰 게임 ──
+{
+  id:'trust', name:'신뢰 게임', eng:'Trust Game',
+  insight:'보낸 돈이 3배가 되어 상대에게 전달 - 신뢰와 호혜성의 실험.',
+  desc:`<h3>규칙</h3>
+<p><b>투자자</b>(당신)는 10원 중 0~10원을 보냅니다. 보낸 금액은 <b>3배</b>가 되어 수탁자(AI)에게 전달됩니다. 수탁자는 받은 금액 중 일부를 돌려줍니다.</p>
+<ul>
+<li>투자자 최종: (10 - 보낸 금액) + 돌려받은 금액</li>
+<li>수탁자 최종: (3 x 보낸 금액) - 돌려준 금액</li>
+</ul>
+<h3>핵심 분석</h3>
+<p>SPNE에서는 수탁자가 0을 돌려주므로, 투자자도 0을 보냅니다. 하지만 실험에서는 평균 <b>5원</b>을 보내고 약 <b>35-40%</b>가 돌아옵니다. 신뢰와 호혜성이 존재한다는 증거입니다.</p>
+<div class="key-point">신뢰(보내는 금액)와 신뢰성(돌려주는 비율)은 문화, 제도, 반복에 따라 크게 달라집니다.</div>`,
+  build(el, idx) {
+    const s = {rounds:0, totalSent:0, totalReturned:0, myTotal:0};
+    el.innerHTML=`
+      <div class="ctrl">
+        <label>보낼 금액 (0~10):</label>
+        <input type="range" id="trust-slider-${idx}" min="0" max="10" value="5">
+        <span class="slider-val" id="trust-val-${idx}">5</span>원
+      </div>
+      <div class="result-box" id="trust-flow-${idx}">
+        <div class="detail">투자: <b id="trust-send-${idx}">5</b>원 → 수탁자에게 <b id="trust-triple-${idx}">15</b>원 도착</div>
+      </div>
+      <div class="ctrl"><button class="btn" id="trust-go-${idx}">투자하기</button></div>
+      <div class="result-box" id="trust-res-${idx}"><div class="detail">슬라이더로 투자 금액을 정하세요</div></div>
+      <div class="stat-row">
+        <div class="stat"><div class="sv" id="trust-sr-${idx}">0</div><div class="sl">라운드</div></div>
+        <div class="stat"><div class="sv" id="trust-roi-${idx}">-</div><div class="sl">평균 ROI</div></div>
+        <div class="stat"><div class="sv" id="trust-ret-${idx}">-</div><div class="sl">평균 반환율</div></div>
+        <div class="stat"><div class="sv" id="trust-mt-${idx}">0</div><div class="sl">내 총수익</div></div>
+      </div>
+      <button class="reset-btn" onclick="GAMES[${idx}].reset(${idx})">초기화</button>`;
+    const slider=el.querySelector(`#trust-slider-${idx}`);
+    slider.oninput=()=>{
+      const v=+slider.value;
+      el.querySelector(`#trust-val-${idx}`).textContent=v;
+      el.querySelector(`#trust-send-${idx}`).textContent=v;
+      el.querySelector(`#trust-triple-${idx}`).textContent=v*3;
+    };
+    el.querySelector(`#trust-go-${idx}`).onclick=()=>{
+      const sent=+slider.value;
+      const received=sent*3;
+      // AI returns 20-60% of received amount (models partial reciprocity)
+      const returnRate=0.2+Math.random()*0.4;
+      const returned=Math.round(received*returnRate);
+      const myPayoff=(10-sent)+returned;
+      s.rounds++; s.totalSent+=sent; s.totalReturned+=returned; s.myTotal+=myPayoff;
+      const res=el.querySelector(`#trust-res-${idx}`);
+      const profit=returned-sent;
+      res.innerHTML=`<div class="big">${myPayoff}원 획득</div>
+        <div class="detail">보낸 ${sent}원 → 수탁자 ${received}원 수령 → ${returned}원 반환 (${Math.round(returnRate*100)}%)<br>
+        투자 수익: ${profit>=0?'+':''}${profit}원</div>`;
+      el.querySelector(`#trust-sr-${idx}`).textContent=s.rounds;
+      const avgROI=s.totalSent>0?Math.round((s.totalReturned-s.totalSent)/s.totalSent*100):0;
+      el.querySelector(`#trust-roi-${idx}`).textContent=(avgROI>=0?'+':'')+avgROI+'%';
+      const avgRet=s.totalSent>0?Math.round(s.totalReturned/(s.totalSent*3)*100):0;
+      el.querySelector(`#trust-ret-${idx}`).textContent=avgRet+'%';
+      el.querySelector(`#trust-mt-${idx}`).textContent=s.myTotal;
+    };
+    this.reset=(idx)=>{
+      s.rounds=s.totalSent=s.totalReturned=s.myTotal=0;
+      el.querySelector(`#trust-sr-${idx}`).textContent='0';
+      el.querySelector(`#trust-roi-${idx}`).textContent='-';
+      el.querySelector(`#trust-ret-${idx}`).textContent='-';
+      el.querySelector(`#trust-mt-${idx}`).textContent='0';
+      el.querySelector(`#trust-res-${idx}`).innerHTML='<div class="detail">슬라이더로 투자 금액을 정하세요</div>';
+    };
+  }
+},
+// ── 4. 지네 게임 ──
+{
+  id:'centipede', name:'지네 게임', eng:'Centipede Game',
+  insight:'역진귀납은 첫 수에서 가져가라고 하지만, 실제 실험에서는 대부분 뒤로 넘긴다.',
+  desc:`<h3>규칙</h3>
+<p>두 플레이어가 번갈아 <b>가져가기(Take)</b> 또는 <b>넘기기(Pass)</b>를 선택합니다. 넘길 때마다 냄비 속 금액이 증가합니다.</p>
+<ul>
+<li>6개 노드, 플레이어와 AI가 번갈아 선택</li>
+<li>초기 냄비: (2, 1) → 넘기면 냄비 1.5배씩 증가</li>
+<li>가져가면 현재 플레이어가 큰 몫, 상대가 작은 몫</li>
+<li>끝까지 넘기면 최대 보상</li>
+</ul>
+<h3>핵심 분석</h3>
+<p><b>역진귀납</b>: 마지막 노드에서 가져가는 게 유리 → 그러면 직전에도 → ... → 첫 수에서 가져가야 합니다. 하지만 실험에서는 대부분 여러 노드를 넘깁니다.</p>
+<div class="key-point">역진귀납의 역설: 이론적 예측(즉시 Take)과 실제 행동(협력하며 Pass)의 큰 괴리를 보여줍니다.</div>`,
+  build(el, idx) {
+    const NODES=6;
+    const s={rounds:0, takeNode:[], myTotal:0, oppTotal:0};
+    // Payoffs at each node: if Take at node i
+    function getPayoffs(node){
+      let big=2, small=1;
+      for(let i=0;i<node;i++){big=Math.round(big*1.5);small=Math.round(small*1.5);}
+      // Current player gets big, other gets small
+      return {big, small};
+    }
+    function maxNode(){return NODES;}
+    let currentNode=0, gameActive=false;
+    function renderChain(){
+      let html='<div class="chain" id="centi-chain-'+idx+'">';
+      for(let i=0;i<NODES;i++){
+        const p=getPayoffs(i);
+        const who=i%2===0?'나':'AI';
+        let cls='chain-node';
+        if(gameActive && i===currentNode) cls+=' current';
+        html+=`<div class="${cls}" id="centi-n-${idx}-${i}"><div>${who}</div><div style="font-size:0.65rem;color:#aaa">(${p.big},${p.small})</div></div>`;
+        if(i<NODES-1) html+='<div class="chain-arrow">&#8594;</div>';
+      }
+      // End node
+      const endP=getPayoffs(NODES);
+      html+=`<div class="chain-arrow">&#8594;</div><div class="chain-node" id="centi-n-${idx}-end" style="background:#14b8a620;border-color:#14b8a6"><div>END</div><div style="font-size:0.65rem;color:#5eead4">(${endP.big},${endP.small})</div></div>`;
+      html+='</div>';
+      return html;
+    }
+    function render(){
+      el.innerHTML=`
+        ${renderChain()}
+        <div class="ctrl" id="centi-ctrl-${idx}">
+          ${gameActive && currentNode%2===0 ? `<button class="btn" onclick="GAMES[${idx}].doTake(${idx})">가져가기 (Take)</button>
+          <button class="btn" onclick="GAMES[${idx}].doPass(${idx})">넘기기 (Pass)</button>` :
+          (!gameActive ? `<button class="btn" onclick="GAMES[${idx}].startGame(${idx})">게임 시작</button>` : '<div class="detail">AI가 생각 중...</div>')}
+        </div>
+        <div class="result-box" id="centi-res-${idx}"><div class="detail">${gameActive?'노드 '+(currentNode+1)+'/'+NODES+' — '+(currentNode%2===0?'당신':'AI')+'의 차례':'게임을 시작하세요'}</div></div>
+        <div class="stat-row">
+          <div class="stat"><div class="sv">${s.rounds}</div><div class="sl">라운드</div></div>
+          <div class="stat"><div class="sv">${s.rounds>0?(s.takeNode.reduce((a,b)=>a+b,0)/s.rounds).toFixed(1):'-'}</div><div class="sl">평균 Take 노드</div></div>
+          <div class="stat"><div class="sv">${s.myTotal}</div><div class="sl">내 총수익</div></div>
+          <div class="stat"><div class="sv">${s.oppTotal}</div><div class="sl">AI 총수익</div></div>
+        </div>
+        <div class="compare-box">역진귀납 예측: 노드 1에서 즉시 Take → (2,1) | 실험 평균: 노드 3-4에서 Take</div>
+        <button class="reset-btn" onclick="GAMES[${idx}].reset(${idx})">초기화</button>`;
+    }
+    function endGame(takeAt, taker){
+      gameActive=false;
+      const p=getPayoffs(takeAt);
+      let myPay, oppPay;
+      if(takeAt>=NODES){
+        // Reached end
+        const ep=getPayoffs(NODES);
+        myPay=NODES%2===0?ep.small:ep.big; oppPay=NODES%2===0?ep.big:ep.small;
+        s.takeNode.push(NODES);
+      } else {
+        myPay=taker==='me'?p.big:p.small;
+        oppPay=taker==='me'?p.small:p.big;
+        s.takeNode.push(takeAt+1);
+      }
+      s.rounds++; s.myTotal+=myPay; s.oppTotal+=oppPay;
+      render();
+      const res=el.querySelector(`#centi-res-${idx}`);
+      if(takeAt>=NODES){
+        res.innerHTML=`<div class="big">끝까지 도달! 나: ${myPay}, AI: ${oppPay}</div><div class="detail">모든 노드를 통과 — 최대 보상</div>`;
+      } else {
+        res.innerHTML=`<div class="big">${taker==='me'?'내가':'AI가'} 노드 ${takeAt+1}에서 Take!</div><div class="detail">나: ${myPay}, AI: ${oppPay}</div>`;
+      }
+      // Highlight taken node
+      const nEl=takeAt<NODES?el.querySelector(`#centi-n-${idx}-${takeAt}`):el.querySelector(`#centi-n-${idx}-end`);
+      if(nEl)nEl.classList.add('taken');
+    }
+    this.startGame=(idx)=>{currentNode=0;gameActive=true;render();};
+    this.doTake=(idx)=>{if(!gameActive||currentNode%2!==0)return;endGame(currentNode,'me');};
+    this.doPass=(idx)=>{
+      if(!gameActive||currentNode%2!==0)return;
+      const nEl=el.querySelector(`#centi-n-${idx}-${currentNode}`);
+      if(nEl)nEl.classList.add('passed');
+      currentNode++;
+      if(currentNode>=NODES){endGame(NODES,'');return;}
+      render();
+      // AI turn
+      setTimeout(()=>{
+        // AI: takes with increasing probability, models bounded rationality
+        const takeProb=0.1+currentNode*0.15;
+        if(Math.random()<takeProb){
+          endGame(currentNode,'ai');
+        } else {
+          const nEl2=el.querySelector(`#centi-n-${idx}-${currentNode}`);
+          if(nEl2)nEl2.classList.add('passed');
+          currentNode++;
+          if(currentNode>=NODES){endGame(NODES,'');return;}
+          render();
+        }
+      },600);
+    };
+    this.reset=(idx)=>{
+      s.rounds=s.myTotal=s.oppTotal=0;s.takeNode=[];
+      currentNode=0;gameActive=false;render();
+    };
+    render();
+  }
+},
+// ── 5. 진입 게임 ──
+{
+  id:'entry', name:'진입 게임', eng:'Entry Game',
+  insight:'기존 기업의 "싸워서 쫓아내겠다"는 위협이 신뢰할 수 있는가?',
+  desc:`<h3>규칙</h3>
+<p><b>진입자</b>(당신)가 먼저 <b>진입</b> 또는 <b>포기</b>를 결정합니다. 진입 시 <b>기존 기업</b>(AI)이 <b>싸움</b> 또는 <b>수용</b>을 선택합니다.</p>
+<ul>
+<li>포기 → 진입자: 0, 기존기업: 5 (독점 유지)</li>
+<li>진입 + 수용 → 진입자: 3, 기존기업: 3 (시장 분할)</li>
+<li>진입 + 싸움 → 진입자: -2, 기존기업: -1 (가격전쟁)</li>
+</ul>
+<h3>핵심 분석</h3>
+<p>기존 기업은 "진입하면 싸우겠다"고 위협할 수 있지만, 실제 진입 후에는 <b>수용이 더 유리</b>합니다(-1 < 3). 따라서 싸움 위협은 <b>신뢰할 수 없는 위협(non-credible threat)</b>입니다.</p>
+<div class="key-point">SPNE: (진입, 수용). 신뢰할 수 없는 위협을 걸러내는 것이 역진귀납의 핵심입니다.</div>`,
+  build(el, idx) {
+    const s={rounds:0,entries:0,fights:0,myTotal:0,oppTotal:0};
+    function render(){
+      el.innerHTML=`
+        <div class="game-tree">
+          <div class="tree-node" id="entry-root-${idx}" style="border-color:#14b8a6">진입자 (당신)</div>
+          <div class="tree-branches">
+            <div class="tree-branch">
+              <div class="tree-line"></div>
+              <div class="tree-label">포기</div>
+              <div class="tree-node" id="entry-out-${idx}">포기<br><span style="font-size:0.75rem;color:#aaa">(0, 5)</span></div>
+            </div>
+            <div class="tree-branch">
+              <div class="tree-line"></div>
+              <div class="tree-label">진입</div>
+              <div class="tree-node" id="entry-inc-${idx}">기존기업 (AI)</div>
+              <div class="tree-branches">
+                <div class="tree-branch">
+                  <div class="tree-line"></div>
+                  <div class="tree-label">싸움</div>
+                  <div class="tree-node" id="entry-fight-${idx}">가격전쟁<br><span style="font-size:0.75rem;color:#ef4444">(-2, -1)</span></div>
+                </div>
+                <div class="tree-branch">
+                  <div class="tree-line"></div>
+                  <div class="tree-label">수용</div>
+                  <div class="tree-node" id="entry-acc-${idx}">시장 분할<br><span style="font-size:0.75rem;color:#5eead4">(3, 3)</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ctrl">
+          <button class="btn" id="entry-enter-${idx}">진입</button>
+          <button class="btn btn-warn" id="entry-out-btn-${idx}">포기</button>
+        </div>
+        <div class="result-box" id="entry-res-${idx}"><div class="detail">진입 또는 포기를 선택하세요</div></div>
+        <div class="stat-row">
+          <div class="stat"><div class="sv" id="entry-sr-${idx}">${s.rounds}</div><div class="sl">라운드</div></div>
+          <div class="stat"><div class="sv" id="entry-er-${idx}">${s.rounds>0?Math.round(s.entries/s.rounds*100)+'%':'-'}</div><div class="sl">진입률</div></div>
+          <div class="stat"><div class="sv" id="entry-fr-${idx}">${s.entries>0?Math.round(s.fights/s.entries*100)+'%':'-'}</div><div class="sl">싸움률</div></div>
+          <div class="stat"><div class="sv" id="entry-mt-${idx}">${s.myTotal}</div><div class="sl">내 총수익</div></div>
+        </div>
+        <div class="compare-box">SPNE 예측: (진입, 수용) → 보수 (3, 3)<br>
+        "싸움" 위협은 <b style="color:#ef4444">비신뢰적</b> — 진입 후 기존기업은 수용(-1보다 3)이 합리적</div>
+        <button class="reset-btn" onclick="GAMES[${idx}].reset(${idx})">초기화</button>`;
+      el.querySelector(`#entry-enter-${idx}`).onclick=()=>{
+        s.rounds++; s.entries++;
+        el.querySelector(`#entry-root-${idx}`).classList.add('chosen');
+        el.querySelector(`#entry-inc-${idx}`).classList.add('active');
+        // AI: 80% accommodate (rational), 20% fight (irrational reputation building)
+        setTimeout(()=>{
+          const fights=Math.random()<0.2;
+          if(fights){
+            s.fights++; s.myTotal-=2; s.oppTotal-=1;
+            el.querySelector(`#entry-fight-${idx}`).classList.add('chosen');
+            el.querySelector(`#entry-res-${idx}`).innerHTML=`<div class="big" style="color:#ef4444">싸움! (-2, -1)</div><div class="detail">AI가 비합리적으로 싸움을 선택 — 비신뢰적 위협의 실행</div>`;
+          } else {
+            s.myTotal+=3; s.oppTotal+=3;
+            el.querySelector(`#entry-acc-${idx}`).classList.add('chosen');
+            el.querySelector(`#entry-res-${idx}`).innerHTML=`<div class="big" style="color:#5eead4">수용! (3, 3)</div><div class="detail">합리적 균형: 기존기업이 수용 — SPNE 예측 일치</div>`;
+          }
+          updateStats();
+        },500);
+      };
+      el.querySelector(`#entry-out-btn-${idx}`).onclick=()=>{
+        s.rounds++; s.oppTotal+=5;
+        el.querySelector(`#entry-out-${idx}`).classList.add('chosen');
+        el.querySelector(`#entry-res-${idx}`).innerHTML=`<div class="big" style="color:#f59e0b">포기 (0, 5)</div><div class="detail">기존기업의 독점 유지 — 위협에 굴복한 결과</div>`;
+        updateStats();
+      };
+    }
+    function updateStats(){
+      el.querySelector(`#entry-sr-${idx}`).textContent=s.rounds;
+      el.querySelector(`#entry-er-${idx}`).textContent=s.rounds>0?Math.round(s.entries/s.rounds*100)+'%':'-';
+      el.querySelector(`#entry-fr-${idx}`).textContent=s.entries>0?Math.round(s.fights/s.entries*100)+'%':'-';
+      el.querySelector(`#entry-mt-${idx}`).textContent=s.myTotal;
+    }
+    this.reset=(idx)=>{s.rounds=s.entries=s.fights=s.myTotal=s.oppTotal=0;render();};
+    render();
+  }
+},
+// ── 6. 슈타켈베르크 경쟁 ──
+{
+  id:'stackelberg', name:'슈타켈베르크 경쟁', eng:'Stackelberg Competition',
+  insight:'선도자가 먼저 생산량을 정하면 추종자가 최적 반응 — 선점의 이점.',
+  desc:`<h3>규칙</h3>
+<p>두 기업이 동질적 상품을 생산합니다. <b>선도자</b>(당신)가 먼저 생산량 q1을 정하고, <b>추종자</b>(AI)가 이를 보고 q2를 결정합니다.</p>
+<ul>
+<li>역수요: P = 100 - Q (Q = q1 + q2)</li>
+<li>비용: c = 10 (단위당)</li>
+<li>이윤 = (P - c) x q</li>
+</ul>
+<h3>핵심 분석</h3>
+<p>추종자의 최적반응: q2 = (90 - q1) / 2. 선도자는 이를 예측하여 q1 = 45를 선택합니다. 결과: q1=45, q2=22.5, P=32.5.</p>
+<p><b>쿠르노 균형</b>(동시게임)에서는 q1=q2=30, P=40. 선도자는 슈타켈베르크에서 더 많이 생산하고 더 큰 이윤을 얻습니다.</p>
+<div class="key-point">선도자 이점(first-mover advantage): 공약(commitment)으로 상대의 행동을 자신에게 유리하게 제약합니다.</div>`,
+  build(el, idx) {
+    const s={rounds:0,myTotalProfit:0,oppTotalProfit:0};
+    el.innerHTML=`
+      <div class="ctrl">
+        <label>선도자 생산량 (q1):</label>
+        <input type="range" id="stack-slider-${idx}" min="0" max="90" value="45">
+        <span class="slider-val" id="stack-val-${idx}">45</span>
+      </div>
+      <div class="ctrl"><button class="btn" id="stack-go-${idx}">생산 결정</button></div>
+      <div class="result-box" id="stack-res-${idx}"><div class="detail">생산량을 정하고 결정하세요</div></div>
+      <div class="stat-row">
+        <div class="stat"><div class="sv" id="stack-sr-${idx}">0</div><div class="sl">라운드</div></div>
+        <div class="stat"><div class="sv" id="stack-mp-${idx}">0</div><div class="sl">내 총이윤</div></div>
+        <div class="stat"><div class="sv" id="stack-op-${idx}">0</div><div class="sl">AI 총이윤</div></div>
+      </div>
+      <div class="compare-box" id="stack-cmp-${idx}">
+        <b>균형 비교</b><br>
+        슈타켈베르크: q1=45, q2=22.5, P=32.5, 선도이윤=1012.5, 추종이윤=506.25<br>
+        쿠르노(동시): q1=q2=30, P=40, 각 이윤=900
+      </div>
+      <button class="reset-btn" onclick="GAMES[${idx}].reset(${idx})">초기화</button>`;
+    const slider=el.querySelector(`#stack-slider-${idx}`);
+    slider.oninput=()=>{el.querySelector(`#stack-val-${idx}`).textContent=slider.value;};
+    el.querySelector(`#stack-go-${idx}`).onclick=()=>{
+      const q1=+slider.value;
+      // Follower best response: q2 = max(0, (90-q1)/2)
+      const q2=Math.max(0,Math.round((90-q1)/2*10)/10);
+      const Q=q1+q2;
+      const P=Math.max(0,100-Q);
+      const pi1=Math.round((P-10)*q1*10)/10;
+      const pi2=Math.round((P-10)*q2*10)/10;
+      s.rounds++; s.myTotalProfit+=pi1; s.oppTotalProfit+=pi2;
+      const res=el.querySelector(`#stack-res-${idx}`);
+      res.innerHTML=`<div class="big">가격: ${P.toFixed(1)}</div>
+        <div class="detail">
+          선도자(나): q1=${q1}, 이윤=${pi1.toFixed(1)}<br>
+          추종자(AI): q2=${q2}, 이윤=${pi2.toFixed(1)}<br>
+          총생산량: ${Q.toFixed(1)}
+        </div>`;
+      el.querySelector(`#stack-sr-${idx}`).textContent=s.rounds;
+      el.querySelector(`#stack-mp-${idx}`).textContent=Math.round(s.myTotalProfit);
+      el.querySelector(`#stack-op-${idx}`).textContent=Math.round(s.oppTotalProfit);
+    };
+    this.reset=(idx)=>{
+      s.rounds=s.myTotalProfit=s.oppTotalProfit=0;
+      el.querySelector(`#stack-sr-${idx}`).textContent='0';
+      el.querySelector(`#stack-mp-${idx}`).textContent='0';
+      el.querySelector(`#stack-op-${idx}`).textContent='0';
+      el.querySelector(`#stack-res-${idx}`).innerHTML='<div class="detail">생산량을 정하고 결정하세요</div>';
+    };
+  }
+},
+// ── 7. 루빈스타인 교섭 ──
+{
+  id:'rubinstein', name:'루빈스타인 교섭', eng:'Rubinstein Bargaining',
+  insight:'인내심이 강한 쪽이 더 많이 가져간다 - 시간 할인이 교섭력을 결정.',
+  desc:`<h3>규칙</h3>
+<p>100원을 나누는 교대 제안 교섭입니다. 매 라운드 <b>할인 인자 &delta;</b>만큼 파이가 줄어듭니다.</p>
+<ul>
+<li>당신이 먼저 분배를 제안합니다</li>
+<li>AI가 수락하면 종료, 거절하면 AI가 역제안</li>
+<li>매 라운드 파이에 &delta;를 곱함 (시간 비용)</li>
+</ul>
+<h3>핵심 분석</h3>
+<p>루빈스타인 정리: 유일한 SPNE에서 1라운드에 즉시 합의합니다. 선제안자 몫 = 1/(1+&delta;) x 100.</p>
+<p>&delta;=0.9이면: 선제안자 ~52.6원, 후제안자 ~47.4원. &delta;가 1에 가까울수록(인내심 강할수록) 균등에 수렴합니다.</p>
+<div class="key-point">교섭력은 "참을 수 있는 능력"에서 나옵니다. 시간이 나에게 덜 비쌀수록 유리합니다.</div>`,
+  build(el, idx) {
+    const s={rounds:0,deals:0,myTotal:0,totalRoundsToSettle:0};
+    let delta=0.9, pie=100, roundNum=0, myTurn=true, gameActive=false;
+    function theoreticalSplit(){
+      return Math.round(100/(1+delta)*10)/10;
+    }
+    function render(){
+      const thMy=theoreticalSplit();
+      el.innerHTML=`
+        <div class="ctrl">
+          <label>할인 인자 (&delta;):</label>
+          <input type="range" id="rub-delta-${idx}" min="50" max="99" value="${Math.round(delta*100)}" ${gameActive?'disabled':''}>
+          <span class="slider-val" id="rub-dval-${idx}">${delta.toFixed(2)}</span>
+        </div>
+        <div class="result-box" id="rub-info-${idx}">
+          <div class="detail">이론적 균형: 선제안자 ${thMy}원, 후제안자 ${(100-thMy).toFixed(1)}원<br>현재 파이: <b>${pie.toFixed(1)}</b>원 | 라운드: ${roundNum}</div>
+        </div>
+        ${gameActive ? (myTurn ? `
+          <div class="ctrl">
+            <label>내 몫 제안:</label>
+            <input type="range" id="rub-offer-${idx}" min="0" max="${Math.round(pie)}" value="${Math.round(pie*0.55)}">
+            <span class="slider-val" id="rub-oval-${idx}">${Math.round(pie*0.55)}</span>원 / ${pie.toFixed(1)}원
+          </div>
+          <div class="ctrl"><button class="btn" id="rub-propose-${idx}">제안하기</button></div>
+        ` : `
+          <div class="result-box"><div class="detail">AI가 제안 중...</div></div>
+        `) : `
+          <div class="ctrl"><button class="btn" id="rub-start-${idx}">교섭 시작</button></div>
+        `}
+        <div class="log" id="rub-log-${idx}"></div>
+        <div class="stat-row">
+          <div class="stat"><div class="sv" id="rub-sd-${idx}">${s.deals}</div><div class="sl">합의 수</div></div>
+          <div class="stat"><div class="sv" id="rub-ar-${idx}">${s.deals>0?(s.totalRoundsToSettle/s.deals).toFixed(1):'-'}</div><div class="sl">평균 합의 라운드</div></div>
+          <div class="stat"><div class="sv" id="rub-mt-${idx}">${Math.round(s.myTotal)}</div><div class="sl">내 총수익</div></div>
+        </div>
+        <button class="reset-btn" onclick="GAMES[${idx}].reset(${idx})">초기화</button>`;
+      if(!gameActive){
+        const deltaSlider=el.querySelector(`#rub-delta-${idx}`);
+        if(deltaSlider) deltaSlider.oninput=()=>{
+          delta=+deltaSlider.value/100;
+          el.querySelector(`#rub-dval-${idx}`).textContent=delta.toFixed(2);
+          const th2=theoreticalSplit();
+          el.querySelector(`#rub-info-${idx}`).innerHTML=`<div class="detail">이론적 균형: 선제안자 ${th2}원, 후제안자 ${(100-th2).toFixed(1)}원<br>현재 파이: <b>100</b>원 | 라운드: 0</div>`;
+        };
+        const startBtn=el.querySelector(`#rub-start-${idx}`);
+        if(startBtn) startBtn.onclick=()=>{pie=100;roundNum=1;myTurn=true;gameActive=true;render();};
+      } else if(myTurn){
+        const offSlider=el.querySelector(`#rub-offer-${idx}`);
+        if(offSlider) offSlider.oninput=()=>{el.querySelector(`#rub-oval-${idx}`).textContent=offSlider.value;};
+        const propBtn=el.querySelector(`#rub-propose-${idx}`);
+        if(propBtn) propBtn.onclick=()=>{
+          const myShare=+offSlider.value;
+          const oppShare=Math.round((pie-myShare)*10)/10;
+          addLog(`라운드 ${roundNum}: 내가 제안 — 나:${myShare}, AI:${oppShare.toFixed(1)} (파이:${pie.toFixed(1)})`);
+          // AI accepts if oppShare >= delta * their theoretical next-round share
+          const aiNextShare=pie*delta*delta/(1+delta);
+          if(oppShare>=aiNextShare*0.9||roundNum>=8){
+            addLog(`<span class="win">AI 수락! 나:${myShare}, AI:${oppShare.toFixed(1)}</span>`);
+            s.deals++; s.myTotal+=myShare; s.totalRoundsToSettle+=roundNum; s.rounds++;
+            gameActive=false; render();
+          } else {
+            addLog(`AI 거절. 파이 축소: ${pie.toFixed(1)} → ${(pie*delta).toFixed(1)}`);
+            pie=pie*delta; roundNum++; myTurn=false; render();
+            setTimeout(()=>aiTurn(),600);
+          }
+        };
+      }
+    }
+    function aiTurn(){
+      // AI proposes: takes its theoretical share
+      const aiShare=Math.round(pie/(1+delta)*10)/10;
+      const myShare=Math.round((pie-aiShare)*10)/10;
+      addLog(`라운드 ${roundNum}: AI 제안 — AI:${aiShare}, 나:${myShare} (파이:${pie.toFixed(1)})`);
+      // Auto-show accept/reject
+      el.innerHTML=`
+        <div class="result-box"><div class="big">AI 제안</div><div class="detail">AI: ${aiShare}원, 나: ${myShare}원 (남은 파이: ${pie.toFixed(1)}원)</div></div>
+        <div class="ctrl">
+          <button class="btn" id="rub-accept-${idx}">수락</button>
+          <button class="btn btn-danger" id="rub-reject-${idx}">거절</button>
+        </div>
+        <div class="log" id="rub-log-${idx}">${logHTML}</div>
+        <div class="stat-row">
+          <div class="stat"><div class="sv">${s.deals}</div><div class="sl">합의 수</div></div>
+          <div class="stat"><div class="sv">${s.deals>0?(s.totalRoundsToSettle/s.deals).toFixed(1):'-'}</div><div class="sl">평균 합의 라운드</div></div>
+          <div class="stat"><div class="sv">${Math.round(s.myTotal)}</div><div class="sl">내 총수익</div></div>
+        </div>
+        <button class="reset-btn" onclick="GAMES[${idx}].reset(${idx})">초기화</button>`;
+      el.querySelector(`#rub-accept-${idx}`).onclick=()=>{
+        addLog(`<span class="win">내가 수락! 나:${myShare}, AI:${aiShare}</span>`);
+        s.deals++; s.myTotal+=myShare; s.totalRoundsToSettle+=roundNum; s.rounds++;
+        gameActive=false; render();
+      };
+      el.querySelector(`#rub-reject-${idx}`).onclick=()=>{
+        addLog(`거절. 파이 축소: ${pie.toFixed(1)} → ${(pie*delta).toFixed(1)}`);
+        pie=pie*delta; roundNum++; myTurn=true; render();
+      };
+    }
+    let logHTML='';
+    function addLog(msg){logHTML=`<div class="round-entry">${msg}</div>`+logHTML;}
+    this.reset=(idx)=>{
+      s.rounds=s.deals=s.myTotal=s.totalRoundsToSettle=0;
+      delta=0.9;pie=100;roundNum=0;myTurn=true;gameActive=false;logHTML='';
+      render();
+    };
+    render();
+  }
+},
+// ── 8. 소모전 ──
+{
+  id:'attrition', name:'소모전', eng:'War of Attrition',
+  insight:'이미 들인 비용 때문에 포기 못하는 매몰비용 함정 — 누가 먼저 지치는가.',
+  desc:`<h3>규칙</h3>
+<p>상금 <b>50원</b>을 놓고 매 라운드 <b>5원</b>씩 비용이 누적됩니다. 매 라운드 <b>계속</b> 또는 <b>포기</b>를 선택합니다.</p>
+<ul>
+<li>한쪽만 포기 → 포기자: -누적비용, 버틴 자: 50-누적비용</li>
+<li>둘 다 포기 → 둘 다 -누적비용</li>
+<li>둘 다 계속 → 다음 라운드 (비용 증가)</li>
+</ul>
+<h3>핵심 분석</h3>
+<p>합리적이라면 비용이 상금을 넘는 순간 포기해야 합니다. 하지만 "여기까지 투자했는데"라는 매몰비용 오류가 끝없는 소모전으로 이끕니다.</p>
+<div class="key-point">혼합전략 균형: 매 라운드 일정 확률로 포기. 기대보수는 0 — 경쟁 자체가 이익을 모두 소진합니다.</div>`,
+  build(el, idx) {
+    const s={games:0,wins:0,totalPayoff:0,maxRound:0};
+    let roundNum=0, myCost=0, aiCost=0, gameActive=false, aiThreshold=0;
+    function render(){
+      el.innerHTML=`
+        <div class="result-box" id="attr-status-${idx}">
+          <div class="big">라운드 ${roundNum}</div>
+          <div class="detail">상금: 50원 | 라운드 비용: 5원<br>내 누적비용: <b style="color:#ef4444">${myCost}</b>원 | AI 누적비용: <b style="color:#ef4444">${aiCost}</b>원</div>
+        </div>
+        ${gameActive?`
+        <div class="ctrl">
+          <button class="btn" id="attr-cont-${idx}">계속 버티기</button>
+          <button class="btn btn-danger" id="attr-quit-${idx}">포기하기</button>
+        </div>`:`
+        <div class="ctrl"><button class="btn" id="attr-start-${idx}">소모전 시작</button></div>`}
+        <div class="result-box" id="attr-res-${idx}"><div class="detail">${gameActive?'계속 버틸 것인가, 포기할 것인가?':'게임을 시작하세요'}</div></div>
+        <div class="stat-row">
+          <div class="stat"><div class="sv" id="attr-sg-${idx}">${s.games}</div><div class="sl">게임 수</div></div>
+          <div class="stat"><div class="sv" id="attr-wr-${idx}">${s.games>0?Math.round(s.wins/s.games*100)+'%':'-'}</div><div class="sl">승률</div></div>
+          <div class="stat"><div class="sv" id="attr-tp-${idx}">${s.totalPayoff}</div><div class="sl">총수익</div></div>
+          <div class="stat"><div class="sv" id="attr-mr-${idx}">${s.maxRound}</div><div class="sl">최장 라운드</div></div>
+        </div>
+        <button class="reset-btn" onclick="GAMES[${idx}].reset(${idx})">초기화</button>`;
+      if(!gameActive){
+        const startBtn=el.querySelector(`#attr-start-${idx}`);
+        if(startBtn) startBtn.onclick=()=>{
+          roundNum=1;myCost=5;aiCost=5;gameActive=true;
+          aiThreshold=3+Math.floor(Math.random()*10); // AI quits at random round 3-12
+          render();
+        };
+      } else {
+        el.querySelector(`#attr-cont-${idx}`).onclick=()=>{
+          // Check if AI quits this round
+          if(roundNum>=aiThreshold){
+            // AI quits
+            const myPayoff=50-myCost;
+            s.games++; s.wins++; s.totalPayoff+=myPayoff;
+            if(roundNum>s.maxRound) s.maxRound=roundNum;
+            gameActive=false; render();
+            el.querySelector(`#attr-res-${idx}`).innerHTML=`<div class="big" style="color:#5eead4">AI가 포기! +${myPayoff}원</div><div class="detail">라운드 ${roundNum}에서 AI 항복. 내 비용: ${myCost}원, 순이익: ${myPayoff}원</div>`;
+          } else {
+            roundNum++; myCost+=5; aiCost+=5; render();
+          }
+        };
+        el.querySelector(`#attr-quit-${idx}`).onclick=()=>{
+          const myPayoff=-myCost;
+          const aiPayoff=50-aiCost;
+          s.games++; s.totalPayoff+=myPayoff;
+          if(roundNum>s.maxRound) s.maxRound=roundNum;
+          gameActive=false; render();
+          el.querySelector(`#attr-res-${idx}`).innerHTML=`<div class="big" style="color:#ef4444">포기! ${myPayoff}원</div><div class="detail">라운드 ${roundNum}에서 포기. 내 손실: ${myCost}원 (AI는 +${aiPayoff}원)</div>`;
+        };
+      }
+    }
+    this.reset=(idx)=>{
+      s.games=s.wins=s.totalPayoff=s.maxRound=0;
+      roundNum=0;myCost=0;aiCost=0;gameActive=false;
+      render();
+    };
+    render();
+  }
+},
+// ── 9. 달러 경매 ──
+{
+  id:'dollar', name:'달러 경매', eng:'Dollar Auction',
+  insight:'이미 돈을 넣었기에 포기 못하고, 상대도 마찬가지 — 비합리적 에스컬레이션의 정수.',
+  desc:`<h3>규칙</h3>
+<p><b>100원</b>을 경매합니다. 당신과 AI가 번갈아 <b>+5원</b>씩 입찰합니다.</p>
+<ul>
+<li><b>낙찰자</b>: 100원 획득, 자기 입찰액 지불</li>
+<li><b>패찰자</b>: 0원 획득, 자기 입찰액도 지불!</li>
+<li>포기하면 상대가 낙찰</li>
+</ul>
+<h3>핵심 분석</h3>
+<p>Shubik의 달러 경매. 입찰이 50원을 넘으면 이미 "100원에 비해 수익이 줄지만", 포기하면 지금까지 낸 돈을 잃으므로 계속합니다. 100원 넘어도 "손실을 줄이려" 계속 입찰합니다.</p>
+<div class="key-point">에스컬레이션 트랩: 합리적 의사결정의 연쇄가 비합리적 결과를 만드는 역설. 전쟁, 프로젝트 실패의 모델.</div>`,
+  build(el, idx) {
+    const s={games:0,wins:0,totalSpent:0,totalWon:0,maxBid:0};
+    let myBid=0, aiBid=0, myTurn=true, gameActive=false;
+    function render(){
+      const prize=100;
+      el.innerHTML=`
+        <div class="result-box" id="dol-status-${idx}">
+          <div class="big">상금: ${prize}원</div>
+          <div class="detail">내 입찰: <b style="color:#14b8a6">${myBid}</b>원 | AI 입찰: <b style="color:#f59e0b">${aiBid}</b>원
+          ${myBid+aiBid>0?`<br>총 지출: <b style="color:#ef4444">${myBid+aiBid}</b>원 (상금 대비 ${Math.round((myBid+aiBid)/prize*100)}%)`:''}
+          </div>
+        </div>
+        ${gameActive?(myTurn?`
+        <div class="ctrl">
+          <button class="btn" id="dol-bid-${idx}">+5원 입찰 (→${myBid+5}원)</button>
+          <button class="btn btn-danger" id="dol-fold-${idx}">포기</button>
+        </div>`:`<div class="result-box"><div class="detail">AI 입찰 중...</div></div>`):`
+        <div class="ctrl"><button class="btn" id="dol-start-${idx}">경매 시작</button></div>`}
+        <div class="result-box" id="dol-res-${idx}"><div class="detail">${gameActive?(myTurn?'입찰하거나 포기하세요':'AI 차례...'):'경매를 시작하세요'}</div></div>
+        <div class="stat-row">
+          <div class="stat"><div class="sv" id="dol-sg-${idx}">${s.games}</div><div class="sl">게임 수</div></div>
+          <div class="stat"><div class="sv" id="dol-wr-${idx}">${s.games>0?Math.round(s.wins/s.games*100)+'%':'-'}</div><div class="sl">낙찰률</div></div>
+          <div class="stat"><div class="sv" id="dol-ts-${idx}">${s.totalSpent}</div><div class="sl">총 지출</div></div>
+          <div class="stat"><div class="sv" id="dol-net-${idx}">${s.totalWon-s.totalSpent}</div><div class="sl">순이익</div></div>
+          <div class="stat"><div class="sv" id="dol-mb-${idx}">${s.maxBid}</div><div class="sl">최고 입찰</div></div>
+        </div>
+        <button class="reset-btn" onclick="GAMES[${idx}].reset(${idx})">초기화</button>`;
+      if(!gameActive){
+        const startBtn=el.querySelector(`#dol-start-${idx}`);
+        if(startBtn) startBtn.onclick=()=>{myBid=5;aiBid=0;myTurn=false;gameActive=true;render();setTimeout(aiTurn,500);};
+      } else if(myTurn){
+        el.querySelector(`#dol-bid-${idx}`).onclick=()=>{
+          myBid+=5;myTurn=false;render();
+          setTimeout(aiTurn,500);
+        };
+        el.querySelector(`#dol-fold-${idx}`).onclick=()=>{
+          // I fold, AI wins
+          const myNet=-myBid;
+          const aiNet=100-aiBid;
+          endGame(false, myNet, aiNet);
+        };
+      }
+    }
+    function aiTurn(){
+      // AI: continues if aiBid<100 or with decreasing prob after that, folds randomly
+      const foldProb=aiBid<50?0.05:aiBid<100?0.15:aiBid<150?0.35:0.55;
+      if(Math.random()<foldProb){
+        // AI folds
+        const myNet=100-myBid;
+        const aiNet=-aiBid;
+        endGame(true, myNet, aiNet);
+      } else {
+        aiBid+=5;myTurn=true;render();
+      }
+    }
+    function endGame(iWin, myNet, aiNet){
+      s.games++;
+      if(iWin)s.wins++;
+      s.totalSpent+=myBid;
+      if(iWin)s.totalWon+=100;
+      if(myBid>s.maxBid)s.maxBid=myBid;
+      if(aiBid>s.maxBid)s.maxBid=aiBid;
+      gameActive=false;render();
+      const res=el.querySelector(`#dol-res-${idx}`);
+      if(iWin){
+        res.innerHTML=`<div class="big" style="color:#5eead4">낙찰! 순이익: ${myNet}원</div><div class="detail">내 입찰: ${myBid}원, 상금: 100원 | AI 손실: ${-aiNet}원<br>총 지출(양쪽): ${myBid+aiBid}원 — 상금의 ${Math.round((myBid+aiBid)/100*100)}%</div>`;
+      } else {
+        res.innerHTML=`<div class="big" style="color:#ef4444">포기! 손실: ${-myNet}원</div><div class="detail">내 손실: ${myBid}원 | AI 순이익: ${aiNet}원<br>총 지출(양쪽): ${myBid+aiBid}원 — 상금의 ${Math.round((myBid+aiBid)/100*100)}%</div>`;
+      }
+      el.querySelector(`#dol-net-${idx}`).textContent=s.totalWon-s.totalSpent;
+    }
+    this.reset=(idx)=>{
+      s.games=s.wins=s.totalSpent=s.totalWon=s.maxBid=0;
+      myBid=aiBid=0;myTurn=true;gameActive=false;
+      render();
+    };
+    render();
+  }
+},
+// ── 10. 해적 게임 ──
+{
+  id:'pirate', name:'해적 게임', eng:'Pirate Game',
+  insight:'역진귀납으로 분석하면, 대장이 거의 모든 금을 가져가는 놀라운 균형이 존재한다.',
+  desc:`<h3>규칙</h3>
+<p><b>5명의 해적</b>이 100금화를 나눕니다. 가장 높은 서열(해적 5, 당신)부터 분배안을 제안합니다.</p>
+<ul>
+<li>과반수(자기 포함) 찬성 → 제안대로 분배</li>
+<li>과반수 반대 → 제안자 제거, 다음 해적이 제안</li>
+<li>해적 5(당신) → 4 → 3 → 2 → 1 순서</li>
+</ul>
+<h3>역진귀납 풀이</h3>
+<div class="step-box"><div class="step-title">2명 남을 때 (해적 2)</div>해적 2: 100, 해적 1: 0 (자기 한 표로 과반)</div>
+<div class="step-box"><div class="step-title">3명 남을 때 (해적 3)</div>해적 3: 99, 해적 2: 0, 해적 1: 1 (해적 1은 0→1이므로 찬성)</div>
+<div class="step-box"><div class="step-title">4명 남을 때 (해적 4)</div>해적 4: 99, 해적 3: 0, 해적 2: 1, 해적 1: 0</div>
+<div class="step-box"><div class="step-title">5명 (해적 5 = 당신)</div>해적 5: 98, 해적 4: 0, 해적 3: 1, 해적 2: 0, 해적 1: 1</div>
+<div class="key-point">SPNE: 대장이 98금화를 독식! 1금화만 주면 2명이 찬성(0보다 나으므로). 권력 구조의 극단적 예시.</div>`,
+  build(el, idx) {
+    const s={rounds:0,passes:0,myTotal:0};
+    const pirateNames=['해적1','해적2','해적3','해적4','해적5(나)'];
+    el.innerHTML=`
+      <div style="text-align:center;margin-bottom:8px;color:#aaa;font-size:0.88rem">5명의 해적에게 100금화를 분배하세요 (과반 찬성 필요)</div>
+      <div class="pirate-inputs" id="pirate-inputs-${idx}">
+        ${pirateNames.map((n,i)=>`<div class="pirate-input-group">
+          <label>${n}</label>
+          <input type="number" id="pirate-${idx}-${i}" min="0" max="100" value="${i===4?96:i%2===0?1:0}">
+        </div>`).join('')}
+      </div>
+      <div style="text-align:center;font-size:0.85rem;color:#aaa;margin:4px 0">합계: <b id="pirate-sum-${idx}" style="color:#14b8a6">100</b>/100</div>
+      <div class="ctrl"><button class="btn" id="pirate-go-${idx}">제안하기</button></div>
+      <div class="result-box" id="pirate-res-${idx}"><div class="detail">분배를 결정하고 제안하세요</div></div>
+      <div class="stat-row">
+        <div class="stat"><div class="sv" id="pirate-sr-${idx}">0</div><div class="sl">라운드</div></div>
+        <div class="stat"><div class="sv" id="pirate-pr-${idx}">-</div><div class="sl">통과율</div></div>
+        <div class="stat"><div class="sv" id="pirate-mt-${idx}">0</div><div class="sl">내 총수익</div></div>
+      </div>
+      <div class="compare-box">SPNE 분배: 해적5=98, 해적4=0, 해적3=1, 해적2=0, 해적1=1<br>과반(3명) 찬성 필요. 0원보다 1원이라도 주면 해당 해적은 찬성합니다.</div>
+      <button class="reset-btn" onclick="GAMES[${idx}].reset(${idx})">초기화</button>`;
+    // Update sum on input
+    const inputs=[];
+    for(let i=0;i<5;i++){
+      const inp=el.querySelector(`#pirate-${idx}-${i}`);
+      inputs.push(inp);
+      inp.oninput=()=>{
+        const sum=inputs.reduce((a,b)=>a+(+b.value||0),0);
+        const sumEl=el.querySelector(`#pirate-sum-${idx}`);
+        sumEl.textContent=sum;
+        sumEl.style.color=sum===100?'#14b8a6':'#ef4444';
+      };
+    }
+    el.querySelector(`#pirate-go-${idx}`).onclick=()=>{
+      const alloc=inputs.map(inp=>+inp.value||0);
+      const sum=alloc.reduce((a,b)=>a+b,0);
+      if(sum!==100){
+        el.querySelector(`#pirate-res-${idx}`).innerHTML=`<div class="big" style="color:#ef4444">합계가 100이 아닙니다! (${sum})</div>`;
+        return;
+      }
+      // Voting: each AI pirate compares with what they'd get if this is rejected
+      // In SPNE: if 5 rejected, pirate 4 proposes: [0,1,0,99,X(dead)]
+      // So pirates' reservation values (what they get if 5 is eliminated):
+      const reservations=[0,1,0,99]; // pirates 1-4 get this if pirate 5 is killed
+      let votes=1; // Pirate 5 (me) always votes yes
+      let voteResults=['찬성']; // index 4 = me
+      for(let i=0;i<4;i++){
+        // Accept if alloc[i] > reservation (strictly better) or alloc[i] >= reservation with some randomness
+        const accept=alloc[i]>reservations[i]||(alloc[i]===reservations[i]&&Math.random()<0.5);
+        if(accept){votes++;voteResults[i]='찬성';}
+        else{voteResults[i]='반대';}
+      }
+      const passed=votes>=3;
+      s.rounds++;
+      if(passed){s.passes++;s.myTotal+=alloc[4];}
+      const res=el.querySelector(`#pirate-res-${idx}`);
+      let voteHTML=pirateNames.map((n,i)=>{
+        const vi=i===4?'찬성':voteResults[i];
+        const color=vi==='찬성'?'#5eead4':'#ef4444';
+        return `${n}: <span style="color:${color}">${vi}</span> (${alloc[i]}금화)`;
+      }).join(' | ');
+      if(passed){
+        res.innerHTML=`<div class="big" style="color:#5eead4">통과! (${votes}/5 찬성)</div><div class="detail">${voteHTML}</div>`;
+      } else {
+        res.innerHTML=`<div class="big" style="color:#ef4444">부결! (${votes}/5 찬성)</div><div class="detail">${voteHTML}<br>과반 미달 — 해적 5는 바다에 빠집니다!</div>`;
+      }
+      el.querySelector(`#pirate-sr-${idx}`).textContent=s.rounds;
+      el.querySelector(`#pirate-pr-${idx}`).textContent=Math.round(s.passes/s.rounds*100)+'%';
+      el.querySelector(`#pirate-mt-${idx}`).textContent=s.myTotal;
+    };
+    this.reset=(idx)=>{
+      s.rounds=s.passes=s.myTotal=0;
+      this.build(el,idx);
+    };
+  }
+}
+];
+
+// ── Tab/Panel System ──
+function buildTabs(){
+  const t=document.getElementById('tabs');
+  GAMES.forEach((g,i)=>{
+    const btn=document.createElement('button');
+    btn.className='tab-btn'+(i===0?' active':'');
+    btn.textContent=g.name;
+    btn.onclick=()=>switchTab(i);
+    t.appendChild(btn);
+  });
+}
+function buildPanels(){
+  const p=document.getElementById('panels');
+  GAMES.forEach((g,i)=>{
+    const panel=document.createElement('div');
+    panel.className='game-panel'+(i===0?' active':'');
+    panel.id='panel-'+i;
+    panel.innerHTML=`
+      <div class="game-card">
+        <h2 class="game-title">${g.name}</h2>
+        <div class="eng">${g.eng}</div>
+        <div class="insight">${g.insight}</div>
+        <div class="desc">${g.desc}</div>
+        <div id="game-area-${i}"></div>
+      </div>`;
+    p.appendChild(panel);
+    g.build(panel.querySelector(`#game-area-${i}`), i);
+  });
+}
+function switchTab(idx){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  document.querySelectorAll('.game-panel').forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+buildTabs();
+buildPanels();
+</script>
+</body>
+</html>

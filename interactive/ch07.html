@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 7: 정보의 비대칭과 신호</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow-x:hidden;background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;line-height:1.6;min-height:100vh}
+a{color:#2dd4bf;text-decoration:none}
+a:hover{text-decoration:underline}
+.container{max-width:900px;margin:0 auto;padding:20px}
+.back-link{display:inline-block;margin-bottom:24px;font-size:0.95rem;opacity:0.8}
+.back-link:hover{opacity:1}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#2dd4bf,#14b8a6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.card{background:#1e1e3a;border-radius:12px;padding:24px;margin-bottom:28px;border:1px solid rgba(45,212,191,0.1)}
+.card h2{color:#2dd4bf;font-size:1.3rem;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid rgba(45,212,191,0.15)}
+.slider-group{margin-bottom:18px}
+.slider-group label{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:0.95rem}
+.slider-group label span.val{color:#2dd4bf;font-weight:700;font-size:1.05rem;min-width:50px;text-align:right}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:#2a2a4a;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#14b8a6;cursor:pointer;border:2px solid #2dd4bf}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#14b8a6;cursor:pointer;border:2px solid #2dd4bf}
+.formula-box{background:#12122a;border-radius:8px;padding:16px;margin:16px 0;font-family:'Courier New',monospace;font-size:0.9rem;overflow-x:auto;border:1px solid rgba(45,212,191,0.1);line-height:1.8}
+.formula-box .hl{color:#2dd4bf;font-weight:700}
+.bar-container{margin:12px 0}
+.bar-label{font-size:0.85rem;color:#94a3b8;margin-bottom:4px;display:flex;justify-content:space-between}
+.bar-track{height:28px;background:#12122a;border-radius:6px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:6px;transition:width 0.5s ease;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:0.8rem;font-weight:700;min-width:40px}
+.bar-fill.prior{background:linear-gradient(90deg,#14b8a6,#2dd4bf)}
+.bar-fill.posterior{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.big-number{text-align:center;margin:20px 0 8px;font-size:3rem;font-weight:800;color:#2dd4bf;text-shadow:0 0 20px rgba(45,212,191,0.3)}
+.big-number-label{text-align:center;color:#94a3b8;font-size:0.9rem;margin-bottom:8px}
+.cars-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:16px 0}
+.car{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem;color:#fff;transition:all 0.4s ease;position:relative;cursor:default}
+.car.q-high{background:#16a34a;border:2px solid #22c55e}
+.car.q-mid{background:#ca8a04;border:2px solid #eab308}
+.car.q-low{background:#dc2626;border:2px solid #ef4444}
+.car.gone{background:#333!important;border-color:#555!important;color:#666!important;opacity:0.4;transform:scale(0.85)}
+.btn{display:inline-block;padding:10px 24px;border:none;border-radius:8px;font-size:0.95rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-primary{background:#14b8a6;color:#0a0a1a}
+.btn-primary:hover{background:#2dd4bf}
+.btn-secondary{background:#2a2a4a;color:#e0e0e0;margin-left:10px}
+.btn-secondary:hover{background:#3a3a5a}
+.btn:disabled{opacity:0.4;cursor:not-allowed}
+.round-info{background:#12122a;border-radius:8px;padding:14px 18px;margin:14px 0;border-left:3px solid #14b8a6;font-size:0.9rem;line-height:1.7}
+.round-info strong{color:#2dd4bf}
+.explanation{color:#94a3b8;font-size:0.88rem;margin-top:10px;padding:10px 14px;background:rgba(45,212,191,0.05);border-radius:6px;line-height:1.6}
+.log-area{max-height:260px;overflow-y:auto;margin-top:12px}
+.log-area::-webkit-scrollbar{width:5px}
+.log-area::-webkit-scrollbar-track{background:#12122a}
+.log-area::-webkit-scrollbar-thumb{background:#2a2a4a;border-radius:3px}
+.status-badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:0.8rem;font-weight:600;margin-left:8px}
+.status-active{background:rgba(45,212,191,0.15);color:#2dd4bf}
+.status-collapsed{background:rgba(239,68,68,0.15);color:#ef4444}
+.status-stable{background:rgba(234,179,8,0.15);color:#eab308}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="ch06.html">&larr; 이전</a>
+    <a href="ch08.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1>Ch.07 정보의 비대칭과 신호</h1>
+<p class="subtitle">베이즈 업데이트와 역선택(Adverse Selection)의 메커니즘</p>
+
+<div class="container">
+
+<!-- Section 1 -->
+<div class="card">
+<h2>1. 베이즈 업데이트 계산기</h2>
+<p style="color:#94a3b8;font-size:0.88rem;margin-bottom:16px">상대방이 특정 행동을 했을 때, 그 사람이 높은 유형(H)일 확률을 베이즈 규칙으로 업데이트합니다.</p>
+
+<div class="slider-group">
+<label>P(H) 사전확률 <span class="val" id="v-ph">0.70</span></label>
+<input type="range" id="s-ph" min="0" max="1" step="0.01" value="0.70">
+</div>
+<div class="slider-group">
+<label>P(행동|H) &mdash; H 유형이 행동할 확률 <span class="val" id="v-pah">0.90</span></label>
+<input type="range" id="s-pah" min="0" max="1" step="0.01" value="0.90">
+</div>
+<div class="slider-group">
+<label>P(행동|L) &mdash; L 유형이 행동할 확률 <span class="val" id="v-pal">0.20</span></label>
+<input type="range" id="s-pal" min="0" max="1" step="0.01" value="0.20">
+</div>
+
+<div class="formula-box" id="formula-display"></div>
+
+<div class="big-number" id="posterior-big">0.91</div>
+<div class="big-number-label">사후확률 P(H|행동)</div>
+
+<div class="bar-container">
+<div class="bar-label"><span>사전확률 P(H)</span><span id="bar-prior-val">0.70</span></div>
+<div class="bar-track"><div class="bar-fill prior" id="bar-prior" style="width:70%">0.70</div></div>
+</div>
+<div class="bar-container">
+<div class="bar-label"><span>사후확률 P(H|행동)</span><span id="bar-post-val">0.91</span></div>
+<div class="bar-track"><div class="bar-fill posterior" id="bar-post" style="width:91%">0.91</div></div>
+</div>
+</div>
+
+<!-- Section 2 -->
+<div class="card">
+<h2>2. 레몬 시장 시뮬레이션</h2>
+<p style="color:#94a3b8;font-size:0.88rem;margin-bottom:16px">품질 1~10인 중고차 20대(각 품질 2대). 구매자는 남은 차량의 평균 품질 &times; 1.2를 제시하고, 그 가격보다 품질이 높은(=손해보는) 판매자는 시장을 떠납니다.</p>
+
+<div class="cars-grid" id="cars-grid"></div>
+
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0">
+<span style="font-size:0.8rem;color:#94a3b8">범례:</span>
+<span style="display:inline-flex;align-items:center;gap:4px;font-size:0.8rem"><span style="width:14px;height:14px;background:#16a34a;border-radius:3px;display:inline-block"></span> 고품질 8-10</span>
+<span style="display:inline-flex;align-items:center;gap:4px;font-size:0.8rem"><span style="width:14px;height:14px;background:#ca8a04;border-radius:3px;display:inline-block"></span> 중품질 5-7</span>
+<span style="display:inline-flex;align-items:center;gap:4px;font-size:0.8rem"><span style="width:14px;height:14px;background:#dc2626;border-radius:3px;display:inline-block"></span> 저품질 1-4</span>
+<span style="display:inline-flex;align-items:center;gap:4px;font-size:0.8rem"><span style="width:14px;height:14px;background:#333;border-radius:3px;display:inline-block"></span> 퇴장</span>
+</div>
+
+<div id="market-status"></div>
+<div class="log-area" id="round-log"></div>
+
+<div style="margin-top:16px">
+<button class="btn btn-primary" id="btn-next">다음 라운드</button>
+<button class="btn btn-secondary" id="btn-reset">초기화</button>
+</div>
+</div>
+</div>
+
+<script>
+// ===== Section 1: Bayes Calculator =====
+const sPh = document.getElementById('s-ph');
+const sPah = document.getElementById('s-pah');
+const sPal = document.getElementById('s-pal');
+const vPh = document.getElementById('v-ph');
+const vPah = document.getElementById('v-pah');
+const vPal = document.getElementById('v-pal');
+
+function updateBayes() {
+  const ph = parseFloat(sPh.value);
+  const pah = parseFloat(sPah.value);
+  const pal = parseFloat(sPal.value);
+  const pl = 1 - ph;
+  const numerator = pah * ph;
+  const denominator = pah * ph + pal * pl;
+  const posterior = denominator === 0 ? 0 : numerator / denominator;
+
+  vPh.textContent = ph.toFixed(2);
+  vPah.textContent = pah.toFixed(2);
+  vPal.textContent = pal.toFixed(2);
+
+  const f = document.getElementById('formula-display');
+  f.innerHTML =
+    `P(H|행동) = <span class="hl">P(행동|H) &times; P(H)</span> / [P(행동|H) &times; P(H) + P(행동|L) &times; P(L)]<br>` +
+    `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="hl">${pah.toFixed(2)} &times; ${ph.toFixed(2)}</span> / [${pah.toFixed(2)} &times; ${ph.toFixed(2)} + ${pal.toFixed(2)} &times; ${pl.toFixed(2)}]<br>` +
+    `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="hl">${numerator.toFixed(4)}</span> / ${denominator.toFixed(4)} = <span class="hl">${posterior.toFixed(4)}</span>`;
+
+  document.getElementById('posterior-big').textContent = posterior.toFixed(2);
+  document.getElementById('bar-prior').style.width = (ph * 100) + '%';
+  document.getElementById('bar-prior').textContent = ph.toFixed(2);
+  document.getElementById('bar-prior-val').textContent = ph.toFixed(2);
+  document.getElementById('bar-post').style.width = (posterior * 100) + '%';
+  document.getElementById('bar-post').textContent = posterior.toFixed(2);
+  document.getElementById('bar-post-val').textContent = posterior.toFixed(2);
+}
+
+sPh.addEventListener('input', updateBayes);
+sPah.addEventListener('input', updateBayes);
+sPal.addEventListener('input', updateBayes);
+updateBayes();
+
+// ===== Section 2: Lemon Market =====
+let cars = [];
+let round = 0;
+let marketOver = false;
+
+function initCars() {
+  cars = [];
+  for (let q = 1; q <= 10; q++) {
+    cars.push({ quality: q, gone: false, goneRound: 0 });
+    cars.push({ quality: q, gone: false, goneRound: 0 });
+  }
+  // sort by quality desc for display
+  cars.sort((a, b) => b.quality - a.quality);
+  round = 0;
+  marketOver = false;
+  document.getElementById('btn-next').disabled = false;
+  renderCars();
+  document.getElementById('round-log').innerHTML = '';
+  document.getElementById('market-status').innerHTML =
+    '<div class="round-info"><strong>초기 상태:</strong> 품질 1~10인 차량 20대가 시장에 있습니다. 구매자는 평균 품질에 기반한 가격을 제시합니다.</div>' +
+    '<div class="explanation">구매자는 개별 차량의 품질을 알 수 없고, 시장에 남아있는 차량의 평균 품질만 추정할 수 있습니다. 이것이 정보의 비대칭입니다.</div>';
+}
+
+function renderCars() {
+  const grid = document.getElementById('cars-grid');
+  grid.innerHTML = '';
+  cars.forEach(c => {
+    const div = document.createElement('div');
+    let cls = 'car';
+    if (c.gone) cls += ' gone';
+    else if (c.quality >= 8) cls += ' q-high';
+    else if (c.quality >= 5) cls += ' q-mid';
+    else cls += ' q-low';
+    div.className = cls;
+    div.textContent = c.quality;
+    div.title = c.gone ? `품질 ${c.quality} (라운드 ${c.goneRound}에서 퇴장)` : `품질 ${c.quality}`;
+    grid.appendChild(div);
+  });
+}
+
+function nextRound() {
+  if (marketOver) return;
+  round++;
+
+  const remaining = cars.filter(c => !c.gone);
+  if (remaining.length === 0) { endMarket('collapse'); return; }
+
+  const avgQ = remaining.reduce((s, c) => s + c.quality, 0) / remaining.length;
+  const offer = avgQ * 1.2;
+
+  // cars with quality > offer leave (seller's reservation = quality)
+  let left = 0;
+  cars.forEach(c => {
+    if (!c.gone && c.quality > offer) {
+      c.gone = true;
+      c.goneRound = round;
+      left++;
+    }
+  });
+
+  const nowRemaining = cars.filter(c => !c.gone);
+  const newAvg = nowRemaining.length > 0 ? nowRemaining.reduce((s, c) => s + c.quality, 0) / nowRemaining.length : 0;
+
+  renderCars();
+
+  // Build log entry
+  const explanations = getExplanation(round, left, nowRemaining.length, offer, newAvg);
+  const entry = document.createElement('div');
+  entry.innerHTML =
+    `<div class="round-info"><strong>라운드 ${round}:</strong> ` +
+    `구매자 제시가: <strong>${offer.toFixed(1)}</strong> | ` +
+    `떠난 차량: <strong>${left}대</strong> | ` +
+    `남은 차량: <strong>${nowRemaining.length}대</strong> | ` +
+    `남은 평균 품질: <strong>${newAvg.toFixed(1)}</strong></div>` +
+    `<div class="explanation">${explanations}</div>`;
+
+  const log = document.getElementById('round-log');
+  log.insertBefore(entry, log.firstChild);
+
+  // Check end conditions
+  if (nowRemaining.length <= 1) {
+    endMarket('collapse');
+  } else if (left === 0) {
+    endMarket('stable');
+  }
+}
+
+function getExplanation(r, left, remaining, offer, avg) {
+  if (remaining <= 1) {
+    return '시장이 붕괴했습니다. 품질 좋은 차량이 모두 떠나면서 구매자의 제시가도 계속 하락하고, 결국 거의 모든 판매자가 시장을 떠났습니다. 이것이 역선택(Adverse Selection)의 핵심 메커니즘입니다.';
+  }
+  if (left === 0) {
+    return `시장이 안정되었습니다. 제시가 ${offer.toFixed(1)}이 남은 모든 차량의 품질 이상이므로 더 이상 떠나는 판매자가 없습니다. 하지만 고품질 차량은 이미 사라진 상태입니다.`;
+  }
+  if (r === 1) {
+    return `구매자가 평균 품질(${(offer/1.2).toFixed(1)}) 기반으로 ${offer.toFixed(1)}을 제시했지만, 이보다 품질이 높은 판매자 ${left}명은 손해이므로 시장을 떠났습니다. 좋은 차가 빠져나가면서 평균 품질이 하락합니다.`;
+  }
+  return `평균 품질 하락 &rarr; 제시가 하락 &rarr; 추가 퇴장의 악순환이 계속됩니다. 품질 ${Math.ceil(offer)}을 초과하는 차량 ${left}대가 추가로 떠났고, 남은 차량의 평균 품질은 ${avg.toFixed(1)}로 더 낮아졌습니다.`;
+}
+
+function endMarket(type) {
+  marketOver = true;
+  document.getElementById('btn-next').disabled = true;
+  const remaining = cars.filter(c => !c.gone);
+  const badge = type === 'collapse'
+    ? '<span class="status-badge status-collapsed">시장 붕괴</span>'
+    : '<span class="status-badge status-stable">시장 안정화</span>';
+
+  const statusDiv = document.getElementById('market-status');
+  const msg = type === 'collapse'
+    ? `시장이 붕괴했습니다. ${badge} 남은 차량 ${remaining.length}대(평균 품질 ${remaining.length > 0 ? (remaining.reduce((s,c)=>s+c.quality,0)/remaining.length).toFixed(1) : 0}). 정보 비대칭이 시장 실패를 초래한 전형적 사례입니다.`
+    : `시장이 안정화되었습니다. ${badge} 남은 차량 ${remaining.length}대(평균 품질 ${(remaining.reduce((s,c)=>s+c.quality,0)/remaining.length).toFixed(1)}). 저품질 차량만 거래되는 "레몬 시장"이 형성되었습니다.`;
+
+  const info = document.createElement('div');
+  info.innerHTML = `<div class="round-info" style="border-left-color:#ef4444">${msg}</div>`;
+  const log = document.getElementById('round-log');
+  log.insertBefore(info, log.firstChild);
+}
+
+document.getElementById('btn-next').addEventListener('click', nextRound);
+document.getElementById('btn-reset').addEventListener('click', initCars);
+
+initCars();
+</script>
+</body>
+</html>

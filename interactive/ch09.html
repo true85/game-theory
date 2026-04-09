@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch9: 협조게임과 연합의 형성</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body{overflow-x:hidden;
+  background: #0a0a1a;
+  color: #e0e0e0;
+  font-family:'Segoe UI','Malgun Gothic',sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 20px;
+}
+a { color: #e879f9; text-decoration: none; }
+a:hover { color: #d946ef; text-decoration: underline; }
+.back-link {
+  display: inline-block;
+  margin-bottom: 24px;
+  font-size: 1rem;
+  transition: color 0.2s;
+}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#e879f9,#d946ef);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.container { max-width: 960px; margin: 0 auto; }
+.card {
+  background: #1e1e3a;
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 32px;
+  border: 1px solid rgba(232, 121, 249, 0.15);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+}
+.card h2 {
+  font-size: 1.35rem;
+  margin-bottom: 20px;
+  color: #e879f9;
+  border-bottom: 1px solid rgba(232, 121, 249, 0.2);
+  padding-bottom: 10px;
+}
+.input-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.input-group label {
+  font-size: 0.85rem;
+  color: #c0b0d0;
+}
+.input-group input {
+  background: #0a0a1a;
+  border: 1px solid rgba(232, 121, 249, 0.3);
+  border-radius: 8px;
+  color: #e0e0e0;
+  padding: 8px 12px;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.input-group input:focus {
+  border-color: #e879f9;
+  box-shadow: 0 0 8px rgba(232, 121, 249, 0.25);
+}
+.btn {
+  background: linear-gradient(135deg, #e879f9, #d946ef);
+  color: #0a0a1a;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 32px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s;
+}
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(217, 70, 239, 0.4);
+}
+.btn:active { transform: translateY(0); }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+  font-size: 0.92rem;
+}
+th, td {
+  padding: 10px 12px;
+  text-align: center;
+  border-bottom: 1px solid rgba(232, 121, 249, 0.1);
+}
+th {
+  background: rgba(232, 121, 249, 0.1);
+  color: #e879f9;
+  font-weight: 600;
+}
+tr:hover { background: rgba(232, 121, 249, 0.04); }
+tr.avg-row {
+  background: rgba(217, 70, 239, 0.12);
+  font-weight: 700;
+  color: #f0c0ff;
+  border-top: 2px solid #d946ef;
+}
+.bars-container { margin-top: 20px; }
+.bar-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 12px;
+}
+.bar-label {
+  width: 80px;
+  font-size: 0.9rem;
+  text-align: right;
+  color: #c0b0d0;
+}
+.bar-track {
+  flex: 1;
+  height: 28px;
+  background: #0a0a1a;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 14px;
+  transition: width 0.5s ease;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0a0a1a;
+  min-width: 40px;
+}
+.bar-p1 { background: linear-gradient(90deg, #e879f9, #c026d3); }
+.bar-p2 { background: linear-gradient(90deg, #a78bfa, #7c3aed); }
+.bar-p3 { background: linear-gradient(90deg, #f472b6, #db2777); }
+.sum-check {
+  margin-top: 14px;
+  padding: 10px 16px;
+  background: rgba(232, 121, 249, 0.08);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  color: #d0c0e0;
+  text-align: center;
+}
+.canvas-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+canvas#coreCanvas {
+  cursor: crosshair;
+  border-radius: 8px;
+}
+.tooltip-box {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(30, 30, 58, 0.95);
+  border: 1px solid #e879f9;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  color: #e0e0e0;
+  white-space: nowrap;
+  display: none;
+  z-index: 10;
+}
+.legend {
+  display: flex;
+  gap: 20px;
+  margin-top: 14px;
+  font-size: 0.85rem;
+  color: #aaa;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  display: inline-block;
+}
+@media (max-width: 600px) {
+  .input-grid { grid-template-columns: 1fr 1fr; }
+  h1 { font-size: 1.5rem; }
+  .card { padding: 18px; }
+}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="ch08.html">&larr; 이전</a>
+    <a href="ch10.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1>Ch.09 협조게임과 연합의 형성</h1>
+<p class="subtitle">샤플리값과 코어를 통한 이익 분배 분석</p>
+
+<div class="container">
+
+  <!-- Section 1 -->
+  <div class="card">
+    <h2>1. 샤플리값 계산기</h2>
+    <div class="input-grid">
+      <div class="input-group">
+        <label>v({1})</label>
+        <input type="number" id="v1" value="0" step="any">
+      </div>
+      <div class="input-group">
+        <label>v({2})</label>
+        <input type="number" id="v2" value="0" step="any">
+      </div>
+      <div class="input-group">
+        <label>v({3})</label>
+        <input type="number" id="v3" value="0" step="any">
+      </div>
+      <div class="input-group">
+        <label>v({1,2})</label>
+        <input type="number" id="v12" value="6" step="any">
+      </div>
+      <div class="input-group">
+        <label>v({1,3})</label>
+        <input type="number" id="v13" value="7" step="any">
+      </div>
+      <div class="input-group">
+        <label>v({2,3})</label>
+        <input type="number" id="v23" value="5" step="any">
+      </div>
+      <div class="input-group">
+        <label>v({1,2,3})</label>
+        <input type="number" id="v123" value="10" step="any">
+      </div>
+    </div>
+    <button class="btn" id="calcBtn">계산</button>
+
+    <div id="resultArea" style="display:none;">
+      <table>
+        <thead>
+          <tr><th>순서</th><th>P1 기여</th><th>P2 기여</th><th>P3 기여</th></tr>
+        </thead>
+        <tbody id="permBody"></tbody>
+      </table>
+
+      <div class="bars-container" id="barsContainer">
+        <div class="bar-row">
+          <span class="bar-label">P1 (φ₁)</span>
+          <div class="bar-track"><div class="bar-fill bar-p1" id="bar1"></div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">P2 (φ₂)</span>
+          <div class="bar-track"><div class="bar-fill bar-p2" id="bar2"></div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">P3 (φ₃)</span>
+          <div class="bar-track"><div class="bar-fill bar-p3" id="bar3"></div></div>
+        </div>
+      </div>
+      <div class="sum-check" id="sumCheck"></div>
+    </div>
+  </div>
+
+  <!-- Section 2 -->
+  <div class="card">
+    <h2>2. 코어 시각화</h2>
+    <div class="canvas-wrap">
+      <canvas id="coreCanvas" width="500" height="480"></canvas>
+      <div class="tooltip-box" id="tooltip"></div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:rgba(217,70,239,0.45);"></span> 코어 영역</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#facc15;"></span> 샤플리값</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // DOM refs
+  const ids = ['v1','v2','v3','v12','v13','v23','v123'];
+  const inp = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+  const calcBtn = document.getElementById('calcBtn');
+  const resultArea = document.getElementById('resultArea');
+  const permBody = document.getElementById('permBody');
+  const sumCheck = document.getElementById('sumCheck');
+  const canvas = document.getElementById('coreCanvas');
+  const ctx = canvas.getContext('2d');
+  const tooltip = document.getElementById('tooltip');
+
+  let shapley = [0, 0, 0];
+
+  function getVals() {
+    return {
+      v_empty: 0,
+      v_1: +inp.v1.value, v_2: +inp.v2.value, v_3: +inp.v3.value,
+      v_12: +inp.v12.value, v_13: +inp.v13.value, v_23: +inp.v23.value,
+      v_123: +inp.v123.value
+    };
+  }
+
+  // Get v(S) where S is a Set of player indices (0-based internally, but we use 1-based)
+  function vOfSet(V, s) {
+    const sorted = [...s].sort().join(',');
+    const map = {
+      '': 0,
+      '1': V.v_1, '2': V.v_2, '3': V.v_3,
+      '1,2': V.v_12, '1,3': V.v_13, '2,3': V.v_23,
+      '1,2,3': V.v_123
+    };
+    return map[sorted] ?? 0;
+  }
+
+  const permutations = [
+    [1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]
+  ];
+
+  function calculate() {
+    const V = getVals();
+    permBody.innerHTML = '';
+    const sums = [0, 0, 0];
+
+    for (const perm of permutations) {
+      const contribs = [0, 0, 0]; // indexed by player-1
+      const joined = new Set();
+      for (const p of perm) {
+        const before = new Set(joined);
+        joined.add(p);
+        contribs[p - 1] = vOfSet(V, joined) - vOfSet(V, before);
+      }
+      sums[0] += contribs[0];
+      sums[1] += contribs[1];
+      sums[2] += contribs[2];
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>(${perm.join(', ')})</td><td>${contribs[0].toFixed(2)}</td><td>${contribs[1].toFixed(2)}</td><td>${contribs[2].toFixed(2)}</td>`;
+      permBody.appendChild(tr);
+    }
+
+    shapley = sums.map(s => s / 6);
+    const avgTr = document.createElement('tr');
+    avgTr.className = 'avg-row';
+    avgTr.innerHTML = `<td>평균 (샤플리값)</td><td>${shapley[0].toFixed(4)}</td><td>${shapley[1].toFixed(4)}</td><td>${shapley[2].toFixed(4)}</td>`;
+    permBody.appendChild(avgTr);
+
+    // Bars
+    const maxVal = Math.max(...shapley, 0.01);
+    document.getElementById('bar1').style.width = (shapley[0] / maxVal * 100) + '%';
+    document.getElementById('bar1').textContent = shapley[0].toFixed(2);
+    document.getElementById('bar2').style.width = (shapley[1] / maxVal * 100) + '%';
+    document.getElementById('bar2').textContent = shapley[1].toFixed(2);
+    document.getElementById('bar3').style.width = (shapley[2] / maxVal * 100) + '%';
+    document.getElementById('bar3').textContent = shapley[2].toFixed(2);
+
+    const total = shapley[0] + shapley[1] + shapley[2];
+    sumCheck.innerHTML = `합계 확인: φ₁ + φ₂ + φ₃ = ${shapley[0].toFixed(2)} + ${shapley[1].toFixed(2)} + ${shapley[2].toFixed(2)} = <strong>${total.toFixed(2)}</strong>  (v(N) = ${V.v_123})`;
+
+    resultArea.style.display = 'block';
+    drawCore();
+  }
+
+  calcBtn.addEventListener('click', calculate);
+
+  // ===== Core Visualization =====
+  const W = canvas.width, H = canvas.height;
+  const margin = 50;
+  // Equilateral triangle vertices (pixel coords)
+  const sideLen = Math.min(W - margin * 2, (H - margin * 2) / (Math.sqrt(3) / 2));
+  const cx = W / 2;
+  const triH = sideLen * Math.sqrt(3) / 2;
+  const topY = margin + 10;
+  const tri = {
+    P1: { x: cx, y: topY },                         // top
+    P2: { x: cx - sideLen / 2, y: topY + triH },    // bottom-left
+    P3: { x: cx + sideLen / 2, y: topY + triH }     // bottom-right
+  };
+
+  // Barycentric: point (px,py) -> (l1,l2,l3) where l_i = proportion for P_i
+  function pixelToBary(px, py) {
+    const { P1, P2, P3 } = tri;
+    const det = (P2.y - P3.y) * (P1.x - P3.x) + (P3.x - P2.x) * (P1.y - P3.y);
+    const l1 = ((P2.y - P3.y) * (px - P3.x) + (P3.x - P2.x) * (py - P3.y)) / det;
+    const l2 = ((P3.y - P1.y) * (px - P3.x) + (P1.x - P3.x) * (py - P3.y)) / det;
+    const l3 = 1 - l1 - l2;
+    return [l1, l2, l3];
+  }
+
+  function baryToPixel(l1, l2, l3) {
+    return {
+      x: l1 * tri.P1.x + l2 * tri.P2.x + l3 * tri.P3.x,
+      y: l1 * tri.P1.y + l2 * tri.P2.y + l3 * tri.P3.y
+    };
+  }
+
+  function isInTriangle(l1, l2, l3) {
+    return l1 >= -0.001 && l2 >= -0.001 && l3 >= -0.001;
+  }
+
+  function isInCore(x1, x2, x3, V) {
+    return x1 >= V.v_1 - 0.001 && x2 >= V.v_2 - 0.001 && x3 >= V.v_3 - 0.001 &&
+           x1 + x2 >= V.v_12 - 0.001 && x1 + x3 >= V.v_13 - 0.001 && x2 + x3 >= V.v_23 - 0.001;
+  }
+
+  function drawCore() {
+    const V = getVals();
+    const vN = V.v_123;
+    ctx.clearRect(0, 0, W, H);
+
+    // Background
+    ctx.fillStyle = '#0a0a1a';
+    ctx.fillRect(0, 0, W, H);
+
+    // Create image data for pixel-level coloring
+    const imgData = ctx.createImageData(W, H);
+    const data = imgData.data;
+
+    // Determine bounding box of triangle
+    const minX = Math.floor(tri.P2.x) - 1;
+    const maxX = Math.ceil(tri.P3.x) + 1;
+    const minY = Math.floor(tri.P1.y) - 1;
+    const maxY = Math.ceil(tri.P2.y) + 1;
+
+    // Step through pixels (skip every other for speed, fill 2x2)
+    const step = 2;
+    for (let py = minY; py <= maxY; py += step) {
+      for (let px = minX; px <= maxX; px += step) {
+        const [l1, l2, l3] = pixelToBary(px, py);
+        if (!isInTriangle(l1, l2, l3)) continue;
+        // Allocation
+        const x1 = l1 * vN, x2 = l2 * vN, x3 = l3 * vN;
+        const core = isInCore(x1, x2, x3, V);
+        let r, g, b, a;
+        if (core) {
+          r = 168; g = 50; b = 200; a = 100;
+        } else {
+          r = 30; g = 30; b = 58; a = 160;
+        }
+        // Fill step x step block
+        for (let dy = 0; dy < step; dy++) {
+          for (let dx = 0; dx < step; dx++) {
+            const ix = px + dx, iy = py + dy;
+            if (ix < 0 || ix >= W || iy < 0 || iy >= H) continue;
+            const idx = (iy * W + ix) * 4;
+            data[idx] = r; data[idx+1] = g; data[idx+2] = b; data[idx+3] = a;
+          }
+        }
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+
+    // Draw triangle outline
+    ctx.strokeStyle = 'rgba(232,121,249,0.6)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(tri.P1.x, tri.P1.y);
+    ctx.lineTo(tri.P2.x, tri.P2.y);
+    ctx.lineTo(tri.P3.x, tri.P3.y);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Labels
+    ctx.font = 'bold 15px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e879f9';
+    ctx.fillText('P1', tri.P1.x, tri.P1.y - 12);
+    ctx.fillText('P2', tri.P2.x - 16, tri.P2.y + 20);
+    ctx.fillText('P3', tri.P3.x + 16, tri.P3.y + 20);
+
+    // Edge labels
+    ctx.font = '12px Segoe UI, sans-serif';
+    ctx.fillStyle = '#aaa';
+    ctx.fillText(`x₁=${vN.toFixed(0)}`, tri.P1.x, tri.P1.y - 28);
+    ctx.fillText(`x₂=${vN.toFixed(0)}`, tri.P2.x - 12, tri.P2.y + 36);
+    ctx.fillText(`x₃=${vN.toFixed(0)}`, tri.P3.x + 12, tri.P3.y + 36);
+
+    // Plot Shapley value
+    if (vN !== 0) {
+      const sl1 = shapley[0] / vN, sl2 = shapley[1] / vN, sl3 = shapley[2] / vN;
+      if (isInTriangle(sl1, sl2, sl3)) {
+        const sp = baryToPixel(sl1, sl2, sl3);
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#facc15';
+        ctx.fill();
+        ctx.strokeStyle = '#0a0a1a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 12px Segoe UI, sans-serif';
+        ctx.fillText(`샤플리(${shapley[0].toFixed(1)}, ${shapley[1].toFixed(1)}, ${shapley[2].toFixed(1)})`, sp.x, sp.y - 14);
+      }
+    }
+  }
+
+  // Tooltip on mousemove
+  canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = W / rect.width;
+    const scaleY = H / rect.height;
+    const px = (e.clientX - rect.left) * scaleX;
+    const py = (e.clientY - rect.top) * scaleY;
+    const [l1, l2, l3] = pixelToBary(px, py);
+    if (!isInTriangle(l1, l2, l3)) {
+      tooltip.style.display = 'none';
+      return;
+    }
+    const V = getVals();
+    const vN = V.v_123;
+    const x1 = l1 * vN, x2 = l2 * vN, x3 = l3 * vN;
+    const core = isInCore(x1, x2, x3, V);
+
+    tooltip.style.display = 'block';
+    // Position tooltip relative to canvas wrapper
+    const wrap = canvas.parentElement;
+    const wrapRect = wrap.getBoundingClientRect();
+    let tx = e.clientX - wrapRect.left + 16;
+    let ty = e.clientY - wrapRect.top - 10;
+    if (tx + 200 > wrapRect.width) tx = tx - 220;
+    tooltip.style.left = tx + 'px';
+    tooltip.style.top = ty + 'px';
+    tooltip.innerHTML = `(${x1.toFixed(2)}, ${x2.toFixed(2)}, ${x3.toFixed(2)})<br><span style="color:${core ? '#a78bfa' : '#f87171'}">${core ? '코어 내' : '코어 밖'}</span>`;
+  });
+
+  canvas.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+
+  // Auto-recalculate on input change
+  ids.forEach(id => {
+    inp[id].addEventListener('input', () => {
+      if (resultArea.style.display !== 'none') calculate();
+    });
+  });
+
+  // Initial calculation
+  calculate();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 03: 정보 비대칭과 신호</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px;line-height:1.6}
+a{color:#8b5cf6;text-decoration:none}a:hover{text-decoration:underline}
+.back-link{display:inline-block;margin-bottom:20px;font-size:1.1rem}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#8b5cf6,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:24px}
+.tab-btn{background:#1e1e3a;border:2px solid #2a2a5a;color:#ccc;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:0.87rem;transition:all .2s}
+.tab-btn:hover{border-color:#8b5cf6;color:#fff}
+.tab-btn.active{background:#8b5cf6;border-color:#8b5cf6;color:#fff;font-weight:700}
+.game-panel{display:none;max-width:800px;margin:0 auto}.game-panel.active{display:block}
+.card{background:#1e1e3a;border-radius:12px;padding:24px;margin-bottom:20px}
+.card h2{color:#8b5cf6;font-size:1.3rem;margin-bottom:4px}
+.card .eng{color:#888;font-size:0.85rem;margin-bottom:10px}
+.card .insight{color:#bbb;font-size:0.92rem;font-style:italic;border-left:3px solid #8b5cf6;padding-left:10px;margin-bottom:14px}
+.desc{background:#12122a;border-radius:8px;padding:16px;margin-bottom:16px;font-size:0.92rem;color:#ccc;line-height:1.7}
+.desc h3{color:#8b5cf6;font-size:1rem;margin-bottom:8px}
+.desc ul{margin-left:18px;margin-top:6px}.desc li{margin-bottom:4px}
+.key-point{background:#8b5cf615;border:1px solid #8b5cf640;border-radius:6px;padding:10px 12px;margin-top:10px;color:#c4b5fd}
+.ctrl{background:#12122a;border-radius:8px;padding:20px;margin-bottom:16px}
+.slider-group{margin-bottom:14px}
+.slider-group .hdr{display:flex;justify-content:space-between;color:#aaa;font-size:0.88rem}
+.ctrl input[type=range]{width:100%;accent-color:#8b5cf6}
+.btn{padding:12px 24px;font-size:1rem;font-weight:700;border:2px solid #8b5cf6;background:transparent;color:#8b5cf6;border-radius:10px;cursor:pointer;transition:all .2s}
+.btn:hover{background:#8b5cf6;color:#fff;transform:translateY(-2px)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn-row{display:flex;gap:12px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.result-box{background:#12122a;border-radius:8px;padding:16px;margin-top:16px;text-align:center;min-height:60px}
+.result-box .big{font-size:1.5rem;font-weight:700;color:#8b5cf6}
+.result-box .detail{color:#aaa;font-size:0.9rem;margin-top:6px}
+.good{color:#6bffb8}.bad{color:#ff6b6b}.neutral{color:#fbbf24}
+.stat-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.stat{background:#1e1e3a;border-radius:8px;padding:12px 18px;text-align:center;min-width:100px}
+.stat .sv{font-size:1.3rem;font-weight:700;color:#8b5cf6}.stat .sl{color:#aaa;font-size:0.8rem}
+.reset-btn{display:block;margin:10px auto 0;background:transparent;border:1px solid #555;color:#999;padding:6px 18px;border-radius:6px;cursor:pointer;font-size:0.85rem}
+.reset-btn:hover{border-color:#8b5cf6;color:#8b5cf6}
+.bar-chart{display:flex;align-items:flex-end;gap:3px;height:160px;padding:10px 0;justify-content:center}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:2px}
+.bar{width:18px;border-radius:3px 3px 0 0;transition:height .4s,background .4s;min-height:2px}
+.bar-label{font-size:0.65rem;color:#888;writing-mode:horizontal-tb}
+.bar-chart-label{text-align:center;color:#aaa;font-size:0.8rem;margin-top:4px}
+.eq-box{background:#1e1e3a;border-radius:8px;padding:14px;margin:12px 0;text-align:center}
+.eq-box .eq-type{font-size:1.1rem;font-weight:700;margin-bottom:4px}
+.eq-box .eq-detail{font-size:0.88rem;color:#aaa}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.choice-card{background:#1e1e3a;border:2px solid #3a3a6a;border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:all .2s}
+.choice-card:hover{border-color:#8b5cf6;transform:translateY(-2px)}
+.choice-card.selected{border-color:#8b5cf6;background:#8b5cf620}
+.choice-card .cc-title{font-size:1rem;font-weight:700;color:#8b5cf6;margin-bottom:4px}
+.choice-card .cc-desc{font-size:0.82rem;color:#aaa}
+.belief-bar{height:28px;background:#1e1e3a;border-radius:6px;overflow:hidden;margin:8px 0;display:flex}
+.belief-bar .strong-part{background:#6bffb8;transition:width .5s;display:flex;align-items:center;justify-content:center;font-size:0.75rem;color:#000;font-weight:700}
+.belief-bar .weak-part{background:#ff6b6b;transition:width .5s;display:flex;align-items:center;justify-content:center;font-size:0.75rem;color:#000;font-weight:700}
+.contract-box{background:#1e1e3a;border:2px solid #3a3a6a;border-radius:10px;padding:16px;margin:8px 0}
+.contract-box h4{color:#8b5cf6;font-size:0.95rem;margin-bottom:10px}
+.poker-hand{font-size:2.5rem;text-align:center;margin:10px 0}
+.log-area{background:#0a0a1a;border-radius:8px;padding:12px;margin:12px 0;max-height:200px;overflow-y:auto;font-size:0.83rem}
+.log-area .log-entry{padding:4px 0;border-bottom:1px solid #1a1a3a;color:#ccc}
+.log-area .log-entry:last-child{border-bottom:none}
+@media(max-width:640px){
+  body{padding:12px}
+  .tab-btn{padding:7px 10px;font-size:0.78rem}
+  .card{padding:16px}
+  .ctrl{padding:14px}
+  .bar{width:12px}
+  .choice-grid{grid-template-columns:1fr}
+  .contract-box{padding:12px}
+}
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="lab02_sequential.html">&larr; 이전</a>
+    <a href="lab04_evolution.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1>Lab 03: 정보 비대칭과 신호</h1>
+<p class="subtitle">감춰진 정보가 시장과 전략을 어떻게 뒤바꾸는지 체험합니다</p>
+
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+
+<script>
+var TABS=['레몬 시장','스펜스 신호','맥주-키시','보험 선별','블러핑','치프톡'];
+var tabsEl=document.getElementById('tabs');
+TABS.forEach(function(name,i){
+  var b=document.createElement('button');b.className='tab-btn'+(i===0?' active':'');
+  b.textContent=name;b.onclick=function(){
+    document.querySelectorAll('.tab-btn').forEach(function(x,j){x.classList.toggle('active',j===i)});
+    document.querySelectorAll('.game-panel').forEach(function(x,j){x.classList.toggle('active',j===i)});
+  };tabsEl.appendChild(b);
+});
+var panels=document.getElementById('panels');
+
+// ===== 1. MARKET FOR LEMONS =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel active';
+  div.innerHTML=`
+  <div class="card">
+    <h2>레몬 시장</h2><div class="eng">Market for Lemons (Akerlof, 1970)</div>
+    <div class="insight">"정보 비대칭이 시장을 완전히 파괴할 수 있다." -- 조지 애커로프</div>
+    <div class="desc">
+      <h3>게임 설정</h3>
+      <p>중고차 시장에 품질 10~100인 차량 50대가 있습니다. 판매자는 자기 차의 품질을 알지만, 구매자는 모릅니다.</p>
+      <ul>
+        <li>판매자는 품질 이상의 가격이어야 차를 내놓습니다 (품질 q인 차는 가격 P >= q일 때만 매물)</li>
+        <li>구매자는 시장에 남은 차의 <b>평균 품질</b>만 추정할 수 있습니다</li>
+        <li>구매자의 지불의사 = 평균 품질 x 1.2 (약간의 프리미엄)</li>
+      </ul>
+      <h3>역선택 스파이럴</h3>
+      <p>가격이 낮으면 좋은 차가 빠지고 → 평균 품질 하락 → 가격 더 하락 → 더 많은 좋은 차가 빠지는 악순환.</p>
+      <div class="key-point">핵심 통찰: 비대칭 정보는 "나쁜 재화가 좋은 재화를 몰아낸다" (그레셤의 법칙의 정보경제학 버전). 극단적으로는 시장 자체가 소멸할 수 있습니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div class="slider-group">
+      <div class="hdr"><span>구매자 최대 지불 가격</span><span id="lm-price-v">80</span></div>
+      <input type="range" min="5" max="100" value="80" id="lm-price" oninput="lmUpdate()">
+    </div>
+    <div class="bar-chart" id="lm-bars"></div>
+    <div class="bar-chart-label">차량 품질 분포 (초록=매물, 빨강=이탈)</div>
+    <div class="result-box" id="lm-result"></div>
+    <div class="stat-row">
+      <div class="stat"><div class="sv" id="lm-total">50</div><div class="sl">전체 차량</div></div>
+      <div class="stat"><div class="sv" id="lm-remain">0</div><div class="sl">매물 수</div></div>
+      <div class="stat"><div class="sv" id="lm-avg">0</div><div class="sl">평균 품질</div></div>
+      <div class="stat"><div class="sv" id="lm-eq">0</div><div class="sl">균형 가격</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="lmSpiral()">역선택 스파이럴 실행</button>
+      <button class="btn" onclick="lmReset()" style="border-color:#555;color:#999">초기화</button>
+    </div>
+    <div class="log-area" id="lm-log" style="display:none"></div>
+  </div>`;
+  panels.appendChild(div);
+
+  var lmCars=[];
+  function lmInit(){
+    lmCars=[];
+    for(var i=0;i<50;i++) lmCars.push(Math.round(10+i*90/49));
+  }
+  lmInit();
+
+  window.lmUpdate=function(){
+    var p=+document.getElementById('lm-price').value;
+    document.getElementById('lm-price-v').textContent=p;
+    var barsEl=document.getElementById('lm-bars');
+    var html='';
+    var remain=0,sumQ=0;
+    lmCars.forEach(function(q){
+      var inMarket=q<=p;
+      if(inMarket){remain++;sumQ+=q;}
+      var h=Math.max(2,q*1.4);
+      html+='<div class="bar-col"><div class="bar" style="height:'+h+'px;background:'+(inMarket?'#6bffb8':'#ff6b6b')+'"></div></div>';
+    });
+    barsEl.innerHTML=html;
+    var avg=remain>0?Math.round(sumQ/remain):0;
+    var eqPrice=Math.round(avg*1.2);
+    document.getElementById('lm-remain').textContent=remain;
+    document.getElementById('lm-avg').textContent=avg;
+    document.getElementById('lm-eq').textContent=eqPrice;
+    var cls=remain===0?'bad':(remain<15?'neutral':'good');
+    var msg=remain===0?'시장 붕괴! 거래 불가능':'매물 '+remain+'대, 평균 품질 '+avg;
+    document.getElementById('lm-result').innerHTML='<div class="big '+cls+'">'+msg+'</div><div class="detail">구매자 지불의사(평균x1.2) = '+eqPrice+' | 설정 가격 = '+p+'</div>';
+  };
+
+  window.lmSpiral=function(){
+    var logEl=document.getElementById('lm-log');
+    logEl.style.display='block';logEl.innerHTML='';
+    var p=100,step=0;
+    function tick(){
+      var remain=0,sumQ=0;
+      lmCars.forEach(function(q){if(q<=p){remain++;sumQ+=q;}});
+      if(remain===0){
+        logEl.innerHTML+='<div class="log-entry bad">Step '+(step)+': 시장 완전 붕괴 - 거래 불가!</div>';
+        return;
+      }
+      var avg=sumQ/remain;
+      var newP=Math.round(avg*1.2);
+      logEl.innerHTML+='<div class="log-entry">Step '+(step+1)+': 가격 '+p+' → 매물 '+remain+'대, 평균 품질 '+Math.round(avg)+' → 구매자 지불의사 '+newP+'</div>';
+      logEl.scrollTop=logEl.scrollHeight;
+      step++;
+      if(newP>=p||step>20){
+        logEl.innerHTML+='<div class="log-entry good">균형 도달: 가격 '+newP+', 매물 '+remain+'대</div>';
+        document.getElementById('lm-price').value=newP;
+        document.getElementById('lm-price-v').textContent=newP;
+        lmUpdate();
+        return;
+      }
+      p=newP;
+      document.getElementById('lm-price').value=p;
+      document.getElementById('lm-price-v').textContent=p;
+      lmUpdate();
+      setTimeout(tick,600);
+    }
+    document.getElementById('lm-price').value=100;
+    document.getElementById('lm-price-v').textContent=100;
+    lmUpdate();
+    setTimeout(tick,400);
+  };
+
+  window.lmReset=function(){
+    lmInit();
+    document.getElementById('lm-price').value=80;
+    document.getElementById('lm-price-v').textContent=80;
+    document.getElementById('lm-log').style.display='none';
+    lmUpdate();
+  };
+  lmUpdate();
+})();
+
+// ===== 2. SPENCE SIGNALING =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>스펜스 교육 신호</h2><div class="eng">Spence Signaling Model (1973)</div>
+    <div class="insight">"교육은 생산성을 높이지 않더라도, 능력의 신호로 기능할 수 있다."</div>
+    <div class="desc">
+      <h3>게임 설정</h3>
+      <p>노동시장에 두 유형의 근로자가 있습니다:</p>
+      <ul>
+        <li><b>고능력(H)</b>: 생산성 100, 교육 비용 20 (교육이 쉬움)</li>
+        <li><b>저능력(L)</b>: 생산성 50, 교육 비용 60 (교육이 어려움)</li>
+        <li>근로자 비율: H 50%, L 50%</li>
+      </ul>
+      <h3>신호 메커니즘</h3>
+      <p>고용주가 "교육 이수자에게 높은 임금"을 제시하면, 교육의 비용 차이 때문에 <b>고능력만 교육을 선택</b>하는 분리 균형이 가능합니다.</p>
+      <ul>
+        <li>H의 교육 순이득: 높은임금 - 20 (교육비) vs 낮은임금</li>
+        <li>L의 교육 순이득: 높은임금 - 60 (교육비) vs 낮은임금</li>
+      </ul>
+      <div class="key-point">핵심 통찰: 교육의 생산성 향상 효과가 0이라도, 비용 차이만으로 신호(signal)가 작동합니다. 이것이 스펜스의 혁명적 발견입니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div class="slider-group">
+      <div class="hdr"><span>교육 기준 임금 (교육 이수자)</span><span id="sp-hw-v">90</span></div>
+      <input type="range" min="50" max="120" value="90" id="sp-hw" oninput="spUpdate()">
+    </div>
+    <div class="slider-group">
+      <div class="hdr"><span>비교육 기준 임금 (미이수자)</span><span id="sp-lw-v">50</span></div>
+      <input type="range" min="20" max="90" value="50" id="sp-lw" oninput="spUpdate()">
+    </div>
+    <div class="eq-box" id="sp-eq"></div>
+    <div class="result-box" id="sp-result"></div>
+    <div class="stat-row">
+      <div class="stat"><div class="sv" id="sp-h-pay">0</div><div class="sl">H 순수익</div></div>
+      <div class="stat"><div class="sv" id="sp-l-pay">0</div><div class="sl">L 순수익</div></div>
+      <div class="stat"><div class="sv" id="sp-emp-profit">0</div><div class="sl">고용주 이윤</div></div>
+    </div>
+    <button class="reset-btn" onclick="spReset()">초기화</button>
+  </div>`;
+  panels.appendChild(div);
+
+  window.spUpdate=function(){
+    var hw=+document.getElementById('sp-hw').value;
+    var lw=+document.getElementById('sp-lw').value;
+    document.getElementById('sp-hw-v').textContent=hw;
+    document.getElementById('sp-lw-v').textContent=lw;
+    // H: educate if hw - 20 > lw => hw - lw > 20
+    // L: educate if hw - 60 > lw => hw - lw > 60
+    var diff=hw-lw;
+    var hEducates=diff>20;
+    var lEducates=diff>60;
+    var eqType,eqClass,eqDetail;
+    if(hEducates&&!lEducates){
+      eqType='분리 균형 (Separating Equilibrium)';eqClass='good';
+      eqDetail='H만 교육 선택 → 고용주가 유형을 완벽히 구분!';
+    }else if(hEducates&&lEducates){
+      eqType='풀링: 모두 교육 (Pooling - All Educate)';eqClass='neutral';
+      eqDetail='둘 다 교육 선택 → 신호가 무의미해짐';
+    }else if(!hEducates&&!lEducates){
+      eqType='풀링: 모두 미교육 (Pooling - None Educate)';eqClass='neutral';
+      eqDetail='둘 다 교육 포기 → 임금 차이가 교육비를 정당화하지 못함';
+    }else{
+      eqType='역신호 (Perverse)';eqClass='bad';
+      eqDetail='L만 교육?! 비현실적 — 매개변수를 조정하세요';
+    }
+    document.getElementById('sp-eq').innerHTML='<div class="eq-type '+eqClass+'">'+eqType+'</div><div class="eq-detail">'+eqDetail+'</div>';
+
+    var hPay=hEducates?(hw-20):lw;
+    var lPay=lEducates?(hw-60):lw;
+    // Employer profit per worker
+    var empProfit=0;
+    if(hEducates&&!lEducates){
+      empProfit=0.5*(100-hw)+0.5*(50-lw);
+    }else if(hEducates&&lEducates){
+      empProfit=0.5*(100-hw)+0.5*(50-hw);
+    }else{
+      empProfit=0.5*(100-lw)+0.5*(50-lw);
+    }
+
+    document.getElementById('sp-h-pay').textContent=hPay;
+    document.getElementById('sp-l-pay').textContent=lPay;
+    document.getElementById('sp-emp-profit').textContent=Math.round(empProfit);
+
+    var detail='';
+    detail+='<div class="detail">';
+    detail+='H: 교육'+(hEducates?'O':'X')+' → 임금 '+(hEducates?hw:lw)+' - 비용 '+(hEducates?20:0)+' = 순수익 '+hPay+'<br>';
+    detail+='L: 교육'+(lEducates?'O':'X')+' → 임금 '+(lEducates?hw:lw)+' - 비용 '+(lEducates?60:0)+' = 순수익 '+lPay;
+    detail+='</div>';
+    document.getElementById('sp-result').innerHTML='<div class="big">임금 차이: '+(hw-lw)+'</div>'+detail+'<div class="detail" style="margin-top:8px">분리 조건: 20 < 임금차이('+diff+') < 60 → '+(diff>20&&diff<=60?'<span class="good">충족!</span>':'<span class="bad">미충족</span>')+'</div>';
+  };
+  window.spReset=function(){
+    document.getElementById('sp-hw').value=90;document.getElementById('sp-hw-v').textContent=90;
+    document.getElementById('sp-lw').value=50;document.getElementById('sp-lw-v').textContent=50;
+    spUpdate();
+  };
+  spUpdate();
+})();
+
+// ===== 3. BEER-QUICHE =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>맥주-키시 게임</h2><div class="eng">Beer-Quiche Game (Cho & Kreps, 1987)</div>
+    <div class="insight">"약한 자가 강한 척하기 위해 맥주를 마신다 — 불완전 정보의 신호 게임."</div>
+    <div class="desc">
+      <h3>게임 설정</h3>
+      <ul>
+        <li>자연이 플레이어를 <b>강한 유형(70%)</b> 또는 <b>약한 유형(30%)</b>으로 결정</li>
+        <li>플레이어는 아침에 <b>맥주(강한 이미지)</b> 또는 <b>키시(약한 이미지)</b>를 선택</li>
+        <li>불량배가 이를 관찰하고 <b>싸움</b> 또는 <b>회피</b>를 선택</li>
+        <li>강한 유형: 맥주 선호(+1), 싸움 이기면 +2</li>
+        <li>약한 유형: 키시 선호(+1), 싸움 지면 -2</li>
+        <li>불량배: 강한 상대와 싸우면 -2, 약한 상대와 싸우면 +1</li>
+      </ul>
+      <h3>베이지안 갱신</h3>
+      <p>불량배는 아침 식사를 보고 상대가 강한지 약한지에 대한 <b>사후 확률</b>을 갱신합니다. 맥주를 마시는 사람 중 강한 유형의 비율이 높으면 싸움을 피합니다.</p>
+      <div class="key-point">핵심 통찰: 풀링 균형에서 약한 유형은 자기 선호(키시)를 포기하고 맥주를 마셔 강한 유형과 섞입니다. 이것이 "허세"의 게임이론적 근거입니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div style="text-align:center;margin-bottom:10px">당신의 유형: <span id="bq-type" style="font-size:1.3rem;font-weight:700">?</span></div>
+    <div class="choice-grid" id="bq-choices">
+      <div class="choice-card" onclick="bqChoose('beer')">
+        <div class="cc-title">맥주</div>
+        <div class="cc-desc">강한 이미지 전달</div>
+      </div>
+      <div class="choice-card" onclick="bqChoose('quiche')">
+        <div class="cc-title">키시</div>
+        <div class="cc-desc">약한 이미지 전달</div>
+      </div>
+    </div>
+    <div style="margin:10px 0">
+      <div class="hdr" style="display:flex;justify-content:space-between;color:#aaa;font-size:0.85rem"><span>불량배의 믿음 (맥주 선택 시 강한 유형 확률)</span></div>
+      <div class="belief-bar" id="bq-belief">
+        <div class="strong-part" style="width:70%">강 70%</div>
+        <div class="weak-part" style="width:30%">약 30%</div>
+      </div>
+    </div>
+    <div class="result-box" id="bq-result"><div class="detail">유형이 배정되면 아침 식사를 선택하세요</div></div>
+    <div class="stat-row">
+      <div class="stat"><div class="sv" id="bq-rounds">0</div><div class="sl">라운드</div></div>
+      <div class="stat"><div class="sv" id="bq-score">0</div><div class="sl">총 보수</div></div>
+      <div class="stat"><div class="sv" id="bq-bluff">0%</div><div class="sl">허세 비율</div></div>
+      <div class="stat"><div class="sv" id="bq-fight">0%</div><div class="sl">싸움 비율</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="bqNew()">새 라운드</button>
+      <button class="btn" style="border-color:#555;color:#999" onclick="bqReset()">초기화</button>
+    </div>
+    <div class="log-area" id="bq-log" style="display:none"></div>
+  </div>`;
+  panels.appendChild(div);
+
+  var bqState={type:null,rounds:0,score:0,bluffs:0,weakRounds:0,fights:0,beerStrong:0,beerTotal:0,quicheStrong:0,quicheTotal:0};
+
+  function bqNewType(){
+    bqState.type=Math.random()<0.7?'strong':'weak';
+    var el=document.getElementById('bq-type');
+    el.textContent=bqState.type==='strong'?'강한 유형':'약한 유형';
+    el.style.color=bqState.type==='strong'?'#6bffb8':'#ff6b6b';
+    document.querySelectorAll('#bq-choices .choice-card').forEach(function(c){c.classList.remove('selected');c.style.pointerEvents='auto';});
+    document.getElementById('bq-result').innerHTML='<div class="detail">아침 식사를 선택하세요</div>';
+  }
+
+  window.bqChoose=function(choice){
+    if(!bqState.type)return;
+    var cards=document.querySelectorAll('#bq-choices .choice-card');
+    cards.forEach(function(c){c.style.pointerEvents='none';});
+    cards[choice==='beer'?0:1].classList.add('selected');
+
+    var isStrong=bqState.type==='strong';
+    if(choice==='beer'){bqState.beerTotal++;if(isStrong)bqState.beerStrong++;}
+    else{bqState.quicheTotal++;if(isStrong)bqState.quicheStrong++;}
+
+    // Track bluffing (weak choosing beer)
+    if(!isStrong){bqState.weakRounds++;if(choice==='beer')bqState.bluffs++;}
+
+    // Bully's Bayesian belief
+    var beliefStrong;
+    if(choice==='beer'){
+      beliefStrong=bqState.beerTotal>0?(bqState.beerStrong/bqState.beerTotal):0.7;
+    }else{
+      beliefStrong=bqState.quicheTotal>0?(bqState.quicheStrong/bqState.quicheTotal):0.3;
+    }
+
+    // Bully fights if expected value > 0: beliefStrong*(-2)+(1-beliefStrong)*(1) > 0
+    // => 1 - 3*beliefStrong > 0 => beliefStrong < 1/3
+    var bullyFights=beliefStrong<(1/3);
+    if(bullyFights)bqState.fights++;
+
+    // Payoffs
+    var prefBonus=(isStrong&&choice==='beer')||(!isStrong&&choice==='quiche')?1:0;
+    var fightResult=0;
+    if(bullyFights){fightResult=isStrong?2:-2;}
+    var payoff=prefBonus+fightResult;
+    bqState.rounds++;bqState.score+=payoff;
+
+    // Update belief bar
+    var bPct=Math.round(beliefStrong*100);
+    document.getElementById('bq-belief').innerHTML='<div class="strong-part" style="width:'+bPct+'%">강 '+bPct+'%</div><div class="weak-part" style="width:'+(100-bPct)+'%">약 '+(100-bPct)+'%</div>';
+
+    var cls=payoff>=1?'good':(payoff>=0?'neutral':'bad');
+    document.getElementById('bq-result').innerHTML='<div class="big '+cls+'">보수: '+payoff+'</div><div class="detail">'+(isStrong?'강한':'약한')+' 유형이 '+(choice==='beer'?'맥주':'키시')+' 선택 → 불량배 '+(bullyFights?'싸움!':'회피')+'<br>선호 보너스: '+prefBonus+', 싸움 결과: '+fightResult+'</div>';
+
+    document.getElementById('bq-rounds').textContent=bqState.rounds;
+    document.getElementById('bq-score').textContent=bqState.score;
+    document.getElementById('bq-bluff').textContent=bqState.weakRounds>0?Math.round(bqState.bluffs/bqState.weakRounds*100)+'%':'--';
+    document.getElementById('bq-fight').textContent=bqState.rounds>0?Math.round(bqState.fights/bqState.rounds*100)+'%':'0%';
+
+    var logEl=document.getElementById('bq-log');logEl.style.display='block';
+    logEl.innerHTML='<div class="log-entry">#'+bqState.rounds+' '+(isStrong?'강':'약')+' → '+(choice==='beer'?'맥주':'키시')+' → 불량배 '+(bullyFights?'싸움':'회피')+' → 보수 '+payoff+'</div>'+logEl.innerHTML;
+
+    bqState.type=null;
+  };
+
+  window.bqNew=function(){bqNewType();};
+  window.bqReset=function(){
+    bqState={type:null,rounds:0,score:0,bluffs:0,weakRounds:0,fights:0,beerStrong:0,beerTotal:0,quicheStrong:0,quicheTotal:0};
+    document.getElementById('bq-rounds').textContent='0';
+    document.getElementById('bq-score').textContent='0';
+    document.getElementById('bq-bluff').textContent='0%';
+    document.getElementById('bq-fight').textContent='0%';
+    document.getElementById('bq-belief').innerHTML='<div class="strong-part" style="width:70%">강 70%</div><div class="weak-part" style="width:30%">약 30%</div>';
+    document.getElementById('bq-result').innerHTML='<div class="detail">새 라운드를 시작하세요</div>';
+    document.getElementById('bq-log').style.display='none';document.getElementById('bq-log').innerHTML='';
+    document.getElementById('bq-type').textContent='?';document.getElementById('bq-type').style.color='#8b5cf6';
+    document.querySelectorAll('#bq-choices .choice-card').forEach(function(c){c.classList.remove('selected');c.style.pointerEvents='auto';});
+  };
+  bqNewType();
+})();
+
+// ===== 4. INSURANCE SCREENING =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>보험 선별</h2><div class="eng">Insurance Screening (Rothschild & Stiglitz, 1976)</div>
+    <div class="insight">"메뉴를 잘 설계하면, 상대방이 스스로 자기 유형을 드러낸다."</div>
+    <div class="desc">
+      <h3>게임 설정</h3>
+      <p>보험회사가 두 종류의 계약을 설계합니다. 시장에는 두 유형의 고객이 있습니다:</p>
+      <ul>
+        <li><b>고위험(H)</b>: 사고 확률 50%, 손실 100</li>
+        <li><b>저위험(L)</b>: 사고 확률 10%, 손실 100</li>
+        <li>고객 비율: H 40%, L 60%</li>
+      </ul>
+      <h3>계약 설계</h3>
+      <p>각 계약은 <b>보험료</b>(premium)와 <b>공제액</b>(deductible)으로 구성됩니다. 공제액이 낮을수록 보장이 좋지만 보험료가 높아야 합니다.</p>
+      <p>유인 양립(IC) 조건: 각 유형이 자기에게 맞는 계약을 <b>자발적으로</b> 선택해야 합니다.</p>
+      <div class="key-point">핵심 통찰: 완전한 보험은 고위험에게만 제공하고, 저위험에게는 부분 보험(높은 공제액)을 제공하여 자기 선택(self-selection)을 유도합니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <div class="contract-box" style="flex:1;min-width:200px">
+        <h4>계약 A (고보장)</h4>
+        <div class="slider-group">
+          <div class="hdr"><span>보험료</span><span id="ins-pa-v">45</span></div>
+          <input type="range" min="5" max="80" value="45" id="ins-pa" oninput="insUpdate()">
+        </div>
+        <div class="slider-group">
+          <div class="hdr"><span>공제액</span><span id="ins-da-v">10</span></div>
+          <input type="range" min="0" max="100" value="10" id="ins-da" oninput="insUpdate()">
+        </div>
+      </div>
+      <div class="contract-box" style="flex:1;min-width:200px">
+        <h4>계약 B (저보장)</h4>
+        <div class="slider-group">
+          <div class="hdr"><span>보험료</span><span id="ins-pb-v">10</span></div>
+          <input type="range" min="5" max="80" value="10" id="ins-pb" oninput="insUpdate()">
+        </div>
+        <div class="slider-group">
+          <div class="hdr"><span>공제액</span><span id="ins-db-v">60</span></div>
+          <input type="range" min="0" max="100" value="60" id="ins-db" oninput="insUpdate()">
+        </div>
+      </div>
+    </div>
+    <div class="result-box" id="ins-result"></div>
+    <div class="stat-row">
+      <div class="stat"><div class="sv" id="ins-ha">--</div><div class="sl">H 선택</div></div>
+      <div class="stat"><div class="sv" id="ins-la">--</div><div class="sl">L 선택</div></div>
+      <div class="stat"><div class="sv" id="ins-profit">0</div><div class="sl">보험사 이윤</div></div>
+      <div class="stat"><div class="sv" id="ins-ic">--</div><div class="sl">IC 충족?</div></div>
+    </div>
+    <button class="reset-btn" onclick="insReset()">초기화</button>
+  </div>`;
+  panels.appendChild(div);
+
+  window.insUpdate=function(){
+    var pa=+document.getElementById('ins-pa').value;
+    var da=+document.getElementById('ins-da').value;
+    var pb=+document.getElementById('ins-pb').value;
+    var db=+document.getElementById('ins-db').value;
+    document.getElementById('ins-pa-v').textContent=pa;
+    document.getElementById('ins-da-v').textContent=da;
+    document.getElementById('ins-pb-v').textContent=pb;
+    document.getElementById('ins-db-v').textContent=db;
+
+    // Expected cost for each type under each contract
+    // Type H: p=0.5, loss=100. With contract: pay premium + p*deductible. Without: p*100=50
+    // Type L: p=0.1, loss=100. With contract: pay premium + p*deductible. Without: p*100=10
+    var hCostA=pa+0.5*da;  // H choosing A
+    var hCostB=pb+0.5*db;  // H choosing B
+    var hCostNone=0.5*100;  // H no insurance
+    var lCostA=pa+0.1*da;
+    var lCostB=pb+0.1*db;
+    var lCostNone=0.1*100;
+
+    // Each type picks minimum cost option
+    var hOptions=[{name:'A',cost:hCostA},{name:'B',cost:hCostB},{name:'없음',cost:hCostNone}];
+    var lOptions=[{name:'A',cost:lCostA},{name:'B',cost:lCostB},{name:'없음',cost:lCostNone}];
+    hOptions.sort(function(a,b){return a.cost-b.cost;});
+    lOptions.sort(function(a,b){return a.cost-b.cost;});
+    var hChoice=hOptions[0].name;
+    var lChoice=lOptions[0].name;
+
+    // IC: H picks A and L picks B (or vice versa, but ideal is separation)
+    var separated=(hChoice!==lChoice&&hChoice!=='없음'&&lChoice!=='없음');
+    var icOk=hChoice==='A'&&lChoice==='B';
+
+    document.getElementById('ins-ha').textContent='계약 '+hChoice;
+    document.getElementById('ins-ha').parentElement.querySelector('.sl').textContent='H 선택 (비용:'+Math.round(hOptions[0].cost)+')';
+    document.getElementById('ins-la').textContent='계약 '+lChoice;
+    document.getElementById('ins-la').parentElement.querySelector('.sl').textContent='L 선택 (비용:'+Math.round(lOptions[0].cost)+')';
+
+    // Insurance company profit
+    var profit=0;
+    if(hChoice==='A') profit+=0.4*(pa-0.5*(100-da));
+    else if(hChoice==='B') profit+=0.4*(pb-0.5*(100-db));
+    if(lChoice==='A') profit+=0.6*(pa-0.1*(100-da));
+    else if(lChoice==='B') profit+=0.6*(pb-0.1*(100-db));
+
+    document.getElementById('ins-profit').textContent=Math.round(profit);
+    document.getElementById('ins-profit').className='sv '+(profit>=0?'good':'bad');
+
+    var icEl=document.getElementById('ins-ic');
+    if(icOk){icEl.textContent='충족';icEl.className='sv good';}
+    else if(separated){icEl.textContent='부분';icEl.className='sv neutral';}
+    else{icEl.textContent='미충족';icEl.className='sv bad';}
+
+    var msg='',cls='neutral';
+    if(icOk&&profit>=0){msg='완벽한 선별! H→A, L→B 분리 + 수익 흑자';cls='good';}
+    else if(hChoice===lChoice){msg='풀링! 두 유형이 같은 계약('+hChoice+') 선택 — 선별 실패';cls='bad';}
+    else if(hChoice==='없음'||lChoice==='없음'){msg='일부 유형이 보험 미가입 — 시장 불완전';cls='neutral';}
+    else if(profit<0){msg='분리 성공이나 보험사 적자! 보험료 조정 필요';cls='neutral';}
+    else{msg='H→'+hChoice+', L→'+lChoice+' 선택';}
+
+    document.getElementById('ins-result').innerHTML='<div class="big '+cls+'">'+msg+'</div><div class="detail">H 기대비용: A='+Math.round(hCostA)+' B='+Math.round(hCostB)+' 미가입='+hCostNone+'<br>L 기대비용: A='+Math.round(lCostA)+' B='+Math.round(lCostB)+' 미가입='+lCostNone+'</div>';
+  };
+  window.insReset=function(){
+    document.getElementById('ins-pa').value=45;document.getElementById('ins-pa-v').textContent=45;
+    document.getElementById('ins-da').value=10;document.getElementById('ins-da-v').textContent=10;
+    document.getElementById('ins-pb').value=10;document.getElementById('ins-pb-v').textContent=10;
+    document.getElementById('ins-db').value=60;document.getElementById('ins-db-v').textContent=60;
+    insUpdate();
+  };
+  insUpdate();
+})();
+
+// ===== 5. POKER BLUFFING =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>블러핑 게임</h2><div class="eng">Simplified Poker Bluffing</div>
+    <div class="insight">"순수하게 정직한 플레이는 수학적으로 돈을 잃는다."</div>
+    <div class="desc">
+      <h3>게임 설정</h3>
+      <p>단순화된 포커:</p>
+      <ul>
+        <li>당신은 <b>높은 카드(50%)</b> 또는 <b>낮은 카드(50%)</b>를 받습니다</li>
+        <li>앤티(기본 판돈): 1</li>
+        <li>선택: <b>베팅</b>(추가 2 베팅) 또는 <b>체크</b>(판 포기, 앤티만 잃음)</li>
+        <li>베팅 시 상대는: <b>콜</b>(응해서 대결) 또는 <b>폴드</b>(포기, 앤티 줌)</li>
+        <li>대결 시: 높은 카드 → +3(앤티+베팅), 낮은 카드 → -3</li>
+      </ul>
+      <h3>최적 블러핑</h3>
+      <p>높은 카드로 항상 베팅하되, 낮은 카드로도 <b>일정 확률로 블러핑</b>하는 것이 최적입니다. 이유: 항상 정직하면 상대가 베팅=높은 카드로 읽고 매번 폴드 → 앤티만 수확.</p>
+      <div class="key-point">핵심 통찰: 최적 블러핑 확률은 1/3 (팟 오즈에 의해 결정). 블러핑이 너무 적으면 상대가 항상 폴드하고, 너무 많으면 항상 콜합니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div class="poker-hand" id="pk-hand">?</div>
+    <div style="text-align:center;margin-bottom:10px;font-size:1.1rem" id="pk-card-label">카드를 받으세요</div>
+    <div class="btn-row" id="pk-actions" style="display:none">
+      <button class="btn" onclick="pkAct('bet')">베팅 (+2)</button>
+      <button class="btn" onclick="pkAct('check')" style="border-color:#555;color:#aaa">체크 (포기)</button>
+    </div>
+    <div class="btn-row" id="pk-deal-row">
+      <button class="btn" onclick="pkDeal()">카드 받기</button>
+    </div>
+    <div class="result-box" id="pk-result"></div>
+    <div class="stat-row">
+      <div class="stat"><div class="sv" id="pk-rounds">0</div><div class="sl">라운드</div></div>
+      <div class="stat"><div class="sv" id="pk-profit">0</div><div class="sl">총 수익</div></div>
+      <div class="stat"><div class="sv" id="pk-bluffs">0/0</div><div class="sl">블러핑 횟수</div></div>
+      <div class="stat"><div class="sv" id="pk-bluff-rate">--</div><div class="sl">블러핑 비율</div></div>
+      <div class="stat"><div class="sv" id="pk-optimal">33%</div><div class="sl">최적 비율</div></div>
+    </div>
+    <button class="reset-btn" onclick="pkReset()">초기화</button>
+    <div class="log-area" id="pk-log" style="display:none"></div>
+  </div>`;
+  panels.appendChild(div);
+
+  var pkS={card:null,rounds:0,profit:0,bluffs:0,lowCards:0};
+
+  window.pkDeal=function(){
+    pkS.card=Math.random()<0.5?'high':'low';
+    document.getElementById('pk-hand').textContent=pkS.card==='high'?'K':'3';
+    document.getElementById('pk-hand').style.color=pkS.card==='high'?'#6bffb8':'#ff6b6b';
+    document.getElementById('pk-card-label').textContent=pkS.card==='high'?'높은 카드 (K)':'낮은 카드 (3)';
+    document.getElementById('pk-card-label').style.color=pkS.card==='high'?'#6bffb8':'#ff6b6b';
+    document.getElementById('pk-actions').style.display='flex';
+    document.getElementById('pk-deal-row').style.display='none';
+    document.getElementById('pk-result').innerHTML='';
+  };
+
+  window.pkAct=function(action){
+    if(!pkS.card)return;
+    document.getElementById('pk-actions').style.display='none';
+    document.getElementById('pk-deal-row').style.display='flex';
+
+    var isHigh=pkS.card==='high';
+    if(!isHigh)pkS.lowCards++;
+    var isBluff=(!isHigh&&action==='bet');
+    if(isBluff)pkS.bluffs++;
+
+    var payoff=0,detail='';
+
+    if(action==='check'){
+      payoff=-1;
+      detail='체크 → 앤티(-1) 잃음';
+    }else{
+      // Opponent strategy: call based on belief about bluffing frequency
+      // Optimal opponent calls if: prob(bluff)*3 >= prob(high)*3, simplified
+      // Use actual bluffing rate to determine opponent strategy
+      var bluffRate=pkS.lowCards>0?(pkS.bluffs/pkS.lowCards):0;
+      // Opponent calls if bluffRate > 1/3 (thinks we bluff too much)
+      // Add some noise
+      var callProb=Math.min(1,Math.max(0.2, bluffRate*1.5));
+      var oppCalls=Math.random()<callProb;
+
+      if(oppCalls){
+        if(isHigh){payoff=3;detail='베팅 → 상대 콜 → 높은 카드 승리! +3';}
+        else{payoff=-3;detail='블러핑 → 상대 콜 → 낮은 카드 패배! -3';}
+      }else{
+        payoff=1;detail=(isBluff?'블러핑':'베팅')+' → 상대 폴드 → 앤티 획득 +1';
+      }
+    }
+
+    pkS.rounds++;pkS.profit+=payoff;
+
+    var cls=payoff>0?'good':(payoff<0?'bad':'neutral');
+    document.getElementById('pk-result').innerHTML='<div class="big '+cls+'">'+detail+'</div><div class="detail">이번 수익: '+(payoff>0?'+':'')+payoff+' | 누적: '+(pkS.profit>0?'+':'')+pkS.profit+'</div>';
+    document.getElementById('pk-rounds').textContent=pkS.rounds;
+    document.getElementById('pk-profit').textContent=(pkS.profit>0?'+':'')+pkS.profit;
+    document.getElementById('pk-profit').className='sv '+(pkS.profit>0?'good':(pkS.profit<0?'bad':'neutral'));
+    document.getElementById('pk-bluffs').textContent=pkS.bluffs+'/'+pkS.lowCards;
+    document.getElementById('pk-bluff-rate').textContent=pkS.lowCards>0?Math.round(pkS.bluffs/pkS.lowCards*100)+'%':'--';
+
+    var logEl=document.getElementById('pk-log');logEl.style.display='block';
+    logEl.innerHTML='<div class="log-entry">#'+pkS.rounds+' '+(isHigh?'K':'3')+' → '+action+(isBluff?' (블러핑!)':'')+' → '+(payoff>0?'+':'')+payoff+'</div>'+logEl.innerHTML;
+
+    pkS.card=null;
+  };
+
+  window.pkReset=function(){
+    pkS={card:null,rounds:0,profit:0,bluffs:0,lowCards:0};
+    document.getElementById('pk-hand').textContent='?';document.getElementById('pk-hand').style.color='#8b5cf6';
+    document.getElementById('pk-card-label').textContent='카드를 받으세요';document.getElementById('pk-card-label').style.color='#e0e0e0';
+    document.getElementById('pk-actions').style.display='none';
+    document.getElementById('pk-deal-row').style.display='flex';
+    document.getElementById('pk-result').innerHTML='';
+    document.getElementById('pk-rounds').textContent='0';
+    document.getElementById('pk-profit').textContent='0';document.getElementById('pk-profit').className='sv';
+    document.getElementById('pk-bluffs').textContent='0/0';
+    document.getElementById('pk-bluff-rate').textContent='--';
+    document.getElementById('pk-log').style.display='none';document.getElementById('pk-log').innerHTML='';
+  };
+})();
+
+// ===== 6. CHEAP TALK =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>치프톡</h2><div class="eng">Cheap Talk (Crawford & Sobel, 1982)</div>
+    <div class="insight">"말은 공짜지만, 이해관계가 어느 정도 일치하면 정보를 전달할 수 있다."</div>
+    <div class="desc">
+      <h3>게임 설정</h3>
+      <ul>
+        <li><b>발신자(Sender)</b>: 진짜 상태(1~10)를 알고 있음</li>
+        <li>발신자는 수신자에게 <b>메시지</b>(숫자)를 보냄 (거짓말 가능!)</li>
+        <li><b>수신자(Receiver)</b>: 메시지를 보고 <b>행동</b>(1~10)을 선택</li>
+        <li>수신자 보수: -(행동 - 상태)^2 (상태에 가까울수록 좋음)</li>
+        <li>발신자 보수: -(행동 - 상태 - 편향)^2 (상태+편향에 가까울수록 좋음)</li>
+        <li><b>편향(bias)</b>이 클수록 발신자는 수신자를 속이고 싶어함</li>
+      </ul>
+      <h3>균형 분석</h3>
+      <p>편향이 작으면: 발신자가 대략적 정보를 전달하는 <b>정보적 균형</b> 가능 (구간 신호).<br>
+      편향이 크면: 메시지가 무의미해지는 <b>옹알이 균형</b>(babbling equilibrium) — 수신자가 메시지를 무시.</p>
+      <div class="key-point">핵심 통찰: 이해관계가 완전히 어긋나면 대화는 무의미합니다. 하지만 부분적으로만 일치해도 "대충의" 정보 전달이 가능합니다. 이것이 정치 자문, 전문가 의견의 한계와 가능성을 설명합니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div class="slider-group">
+      <div class="hdr"><span>발신자 편향 (bias)</span><span id="ct-bias-v">1.0</span></div>
+      <input type="range" min="0" max="50" value="10" id="ct-bias" oninput="ctUpdateBias()">
+    </div>
+    <div class="eq-box" id="ct-eq"></div>
+    <div style="text-align:center;margin:12px 0">
+      <span style="color:#aaa">진짜 상태: </span><span id="ct-state" style="font-size:1.5rem;font-weight:700;color:#8b5cf6">?</span>
+    </div>
+    <div class="slider-group">
+      <div class="hdr"><span>보낼 메시지 (1~10)</span><span id="ct-msg-v">5</span></div>
+      <input type="range" min="1" max="10" value="5" id="ct-msg" oninput="document.getElementById('ct-msg-v').textContent=this.value">
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="ctSend()">메시지 전송</button>
+      <button class="btn" onclick="ctNew()" style="border-color:#555;color:#aaa">새 상태</button>
+    </div>
+    <div class="result-box" id="ct-result"></div>
+    <div class="stat-row">
+      <div class="stat"><div class="sv" id="ct-rounds">0</div><div class="sl">라운드</div></div>
+      <div class="stat"><div class="sv" id="ct-s-score">0</div><div class="sl">발신자 총보수</div></div>
+      <div class="stat"><div class="sv" id="ct-r-score">0</div><div class="sl">수신자 총보수</div></div>
+      <div class="stat"><div class="sv" id="ct-trust">--</div><div class="sl">메시지 신뢰도</div></div>
+    </div>
+    <button class="reset-btn" onclick="ctReset()">초기화</button>
+    <div class="log-area" id="ct-log" style="display:none"></div>
+  </div>`;
+  panels.appendChild(div);
+
+  var ctS={state:null,rounds:0,sScore:0,rScore:0,msgSum:0,stateSum:0,absDiffSum:0};
+
+  function ctBias(){return (+document.getElementById('ct-bias').value)/10;}
+
+  window.ctUpdateBias=function(){
+    var b=ctBias();
+    document.getElementById('ct-bias-v').textContent=b.toFixed(1);
+    // Max partitions ~ 1/(2*bias) for uniform on [0,1], scaled to [1,10]
+    var maxPart=b>0?Math.max(1,Math.floor(4.5/b)):10;
+    var eqType,cls;
+    if(b===0){eqType='완전 정보 전달 (편향 없음)';cls='good';}
+    else if(maxPart>=4){eqType='정보적 균형 ('+maxPart+'개 구간 신호 가능)';cls='good';}
+    else if(maxPart>=2){eqType='부분 정보 균형 ('+maxPart+'개 구간)';cls='neutral';}
+    else{eqType='옹알이 균형 (메시지 무의미)';cls='bad';}
+    document.getElementById('ct-eq').innerHTML='<div class="eq-type '+cls+'">'+eqType+'</div><div class="eq-detail">편향 = '+b.toFixed(1)+' → 수신자가 메시지를 '+(maxPart>=2?'부분적으로 신뢰':'무시')+'</div>';
+  };
+
+  window.ctNew=function(){
+    ctS.state=1+Math.floor(Math.random()*10);
+    document.getElementById('ct-state').textContent=ctS.state;
+    document.getElementById('ct-msg').value=ctS.state;
+    document.getElementById('ct-msg-v').textContent=ctS.state;
+    document.getElementById('ct-result').innerHTML='<div class="detail">메시지를 선택하고 전송하세요</div>';
+  };
+
+  window.ctSend=function(){
+    if(!ctS.state){ctNew();return;}
+    var msg=+document.getElementById('ct-msg').value;
+    var bias=ctBias();
+    var state=ctS.state;
+
+    // Receiver's action: weighted average of message and prior mean (5.5)
+    // Trust weight decreases with bias and past deception
+    var trust;
+    if(ctS.rounds===0){trust=bias<1?0.9:(bias<3?0.5:0.1);}
+    else{
+      var avgDiff=ctS.absDiffSum/ctS.rounds;
+      trust=Math.max(0.05,Math.min(0.95, 1-avgDiff/5-bias*0.1));
+    }
+    var action=Math.round(trust*msg+(1-trust)*5.5);
+    action=Math.max(1,Math.min(10,action));
+
+    // Payoffs
+    var rPay=-Math.pow(action-state,2);
+    var sPay=-Math.pow(action-state-bias,2);
+
+    ctS.rounds++;ctS.sScore+=sPay;ctS.rScore+=rPay;
+    ctS.msgSum+=msg;ctS.stateSum+=state;
+    ctS.absDiffSum+=Math.abs(msg-state);
+
+    var honesty=Math.abs(msg-state)===0?'정직':'편차 '+Math.abs(msg-state);
+    var rCls=rPay>=-(1)?'good':(rPay>=-(4)?'neutral':'bad');
+
+    document.getElementById('ct-result').innerHTML='<div class="big">수신자 행동: '+action+'</div><div class="detail">상태='+state+', 메시지='+msg+' ('+honesty+'), 편향='+bias.toFixed(1)+'<br>수신자 보수: <span class="'+rCls+'">'+rPay+'</span> | 발신자 보수: '+(sPay>=-(1)?'<span class="good">':'<span class="bad">')+sPay+'</span><br>수신자 신뢰도: '+Math.round(trust*100)+'%</div>';
+
+    document.getElementById('ct-rounds').textContent=ctS.rounds;
+    document.getElementById('ct-s-score').textContent=ctS.sScore;
+    document.getElementById('ct-r-score').textContent=ctS.rScore;
+    document.getElementById('ct-trust').textContent=Math.round(trust*100)+'%';
+
+    var logEl=document.getElementById('ct-log');logEl.style.display='block';
+    logEl.innerHTML='<div class="log-entry">#'+ctS.rounds+' 상태='+state+' 메시지='+msg+' → 행동='+action+' (S:'+sPay+' R:'+rPay+')</div>'+logEl.innerHTML;
+
+    ctS.state=null;
+    setTimeout(ctNew,100);
+  };
+
+  window.ctReset=function(){
+    ctS={state:null,rounds:0,sScore:0,rScore:0,msgSum:0,stateSum:0,absDiffSum:0};
+    document.getElementById('ct-rounds').textContent='0';
+    document.getElementById('ct-s-score').textContent='0';
+    document.getElementById('ct-r-score').textContent='0';
+    document.getElementById('ct-trust').textContent='--';
+    document.getElementById('ct-state').textContent='?';
+    document.getElementById('ct-result').innerHTML='';
+    document.getElementById('ct-log').style.display='none';document.getElementById('ct-log').innerHTML='';
+    ctUpdateBias();
+    ctNew();
+  };
+  ctUpdateBias();
+  ctNew();
+})();
+
+</script>
+</body>
+</html>

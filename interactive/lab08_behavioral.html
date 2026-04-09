@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 08: 행동경제학/실험 게임</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px;line-height:1.6}
+a{color:#f43f5e;text-decoration:none}a:hover{text-decoration:underline}
+.back-link{display:inline-block;margin-bottom:20px;font-size:1.1rem}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#f43f5e,#e11d48);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:24px}
+.tab-btn{background:#1e1e3a;border:2px solid #2a2a5a;color:#ccc;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:0.9rem;transition:all .2s}
+.tab-btn:hover{border-color:#f43f5e;color:#fff}
+.tab-btn.active{background:#f43f5e;border-color:#f43f5e;color:#fff;font-weight:700}
+.game-panel{display:none;max-width:800px;margin:0 auto}.game-panel.active{display:block}
+.card{background:#1e1e3a;border-radius:12px;padding:24px;margin-bottom:20px}
+.card h2{color:#f43f5e;font-size:1.3rem;margin-bottom:4px}
+.card .eng{color:#888;font-size:0.85rem;margin-bottom:10px}
+.card .insight{color:#bbb;font-size:0.92rem;font-style:italic;border-left:3px solid #f43f5e;padding-left:10px;margin-bottom:14px}
+.desc{background:#12122a;border-radius:8px;padding:16px;margin-bottom:16px;font-size:0.92rem;color:#ccc;line-height:1.7}
+.desc h3{color:#f43f5e;font-size:1rem;margin-bottom:8px}
+.desc ul{margin-left:18px;margin-top:6px}.desc li{margin-bottom:4px}
+.key-point{background:#f43f5e15;border:1px solid #f43f5e40;border-radius:6px;padding:10px 12px;margin-top:10px;color:#fda4af}
+.ctrl{background:#12122a;border-radius:8px;padding:20px;margin-bottom:16px}
+.ctrl label{display:block;color:#aaa;font-size:0.9rem;margin-bottom:6px}
+.ctrl input[type=range]{width:100%;accent-color:#f43f5e}
+.slider-group{margin-bottom:14px}
+.slider-group .hdr{display:flex;justify-content:space-between;color:#aaa;font-size:0.88rem}
+.btn{padding:12px 24px;font-size:1rem;font-weight:700;border:2px solid #f43f5e;background:transparent;color:#f43f5e;border-radius:10px;cursor:pointer;transition:all .2s}
+.btn:hover{background:#f43f5e;color:#fff;transform:translateY(-2px)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn-row{display:flex;gap:12px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.result-box{background:#12122a;border-radius:8px;padding:16px;margin-top:16px;text-align:center;min-height:60px}
+.result-box .big{font-size:1.5rem;font-weight:700;color:#f43f5e}
+.result-box .detail{color:#aaa;font-size:0.9rem;margin-top:6px}
+.good{color:#6bffb8}.bad{color:#ff6b6b}.neutral{color:#fbbf24}
+.stat-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.stat{background:#1e1e3a;border-radius:8px;padding:12px 18px;text-align:center;min-width:100px}
+.stat .sv{font-size:1.3rem;font-weight:700;color:#f43f5e}.stat .sl{color:#aaa;font-size:0.8rem}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:150px;margin:16px 0;padding:0 10px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar-fill{width:100%;border-radius:4px 4px 0 0;transition:height .3s;min-height:2px}
+.bar-label{font-size:0.75rem;color:#aaa}
+.bar-val{font-size:0.8rem;color:#fff;font-weight:600}
+.history-table{width:100%;border-collapse:collapse;font-size:0.85rem;margin:12px 0}
+.history-table th,.history-table td{border:1px solid #3a3a6a;padding:6px 10px;text-align:center}
+.history-table th{background:#2a2a5a;color:#ccc}.history-table td{background:#12122a}
+.reset-btn{display:block;margin:10px auto 0;background:transparent;border:1px solid #555;color:#999;padding:6px 18px;border-radius:6px;cursor:pointer;font-size:0.85rem}
+.reset-btn:hover{border-color:#f43f5e;color:#f43f5e}
+.resource-bar{height:30px;background:#1a1a3a;border-radius:6px;overflow:hidden;margin:12px 0;position:relative}
+.resource-fill{height:100%;transition:width .5s;border-radius:6px}
+@media(max-width:640px){body{padding:12px}.tab-btn{padding:7px 10px;font-size:0.8rem}.card{padding:16px}.ctrl{padding:14px}}
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="lab07_paradox.html">&larr; 이전</a>
+  </div>
+</div>
+<h1>Lab 08: 행동경제학/실험 게임</h1>
+<p class="subtitle">인간의 공정성, 호혜성, 이타성을 실험으로 탐구합니다</p>
+
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+
+<script>
+var TABS=['제3자 처벌','기부 교환','공정성 게임','PD 토너먼트','CPR 게임','죄수의 딜레마 + 처벌'];
+var tabsEl=document.getElementById('tabs');
+TABS.forEach(function(name,i){
+  var b=document.createElement('button');
+  b.className='tab-btn'+(i===0?' active':'');
+  b.textContent=name;
+  b.onclick=function(){
+    document.querySelectorAll('.tab-btn').forEach(function(x,j){x.classList.toggle('active',j===i)});
+    document.querySelectorAll('.game-panel').forEach(function(x,j){x.classList.toggle('active',j===i)});
+  };
+  tabsEl.appendChild(b);
+});
+var panels=document.getElementById('panels');
+
+// ===== 1. THIRD-PARTY PUNISHMENT =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel active';
+  div.innerHTML=`
+  <div class="card">
+    <h2>제3자 처벌</h2><div class="eng">Third-Party Punishment Game</div>
+    <div class="insight">불공정한 분배를 보면, 직접 피해가 없는 제3자도 비용을 들여 처벌하려 한다.</div>
+    <div class="desc">
+      <h3>상황 설정</h3>
+      <p>독재자가 100원을 수신자에게 분배합니다. 당신은 <b>제3자 관찰자</b>입니다.</p>
+      <ul>
+        <li>독재자의 분배를 관찰한 후 처벌 여부를 결정</li>
+        <li>당신의 초기 자금: 50원</li>
+        <li>처벌 비용: 10원 → 독재자에게 30원의 벌금 부과</li>
+      </ul>
+      <div class="key-point">합리적 제3자는 처벌하지 않아야 합니다 (비용만 들고 이득 없음). 하지만 실험에서 60%가 불공정한 분배에 처벌합니다!</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div id="tp-scene"></div>
+    <div class="btn-row" id="tp-btns"></div>
+    <div class="result-box" id="tp-result"></div>
+    <div class="stat-row" id="tp-stats" style="display:none">
+      <div class="stat"><div class="sv" id="tp-rounds">0</div><div class="sl">라운드</div></div>
+      <div class="stat"><div class="sv" id="tp-punished">0</div><div class="sl">처벌 횟수</div></div>
+      <div class="stat"><div class="sv" id="tp-total">0</div><div class="sl">내 총 수익</div></div>
+    </div>
+    <button class="reset-btn" onclick="tpReset()">초기화</button>
+  </div>`;
+  panels.appendChild(div);
+  var tpS={rounds:0,punished:0,total:0,phase:'observe'};
+  function tpNewRound(){
+    tpS.phase='observe';
+    var give=Math.random()<0.5?Math.floor(Math.random()*20):Math.floor(Math.random()*40+10);
+    tpS.currentGive=give;
+    document.getElementById('tp-scene').innerHTML=`<div style="text-align:center;padding:16px">
+      <div style="font-size:1.2rem;margin-bottom:10px">독재자가 <b>100원</b> 중 <b style="color:#f43f5e">${give}원</b>을 수신자에게 줬습니다.</div>
+      <div style="color:#aaa">독재자 보유: ${100-give}원 | 수신자 수령: ${give}원</div>
+      <div style="color:#aaa;margin-top:6px">당신의 자금: 50원</div>
+    </div>`;
+    document.getElementById('tp-btns').innerHTML=`
+      <button class="btn" onclick="tpAct(1)">처벌 (-10원, 독재자 -30원)</button>
+      <button class="btn" onclick="tpAct(0)">관망 (변동 없음)</button>`;
+  }
+  window.tpAct=function(punish){
+    var give=tpS.currentGive;
+    var myGain=punish?40:50;
+    var dictGain=punish?(100-give-30):(100-give);
+    tpS.rounds++;if(punish)tpS.punished++;tpS.total+=myGain;
+    document.getElementById('tp-stats').style.display='flex';
+    document.getElementById('tp-rounds').textContent=tpS.rounds;
+    document.getElementById('tp-punished').textContent=tpS.punished;
+    document.getElementById('tp-total').textContent=tpS.total;
+    document.getElementById('tp-result').innerHTML=`<div class="big ${punish?'neutral':'good'}">${punish?'처벌!':'관망'}</div>
+      <div class="detail">나: ${myGain}원 | 독재자: ${dictGain}원 | 수신자: ${give}원</div>`;
+    document.getElementById('tp-btns').innerHTML=`<button class="btn" onclick="tpNewRound()">다음 라운드</button>`;
+  };
+  window.tpReset=function(){tpS={rounds:0,punished:0,total:0};document.getElementById('tp-result').innerHTML='';document.getElementById('tp-stats').style.display='none';tpNewRound();};
+  tpNewRound();
+})();
+
+// ===== 2. GIFT EXCHANGE =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>기부 교환 게임</h2><div class="eng">Gift Exchange Game</div>
+    <div class="insight">고용주가 높은 급여를 주면 노동자가 높은 노력을 하는가? 호혜성 실험.</div>
+    <div class="desc">
+      <h3>상황 설정</h3>
+      <p>당신은 <b>고용주</b>입니다. 급여(w)를 0~100 사이에서 결정합니다.</p>
+      <ul>
+        <li>노동자는 급여를 보고 노력 수준(e)을 0~10 사이에서 결정</li>
+        <li>고용주 이윤 = 10 * e - w</li>
+        <li>노동자 보수 = w - c(e), 노력 비용 c(e) = e^2 / 2</li>
+      </ul>
+      <div class="key-point">표준 이론: 노동자는 항상 e=0, 따라서 고용주도 w=0 (부분게임완전균형).<br>실험 결과: 높은 급여 → 높은 노력의 <b>양의 상관관계</b>가 관찰됩니다!</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div class="slider-group">
+      <div class="hdr"><span>급여 (w)</span><span id="ge-w-v">50</span></div>
+      <input type="range" min="0" max="100" value="50" id="ge-w" oninput="document.getElementById('ge-w-v').textContent=this.value">
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="gePlay()">급여 지급</button>
+    </div>
+    <div class="result-box" id="ge-result"></div>
+    <div id="ge-history"></div>
+    <button class="reset-btn" onclick="geReset()">초기화</button>
+  </div>`;
+  panels.appendChild(div);
+  var geH=[];
+  window.gePlay=function(){
+    var w=+document.getElementById('ge-w').value;
+    // AI worker: reciprocity model — higher wage → higher effort with noise
+    var baseE=Math.min(10,Math.max(0,Math.round(w/12+((Math.random()-0.5)*3))));
+    if(w<10) baseE=Math.floor(Math.random()*2); // very low wage → minimal effort
+    var e=Math.max(0,Math.min(10,baseE));
+    var cost=e*e/2;
+    var empProfit=10*e-w;
+    var workerPay=w-cost;
+    geH.push({w:w,e:e,ep:Math.round(empProfit),wp:Math.round(workerPay*10)/10});
+    var cls=empProfit>0?'good':empProfit===0?'neutral':'bad';
+    document.getElementById('ge-result').innerHTML=`<div class="big ${cls}">이윤: ${Math.round(empProfit)}</div>
+      <div class="detail">급여: ${w} → 노동자 노력: ${e}/10 | 노동자 순수익: ${(workerPay).toFixed(1)}</div>`;
+    // history
+    var html='<table class="history-table"><tr><th>#</th><th>급여</th><th>노력</th><th>고용주 이윤</th><th>노동자 순수익</th></tr>';
+    geH.slice(-8).forEach(function(r,i){html+=`<tr><td>${geH.length-geH.slice(-8).length+i+1}</td><td>${r.w}</td><td>${r.e}</td><td>${r.ep}</td><td>${r.wp}</td></tr>`;});
+    html+='</table>';
+    document.getElementById('ge-history').innerHTML=html;
+  };
+  window.geReset=function(){geH=[];document.getElementById('ge-result').innerHTML='';document.getElementById('ge-history').innerHTML='';};
+})();
+
+// ===== 3. FAIRNESS GAME =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>공정성 게임</h2><div class="eng">Fairness / Inequity Aversion Game</div>
+    <div class="insight">사람들은 자신의 이득뿐 아니라 분배의 공정성도 중시한다.</div>
+    <div class="desc">
+      <h3>상황 설정</h3>
+      <p>두 가지 분배안 중 하나를 선택합니다. 페어-아담스 모델로 불평등 회피를 측정합니다.</p>
+      <ul>
+        <li><b>Fehr-Schmidt 모델</b>: U(x) = x_i - alpha * max(x_j - x_i, 0) - beta * max(x_i - x_j, 0)</li>
+        <li>alpha: 불리한 불평등에 대한 민감도</li>
+        <li>beta: 유리한 불평등에 대한 민감도 (보통 alpha > beta)</li>
+      </ul>
+      <div class="key-point">alpha, beta 값에 따라 "합리적" 선택이 달라집니다. 당신의 선택으로 성향을 측정해보세요.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div id="fg-scenario"></div>
+    <div class="btn-row" id="fg-btns"></div>
+    <div class="result-box" id="fg-result"></div>
+    <div class="stat-row" id="fg-stats" style="display:none">
+      <div class="stat"><div class="sv" id="fg-rounds">0</div><div class="sl">라운드</div></div>
+      <div class="stat"><div class="sv" id="fg-alpha">—</div><div class="sl">추정 alpha</div></div>
+      <div class="stat"><div class="sv" id="fg-beta">—</div><div class="sl">추정 beta</div></div>
+    </div>
+    <button class="reset-btn" onclick="fgReset()">초기화</button>
+  </div>`;
+  panels.appendChild(div);
+  var fgS={rounds:0,fairChoices:0,generous:0};
+  var fgScenarios=[
+    {a:[8,2],b:[5,5],type:'disadvantage',desc:'옵션A: 나 8, 상대 2 vs 옵션B: 나 5, 상대 5'},
+    {a:[10,0],b:[5,5],type:'disadvantage',desc:'옵션A: 나 10, 상대 0 vs 옵션B: 나 5, 상대 5'},
+    {a:[6,6],b:[8,2],type:'advantage',desc:'옵션A: 나 6, 상대 6 vs 옵션B: 나 8, 상대 2'},
+    {a:[7,3],b:[4,4],type:'mixed',desc:'옵션A: 나 7, 상대 3 vs 옵션B: 나 4, 상대 4'},
+    {a:[10,10],b:[12,4],type:'advantage',desc:'옵션A: 나 10, 상대 10 vs 옵션B: 나 12, 상대 4'},
+    {a:[3,7],b:[5,5],type:'disadvantage',desc:'옵션A: 나 3, 상대 7 vs 옵션B: 나 5, 상대 5'},
+  ];
+  var fgIdx=0;
+  function fgShow(){
+    if(fgIdx>=fgScenarios.length){
+      document.getElementById('fg-scenario').innerHTML='<div style="text-align:center;padding:16px;color:#aaa">모든 시나리오 완료!</div>';
+      document.getElementById('fg-btns').innerHTML='';
+      return;
+    }
+    var s=fgScenarios[fgIdx];
+    document.getElementById('fg-scenario').innerHTML=`<div style="text-align:center;padding:16px">
+      <div style="font-size:1.1rem;margin-bottom:16px">시나리오 ${fgIdx+1}/${fgScenarios.length}</div>
+      <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap">
+        <div style="background:#1e1e3a;padding:16px 24px;border-radius:8px;min-width:140px">
+          <div style="color:#f43f5e;font-weight:700;margin-bottom:8px">옵션 A</div>
+          <div>나: <b>${s.a[0]}</b></div><div>상대: <b>${s.a[1]}</b></div>
+        </div>
+        <div style="background:#1e1e3a;padding:16px 24px;border-radius:8px;min-width:140px">
+          <div style="color:#60a5fa;font-weight:700;margin-bottom:8px">옵션 B</div>
+          <div>나: <b>${s.b[0]}</b></div><div>상대: <b>${s.b[1]}</b></div>
+        </div>
+      </div>
+    </div>`;
+    document.getElementById('fg-btns').innerHTML=`
+      <button class="btn" onclick="fgChoose('a')">옵션 A</button>
+      <button class="btn" onclick="fgChoose('b')">옵션 B</button>`;
+  }
+  window.fgChoose=function(ch){
+    var s=fgScenarios[fgIdx];
+    var chosen=ch==='a'?s.a:s.b;
+    var other=ch==='a'?s.b:s.a;
+    var isFair=Math.abs(chosen[0]-chosen[1])<=Math.abs(other[0]-other[1]);
+    var isGenerous=chosen[0]<other[0];
+    if(isFair)fgS.fairChoices++;
+    if(isGenerous)fgS.generous++;
+    fgS.rounds++;fgIdx++;
+    document.getElementById('fg-stats').style.display='flex';
+    document.getElementById('fg-rounds').textContent=fgS.rounds;
+    var alphaEst=fgS.fairChoices/fgS.rounds;
+    var betaEst=fgS.generous/fgS.rounds;
+    document.getElementById('fg-alpha').textContent=alphaEst.toFixed(2);
+    document.getElementById('fg-beta').textContent=betaEst.toFixed(2);
+    var cls=isFair?'good':'neutral';
+    document.getElementById('fg-result').innerHTML=`<div class="big ${cls}">${isFair?'공정 선호':'이기적 선호'}</div>
+      <div class="detail">선택: 나 ${chosen[0]}, 상대 ${chosen[1]} | 공정 선택 비율: ${(alphaEst*100).toFixed(0)}%</div>`;
+    fgShow();
+  };
+  window.fgReset=function(){fgS={rounds:0,fairChoices:0,generous:0};fgIdx=0;document.getElementById('fg-result').innerHTML='';document.getElementById('fg-stats').style.display='none';fgShow();};
+  fgShow();
+})();
+
+// ===== 4. PD TOURNAMENT =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>죄수의 딜레마 토너먼트 (현대판)</h2><div class="eng">Modern PD Tournament</div>
+    <div class="insight">다양한 전략들을 라운드로빈으로 대전시켜 어떤 전략이 승리하는지 확인합니다.</div>
+    <div class="desc">
+      <h3>상황 설정</h3>
+      <p>악셀로드의 유명한 토너먼트를 재현합니다. 각 전략 쌍이 200라운드 반복 PD를 대전합니다.</p>
+      <ul>
+        <li>CC=(3,3), CD=(0,5), DC=(5,0), DD=(1,1)</li>
+        <li><b>팃포탯</b>: 첫 턴 협력, 이후 상대 모방</li>
+        <li><b>항상 협력/배신</b>: 무조건 협력/배신</li>
+        <li><b>그림트리거</b>: 상대가 한 번 배신하면 영원히 배신</li>
+        <li><b>랜덤</b>: 50:50 확률</li>
+        <li><b>파블로프</b>: 이전 결과 좋으면 반복, 나쁘면 전환</li>
+      </ul>
+      <div class="key-point">악셀로드 대회에서 팃포탯이 우승! 핵심: 친절하고(먼저 배신 안함), 보복하고(배신엔 배신), 관대하고(다시 협력), 명확합니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div style="text-align:center;margin-bottom:12px;color:#aaa">전략을 선택하고 토너먼트를 실행하세요</div>
+    <div id="pd-strats" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px"></div>
+    <div class="btn-row">
+      <button class="btn" onclick="pdRun()">토너먼트 실행!</button>
+    </div>
+    <div id="pd-results"></div>
+  </div>`;
+  panels.appendChild(div);
+  var strategies={
+    'TitForTat':{name:'팃포탯',play:function(h,oh){return oh.length===0?0:(oh[oh.length-1]);}},
+    'AllC':{name:'항상 협력',play:function(){return 0;}},
+    'AllD':{name:'항상 배신',play:function(){return 1;}},
+    'Grim':{name:'그림트리거',play:function(h,oh){return oh.indexOf(1)>=0?1:0;}},
+    'Random':{name:'랜덤',play:function(){return Math.random()<0.5?0:1;}},
+    'Pavlov':{name:'파블로프',play:function(h,oh){if(h.length===0)return 0;var last=h[h.length-1],oLast=oh[oh.length-1];return(last===0&&oLast===0)||(last===1&&oLast===1)?last:(1-last);}},
+    'TF2T':{name:'팃포투탯',play:function(h,oh){if(oh.length<2)return 0;return(oh[oh.length-1]===1&&oh[oh.length-2]===1)?1:0;}},
+    'SuspTFT':{name:'의심 팃포탯',play:function(h,oh){return oh.length===0?1:(oh[oh.length-1]);}}
+  };
+  var sKeys=Object.keys(strategies);
+  var sEl=document.getElementById('pd-strats');
+  sKeys.forEach(function(k){
+    var lbl=document.createElement('label');
+    lbl.style.cssText='display:flex;align-items:center;gap:6px;background:#1e1e3a;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:0.9rem';
+    lbl.innerHTML=`<input type="checkbox" value="${k}" checked style="accent-color:#f43f5e"> ${strategies[k].name}`;
+    sEl.appendChild(lbl);
+  });
+  window.pdRun=function(){
+    var selected=[];
+    document.querySelectorAll('#pd-strats input:checked').forEach(function(cb){selected.push(cb.value);});
+    if(selected.length<2){document.getElementById('pd-results').innerHTML='<div class="result-box"><div class="detail">최소 2개 전략을 선택하세요</div></div>';return;}
+    var ROUNDS=200;
+    var payoffs=[[3,0],[5,1]]; // [myChoice][oppChoice] -> myPayoff... actually [[CC_me,CD_me],[DC_me,DD_me]]
+    var scores={};selected.forEach(function(k){scores[k]=0;});
+    // round robin
+    for(var i=0;i<selected.length;i++){
+      for(var j=i+1;j<selected.length;j++){
+        var h1=[],h2=[];
+        for(var r=0;r<ROUNDS;r++){
+          var m1=strategies[selected[i]].play(h1,h2);
+          var m2=strategies[selected[j]].play(h2,h1);
+          var p1=m1===0?(m2===0?3:0):(m2===0?5:1);
+          var p2=m2===0?(m1===0?3:0):(m1===0?5:1);
+          scores[selected[i]]+=p1;scores[selected[j]]+=p2;
+          h1.push(m1);h2.push(m2);
+        }
+      }
+    }
+    // sort by score
+    var ranked=selected.slice().sort(function(a,b){return scores[b]-scores[a];});
+    var maxScore=scores[ranked[0]];
+    var html='<div style="margin-top:16px">';
+    ranked.forEach(function(k,idx){
+      var pct=scores[k]/maxScore*100;
+      var color=idx===0?'#6bffb8':idx===1?'#fbbf24':'#f43f5e';
+      html+=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+        <div style="width:100px;font-size:0.9rem;color:${idx===0?'#6bffb8':'#ccc'};font-weight:${idx===0?700:400}">${idx+1}. ${strategies[k].name}</div>
+        <div style="flex:1;background:#1a1a3a;border-radius:4px;height:24px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:${color};border-radius:4px;transition:width .5s"></div>
+        </div>
+        <div style="width:60px;text-align:right;font-size:0.9rem;color:#ccc">${scores[k]}</div>
+      </div>`;
+    });
+    html+='</div>';
+    document.getElementById('pd-results').innerHTML=html;
+  };
+})();
+
+// ===== 5. CPR GAME =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>공유 자원 게임 (CPR)</h2><div class="eng">Common Pool Resource Game</div>
+    <div class="insight">공유 어장에서 각자 얼마나 잡을 것인가 — 남획과 자원 고갈의 딜레마.</div>
+    <div class="desc">
+      <h3>상황 설정</h3>
+      <p>5명의 어부가 공유 어장에서 매 라운드 물고기를 잡습니다.</p>
+      <ul>
+        <li>어장 자원: 처음 100마리, 매 라운드 남은 양의 20% 재생</li>
+        <li>각 어부가 0~10마리를 잡을 수 있음</li>
+        <li>총 수확량이 남은 자원보다 많으면 비례 배분</li>
+        <li>자원이 10 이하로 떨어지면 어장 붕괴!</li>
+      </ul>
+      <div class="key-point">지속 가능한 수확량 = 재생량. 욕심을 부리면 자원이 고갈되는 공유지의 비극입니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div style="text-align:center;margin-bottom:8px">
+      <span style="color:#aaa">어장 자원:</span> <span id="cpr-stock" style="color:#6bffb8;font-size:1.3rem;font-weight:700">100</span>
+      <span style="color:#aaa"> / 100</span>
+      <span style="color:#aaa;margin-left:12px">라운드:</span> <span id="cpr-round" style="color:#f43f5e;font-weight:700">1</span>
+    </div>
+    <div class="resource-bar">
+      <div class="resource-fill" id="cpr-bar" style="width:100%;background:linear-gradient(90deg,#22c55e,#6bffb8)"></div>
+    </div>
+    <div class="slider-group">
+      <div class="hdr"><span>내 수확량</span><span id="cpr-h-v">5</span></div>
+      <input type="range" min="0" max="10" value="5" id="cpr-h" oninput="document.getElementById('cpr-h-v').textContent=this.value">
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="cpr-btn" onclick="cprPlay()">수확!</button>
+    </div>
+    <div class="result-box" id="cpr-result"></div>
+    <div id="cpr-history"></div>
+    <button class="reset-btn" onclick="cprReset()">초기화</button>
+  </div>`;
+  panels.appendChild(div);
+  var cprS={stock:100,round:1,history:[],myTotal:0,collapsed:false};
+  window.cprPlay=function(){
+    if(cprS.collapsed)return;
+    var myH=+document.getElementById('cpr-h').value;
+    // 4 AI fishers: mix of greedy and moderate
+    var aiH=[];
+    for(var i=0;i<4;i++){
+      var ai=cprS.stock>50?Math.floor(Math.random()*6+3):Math.floor(Math.random()*4+1);
+      aiH.push(Math.min(10,ai));
+    }
+    var totalDemand=myH+aiH.reduce(function(a,b){return a+b;},0);
+    var actual;
+    if(totalDemand<=cprS.stock){
+      actual=myH;
+    } else {
+      actual=Math.floor(myH/totalDemand*cprS.stock);
+    }
+    var totalActual=Math.min(totalDemand,cprS.stock);
+    cprS.stock=Math.max(0,cprS.stock-totalActual);
+    // regeneration
+    var regen=Math.floor(cprS.stock*0.2);
+    cprS.stock=Math.min(100,cprS.stock+regen);
+    cprS.myTotal+=actual;
+    cprS.history.push({round:cprS.round,myH:myH,actual:actual,stock:cprS.stock,regen:regen,totalH:totalActual});
+    var cls=cprS.stock>50?'good':cprS.stock>20?'neutral':'bad';
+    document.getElementById('cpr-stock').textContent=cprS.stock;
+    document.getElementById('cpr-stock').style.color=cprS.stock>50?'#6bffb8':cprS.stock>20?'#fbbf24':'#ff6b6b';
+    document.getElementById('cpr-bar').style.width=cprS.stock+'%';
+    document.getElementById('cpr-bar').style.background=cprS.stock>50?'linear-gradient(90deg,#22c55e,#6bffb8)':cprS.stock>20?'linear-gradient(90deg,#f59e0b,#fbbf24)':'linear-gradient(90deg,#ef4444,#ff6b6b)';
+    if(cprS.stock<=10){
+      cprS.collapsed=true;
+      document.getElementById('cpr-result').innerHTML=`<div class="big bad">어장 붕괴!</div>
+        <div class="detail">${cprS.round}라운드 만에 자원 고갈. 총 수확: ${cprS.myTotal}마리</div>`;
+      document.getElementById('cpr-btn').disabled=true;
+    } else {
+      document.getElementById('cpr-result').innerHTML=`<div class="big ${cls}">수확: ${actual}마리</div>
+        <div class="detail">총 수확: ${totalActual} | 재생: +${regen} | 남은 자원: ${cprS.stock} | 내 누적: ${cprS.myTotal}</div>`;
+    }
+    cprS.round++;
+    document.getElementById('cpr-round').textContent=cprS.round;
+    // history table
+    var html='<table class="history-table"><tr><th>R</th><th>내 수확</th><th>실제</th><th>전체 수확</th><th>재생</th><th>잔여</th></tr>';
+    cprS.history.slice(-6).forEach(function(r){html+=`<tr><td>${r.round}</td><td>${r.myH}</td><td>${r.actual}</td><td>${r.totalH}</td><td>+${r.regen}</td><td>${r.stock}</td></tr>`;});
+    html+='</table>';
+    document.getElementById('cpr-history').innerHTML=html;
+  };
+  window.cprReset=function(){
+    cprS={stock:100,round:1,history:[],myTotal:0,collapsed:false};
+    document.getElementById('cpr-stock').textContent='100';document.getElementById('cpr-stock').style.color='#6bffb8';
+    document.getElementById('cpr-round').textContent='1';
+    document.getElementById('cpr-bar').style.width='100%';document.getElementById('cpr-bar').style.background='linear-gradient(90deg,#22c55e,#6bffb8)';
+    document.getElementById('cpr-result').innerHTML='';document.getElementById('cpr-history').innerHTML='';
+    document.getElementById('cpr-btn').disabled=false;
+  };
+})();
+
+// ===== 6. PD + PUNISHMENT =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>죄수의 딜레마 + 처벌</h2><div class="eng">PD with Costly Punishment</div>
+    <div class="insight">처벌 옵션을 추가하면 협력이 유지될 수 있는가?</div>
+    <div class="desc">
+      <h3>상황 설정</h3>
+      <p>표준 죄수의 딜레마 후, 상대가 배신했을 때 <b>비용을 들여 처벌</b>할 수 있습니다.</p>
+      <ul>
+        <li>1단계: 협력 또는 배신 (CC=3,3 / CD=0,5 / DC=5,0 / DD=1,1)</li>
+        <li>2단계: 상대가 배신했으면 처벌 가능 (비용 2 → 상대에게 6 손해)</li>
+      </ul>
+      <div class="key-point">처벌 위협이 신뢰할 만하면 배신의 유인이 줄어들어 협력이 유지됩니다. 하지만 처벌 자체도 비용이므로 "2차 무임승차" 문제가 발생할 수 있습니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div id="pdp-phase" style="text-align:center;color:#aaa;margin-bottom:12px">1단계: 협력 또는 배신을 선택하세요</div>
+    <div class="btn-row" id="pdp-btns">
+      <button class="btn" onclick="pdpAct(0)">협력</button>
+      <button class="btn" onclick="pdpAct(1)">배신</button>
+    </div>
+    <div class="result-box" id="pdp-result"></div>
+    <div class="stat-row" id="pdp-stats" style="display:none">
+      <div class="stat"><div class="sv" id="pdp-rounds">0</div><div class="sl">라운드</div></div>
+      <div class="stat"><div class="sv" id="pdp-my">0</div><div class="sl">내 총점</div></div>
+      <div class="stat"><div class="sv" id="pdp-opp">0</div><div class="sl">상대 총점</div></div>
+      <div class="stat"><div class="sv" id="pdp-coop">0%</div><div class="sl">협력률</div></div>
+    </div>
+    <button class="reset-btn" onclick="pdpReset()">초기화</button>
+  </div>`;
+  panels.appendChild(div);
+  var pdpS={rounds:0,myTotal:0,oppTotal:0,coopCount:0,phase:1,myChoice:null,oppChoice:null};
+  window.pdpAct=function(action){
+    if(pdpS.phase===1){
+      pdpS.myChoice=action;
+      // AI: tit-for-tat with some cooperation tendency
+      pdpS.oppChoice=pdpS.rounds===0?0:(Math.random()<0.6?0:1);
+      var payMatrix=[[3,0],[5,1]];
+      var myPay=payMatrix[action][pdpS.oppChoice];
+      var oppPay=payMatrix[pdpS.oppChoice][action];
+      pdpS.tempMyPay=myPay;pdpS.tempOppPay=oppPay;
+      if(action===0)pdpS.coopCount++;
+      // Check if punishment phase needed
+      if(pdpS.oppChoice===1){
+        pdpS.phase=2;
+        document.getElementById('pdp-phase').textContent='2단계: 상대가 배신했습니다! 처벌하시겠습니까?';
+        document.getElementById('pdp-btns').innerHTML=`
+          <button class="btn" onclick="pdpPunish(1)">처벌 (비용 -2, 상대 -6)</button>
+          <button class="btn" onclick="pdpPunish(0)">용서</button>`;
+        document.getElementById('pdp-result').innerHTML=`<div class="detail">나: ${action===0?'협력':'배신'} (${myPay}) | 상대: 배신 (${oppPay})</div>`;
+      } else {
+        pdpFinish(myPay,oppPay);
+      }
+    }
+  };
+  window.pdpPunish=function(punish){
+    var myPay=pdpS.tempMyPay-(punish?2:0);
+    var oppPay=pdpS.tempOppPay-(punish?6:0);
+    pdpFinish(myPay,oppPay,punish);
+  };
+  function pdpFinish(myPay,oppPay,punished){
+    pdpS.rounds++;pdpS.myTotal+=myPay;pdpS.oppTotal+=oppPay;pdpS.phase=1;
+    document.getElementById('pdp-stats').style.display='flex';
+    document.getElementById('pdp-rounds').textContent=pdpS.rounds;
+    document.getElementById('pdp-my').textContent=pdpS.myTotal;
+    document.getElementById('pdp-opp').textContent=pdpS.oppTotal;
+    document.getElementById('pdp-coop').textContent=Math.round(pdpS.coopCount/pdpS.rounds*100)+'%';
+    var cls=myPay>=3?'good':myPay>0?'neutral':'bad';
+    var extra=punished!==undefined?(punished?' + 처벌!':' + 용서'):'';
+    document.getElementById('pdp-result').innerHTML=`<div class="big ${cls}">${myPay} : ${oppPay}</div>
+      <div class="detail">나: ${pdpS.myChoice===0?'협력':'배신'} | 상대: ${pdpS.oppChoice===0?'협력':'배신'}${extra}</div>`;
+    document.getElementById('pdp-phase').textContent='1단계: 협력 또는 배신을 선택하세요';
+    document.getElementById('pdp-btns').innerHTML=`
+      <button class="btn" onclick="pdpAct(0)">협력</button>
+      <button class="btn" onclick="pdpAct(1)">배신</button>`;
+  }
+  window.pdpReset=function(){pdpS={rounds:0,myTotal:0,oppTotal:0,coopCount:0,phase:1};document.getElementById('pdp-result').innerHTML='';document.getElementById('pdp-stats').style.display='none';
+    document.getElementById('pdp-phase').textContent='1단계: 협력 또는 배신을 선택하세요';
+    document.getElementById('pdp-btns').innerHTML=`<button class="btn" onclick="pdpAct(0)">협력</button><button class="btn" onclick="pdpAct(1)">배신</button>`;};
+})();
+</script>
+</body>
+</html>

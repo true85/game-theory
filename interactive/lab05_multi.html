@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 05: 다인 게임 / 집단 전략</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px;line-height:1.6}
+a{color:#eab308;text-decoration:none}a:hover{text-decoration:underline}
+.back-link{display:inline-block;margin-bottom:20px;font-size:1.1rem}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#eab308,#ca8a04);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:24px}
+.tab-btn{background:#1e1e3a;border:2px solid #2a2a5a;color:#ccc;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:0.87rem;transition:all .2s}
+.tab-btn:hover{border-color:#eab308;color:#fff}
+.tab-btn.active{background:#eab308;border-color:#eab308;color:#000;font-weight:700}
+.game-panel{display:none;max-width:800px;margin:0 auto}.game-panel.active{display:block}
+.card{background:#1e1e3a;border-radius:12px;padding:24px;margin-bottom:20px}
+.card h2{color:#eab308;font-size:1.3rem;margin-bottom:4px}
+.card .eng{color:#888;font-size:0.85rem;margin-bottom:10px}
+.card .insight{color:#bbb;font-size:0.92rem;font-style:italic;border-left:3px solid #eab308;padding-left:10px;margin-bottom:14px}
+.desc{background:#12122a;border-radius:8px;padding:16px;margin-bottom:16px;font-size:0.92rem;color:#ccc;line-height:1.7}
+.desc h3{color:#eab308;font-size:1rem;margin-bottom:8px}
+.desc ul{margin-left:18px;margin-top:6px}.desc li{margin-bottom:4px}
+.key-point{background:#eab30815;border:1px solid #eab30840;border-radius:6px;padding:10px 12px;margin-top:10px;color:#fbbf24}
+.ctrl{background:#12122a;border-radius:8px;padding:20px;margin-bottom:16px}
+.slider-group{margin-bottom:14px}
+.slider-group .hdr{display:flex;justify-content:space-between;color:#aaa;font-size:0.88rem}
+.ctrl input[type=range]{width:100%;accent-color:#eab308}
+.ctrl input[type=number]{background:#1e1e3a;border:1px solid #3a3a6a;color:#e0e0e0;padding:6px 10px;border-radius:6px;font-size:0.95rem;width:80px;text-align:center}
+.btn{padding:12px 24px;font-size:1rem;font-weight:700;border:2px solid #eab308;background:transparent;color:#eab308;border-radius:10px;cursor:pointer;transition:all .2s}
+.btn:hover{background:#eab308;color:#000;transform:translateY(-2px)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn-sm{padding:8px 16px;font-size:0.88rem}
+.btn-row{display:flex;gap:12px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.result-box{background:#12122a;border-radius:8px;padding:16px;margin-top:16px;text-align:center;min-height:60px}
+.result-box .big{font-size:1.5rem;font-weight:700;color:#eab308}
+.result-box .detail{color:#aaa;font-size:0.9rem;margin-top:6px}
+.good{color:#6bffb8}.bad{color:#ff6b6b}.neutral{color:#fbbf24}
+.stat-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.stat{background:#1e1e3a;border-radius:8px;padding:12px 18px;text-align:center;min-width:100px}
+.stat .sv{font-size:1.3rem;font-weight:700;color:#eab308}.stat .sl{color:#aaa;font-size:0.8rem}
+.player-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.player-card{background:#1e1e3a;border-radius:8px;padding:10px 14px;text-align:center;min-width:80px;border:2px solid transparent;transition:all .3s}
+.player-card.you{border-color:#eab308}
+.player-card .pname{font-size:0.8rem;color:#aaa}.player-card .pval{font-size:1.1rem;font-weight:700;color:#eab308}
+.log-box{background:#0a0a1a;border-radius:8px;padding:12px;margin:12px 0;max-height:250px;overflow-y:auto;font-size:0.85rem;color:#ccc}
+.log-box .entry{padding:4px 0;border-bottom:1px solid #1a1a3a}
+.log-box .entry:last-child{border-bottom:none}
+table.data-table{width:100%;border-collapse:collapse;font-size:0.85rem;margin:12px 0}
+table.data-table th,table.data-table td{border:1px solid #3a3a6a;padding:8px;text-align:center}
+table.data-table th{background:#2a2a5a;color:#ccc}table.data-table td{background:#12122a}
+.reset-btn{display:block;margin:10px auto 0;background:transparent;border:1px solid #555;color:#999;padding:6px 18px;border-radius:6px;cursor:pointer;font-size:0.85rem}
+.reset-btn:hover{border-color:#eab308;color:#eab308}
+.choice-btn{padding:12px 20px;font-size:1rem;font-weight:700;border:2px solid #eab308;background:transparent;color:#eab308;border-radius:10px;cursor:pointer;transition:all .2s}
+.choice-btn:hover{background:#eab308;color:#000;transform:translateY(-2px)}
+.choice-btn.selected{background:#eab308;color:#000}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:120px;margin:12px 0;justify-content:center}
+.bar-chart .bar{background:#eab308;border-radius:4px 4px 0 0;min-width:30px;transition:height .4s;position:relative}
+.bar-chart .bar .bar-label{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:0.7rem;color:#aaa;white-space:nowrap}
+.bar-chart .bar .bar-val{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:0.75rem;color:#eab308;font-weight:700}
+.inline-flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+select.sel{background:#1e1e3a;border:1px solid #3a3a6a;color:#e0e0e0;padding:6px 10px;border-radius:6px;font-size:0.9rem}
+@media(max-width:640px){body{padding:12px}.tab-btn{padding:7px 10px;font-size:0.78rem}.card{padding:16px}.ctrl{padding:14px}.bar-chart{height:80px}}
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="lab04_evolution.html">&larr; 이전</a>
+    <a href="lab06_auction.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1>Lab 05: 다인 게임 / 집단 전략</h1>
+<p class="subtitle">다수 플레이어가 참여하는 게임에서 나타나는 집단행동 문제와 해법을 체험합니다</p>
+
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+
+<script>
+var TAB_NAMES=['공공재','자원봉사자','소수 게임','뷰티 콘테스트','투표 게임','혼잡 게임','연합 형성','칸트주의'];
+var tabsEl=document.getElementById('tabs');
+TAB_NAMES.forEach(function(name,i){
+  var b=document.createElement('button');b.className='tab-btn'+(i===0?' active':'');
+  b.textContent=name;b.onclick=function(){
+    document.querySelectorAll('.tab-btn').forEach(function(x,j){x.classList.toggle('active',j===i)});
+    document.querySelectorAll('.game-panel').forEach(function(x,j){x.classList.toggle('active',j===i)});
+  };tabsEl.appendChild(b);
+});
+var panels=document.getElementById('panels');
+
+// ===== 1. PUBLIC GOODS GAME =====
+(function(){
+var div=document.createElement('div');div.className='game-panel active';
+div.innerHTML=`
+<div class="card">
+  <h2>공공재 게임</h2><div class="eng">Public Goods Game</div>
+  <div class="insight">무임승차가 개인에겐 합리적이지만, 모두 그러면 모두가 손해.</div>
+  <div class="desc">
+    <h3>규칙</h3>
+    <ul>
+      <li>5명의 플레이어, 각자 매 라운드 <b>10 토큰</b> 보유</li>
+      <li>공공 풀에 기여한 토큰의 합계에 <b>1.5배</b>를 곱한 후 5명에게 균등 분배</li>
+      <li>기여하지 않은 토큰은 그대로 보유</li>
+      <li>개인 수익 = (10 - 기여) + (전체 기여 x 1.5) / 5</li>
+    </ul>
+    <h3>핵심 분석</h3>
+    <p>1토큰 기여 시 전체 이익 1.5, 개인 몫 0.3 — 기여 비용 1보다 적어서 무임승차가 합리적. 하지만 5명 모두 1토큰을 기여하면 각자 0.3x5=1.5를 받으므로 사회적으로 이득.</p>
+    <div class="key-point">내시균형은 전원 기여 0(무임승차). 그러나 사회적 최적은 전원 기여 10. 이것이 공공재의 딜레마입니다.</div>
+  </div>
+</div>
+<div class="ctrl">
+  <div class="slider-group">
+    <div class="hdr"><span>내 기여 토큰</span><span id="pg-contrib-v">5</span></div>
+    <input type="range" min="0" max="10" value="5" id="pg-contrib" oninput="document.getElementById('pg-contrib-v').textContent=this.value">
+  </div>
+  <div class="player-row" id="pg-players"></div>
+  <div class="btn-row"><button class="btn" onclick="pgPlay()">기여!</button></div>
+  <div class="result-box" id="pg-result"></div>
+  <div class="stat-row">
+    <div class="stat"><div class="sv" id="pg-rounds">0</div><div class="sl">라운드</div></div>
+    <div class="stat"><div class="sv" id="pg-cumul">0.0</div><div class="sl">누적 수익</div></div>
+    <div class="stat"><div class="sv" id="pg-avg-contrib">0.0</div><div class="sl">평균 기여</div></div>
+  </div>
+  <div class="log-box" id="pg-log"></div>
+  <button class="reset-btn" onclick="pgReset()">리셋</button>
+</div>`;
+panels.appendChild(div);
+
+var pgS={rounds:0,cumul:0,totalContrib:0};
+// AI cooperation levels
+var aiLevels=[0.7,0.5,0.3,0.1]; // fraction of 10 they contribute on average
+function pgPlay(){
+  var my=parseInt(document.getElementById('pg-contrib').value);
+  var contribs=[my];
+  var names=['나'];
+  for(var i=0;i<4;i++){
+    var c=Math.round(aiLevels[i]*10+((Math.random()-0.5)*4));
+    c=Math.max(0,Math.min(10,c));
+    contribs.push(c);names.push('AI'+(i+1));
+  }
+  var total=contribs.reduce(function(a,b){return a+b},0);
+  var pool=total*1.5;
+  var share=pool/5;
+  var myPayoff=(10-my)+share;
+  pgS.rounds++;pgS.cumul+=myPayoff;pgS.totalContrib+=total;
+
+  // Update players display
+  var phtml='';
+  for(var i=0;i<5;i++){
+    var payoff=(10-contribs[i])+share;
+    phtml+='<div class="player-card'+(i===0?' you':'')+'"><div class="pname">'+names[i]+'</div><div class="pval">기여 '+contribs[i]+'</div><div style="font-size:0.8rem;color:#aaa">수익 '+payoff.toFixed(1)+'</div></div>';
+  }
+  document.getElementById('pg-players').innerHTML=phtml;
+  var cls=myPayoff>=10?'good':(myPayoff>=8?'neutral':'bad');
+  document.getElementById('pg-result').innerHTML='<div class="big">내 수익: <span class="'+cls+'">'+myPayoff.toFixed(1)+'</span></div><div class="detail">전체 기여 '+total+' / 공공 풀 '+pool.toFixed(1)+' / 1인당 분배 '+share.toFixed(1)+'</div>';
+  document.getElementById('pg-rounds').textContent=pgS.rounds;
+  document.getElementById('pg-cumul').textContent=pgS.cumul.toFixed(1);
+  document.getElementById('pg-avg-contrib').textContent=(pgS.totalContrib/(pgS.rounds*5)).toFixed(1);
+
+  var log=document.getElementById('pg-log');
+  log.innerHTML='<div class="entry">R'+pgS.rounds+': 기여 ['+contribs.join(', ')+'] / 수익 '+myPayoff.toFixed(1)+'</div>'+log.innerHTML;
+}
+window.pgPlay=pgPlay;
+function pgReset(){pgS={rounds:0,cumul:0,totalContrib:0};document.getElementById('pg-result').innerHTML='';document.getElementById('pg-log').innerHTML='';document.getElementById('pg-players').innerHTML='';document.getElementById('pg-rounds').textContent='0';document.getElementById('pg-cumul').textContent='0.0';document.getElementById('pg-avg-contrib').textContent='0.0';}
+window.pgReset=pgReset;
+})();
+
+// ===== 2. VOLUNTEER'S DILEMMA =====
+(function(){
+var div=document.createElement('div');div.className='game-panel';
+div.innerHTML=`
+<div class="card">
+  <h2>자원봉사자 딜레마</h2><div class="eng">Volunteer's Dilemma</div>
+  <div class="insight">누군가는 나서야 하지만, 사람이 많을수록 '남이 하겠지'하며 아무도 안 나선다.</div>
+  <div class="desc">
+    <h3>규칙</h3>
+    <ul>
+      <li><b>N명</b>의 플레이어가 동시에 자원봉사 여부를 결정</li>
+      <li>최소 1명이 자원봉사 시: 모두 보상 <b>10</b>, 봉사자는 비용 <b>3</b> 지불 (순수익 7)</li>
+      <li>아무도 봉사하지 않으면: 모두 보상 <b>0</b></li>
+    </ul>
+    <h3>핵심 분석</h3>
+    <p>혼합전략 균형에서 각 개인이 봉사할 확률 p를 구하면, 아무도 봉사하지 않을 확률 = (1-p)^N. N이 커질수록 각 개인의 p는 <b>감소</b>하여 비봉사 확률이 오히려 <b>증가</b>합니다.</p>
+    <div class="key-point">방관자 효과(bystander effect)의 게임이론적 모델. 집단이 클수록 책임이 분산됩니다.</div>
+  </div>
+</div>
+<div class="ctrl">
+  <div class="slider-group">
+    <div class="hdr"><span>플레이어 수 (N)</span><span id="vd-n-v">5</span></div>
+    <input type="range" min="3" max="10" value="5" id="vd-n" oninput="document.getElementById('vd-n-v').textContent=this.value;vdCalcProb()">
+  </div>
+  <div class="result-box" id="vd-theory" style="margin-top:0;margin-bottom:16px"></div>
+  <div class="btn-row">
+    <button class="choice-btn" id="vd-yes" onclick="vdPlay(true)">자원봉사!</button>
+    <button class="choice-btn" id="vd-no" onclick="vdPlay(false)">안 함</button>
+  </div>
+  <div class="player-row" id="vd-players"></div>
+  <div class="result-box" id="vd-result"></div>
+  <div class="stat-row">
+    <div class="stat"><div class="sv" id="vd-rounds">0</div><div class="sl">라운드</div></div>
+    <div class="stat"><div class="sv" id="vd-cumul">0.0</div><div class="sl">누적 수익</div></div>
+    <div class="stat"><div class="sv" id="vd-fails">0</div><div class="sl">전멸 횟수</div></div>
+  </div>
+  <div class="log-box" id="vd-log"></div>
+  <button class="reset-btn" onclick="vdReset()">리셋</button>
+</div>`;
+panels.appendChild(div);
+
+var vdS={rounds:0,cumul:0,fails:0};
+function vdCalcProb(){
+  var N=parseInt(document.getElementById('vd-n').value);
+  // Mixed NE: each volunteers with prob p such that expected payoff of volunteering = not volunteering
+  // 10-3 = 10*(1-(1-p)^(N-1)) => 7 = 10 - 10*(1-p)^(N-1) => (1-p)^(N-1) = 0.3 => p = 1 - 0.3^(1/(N-1))
+  var p=1-Math.pow(0.3,1/(N-1));
+  var noVol=Math.pow(1-p,N);
+  document.getElementById('vd-theory').innerHTML='<div class="detail">혼합전략 균형: 각자 봉사 확률 <span class="neutral">'+
+    (p*100).toFixed(1)+'%</span> / 아무도 안 나설 확률 <span class="bad">'+(noVol*100).toFixed(1)+'%</span></div>';
+}
+vdCalcProb();
+
+function vdPlay(vol){
+  var N=parseInt(document.getElementById('vd-n').value);
+  var p=1-Math.pow(0.3,1/(N-1));
+  var choices=[vol];var names=['나'];
+  for(var i=1;i<N;i++){choices.push(Math.random()<p);names.push('AI'+i);}
+  var anyVol=choices.some(function(c){return c;});
+  var myPayoff=anyVol?(vol?7:10):0;
+  vdS.rounds++;vdS.cumul+=myPayoff;if(!anyVol)vdS.fails++;
+
+  var phtml='';
+  for(var i=0;i<N;i++){
+    var pay=anyVol?(choices[i]?7:10):0;
+    phtml+='<div class="player-card'+(i===0?' you':'')+'"><div class="pname">'+names[i]+'</div><div class="pval">'+(choices[i]?'<span class="good">봉사</span>':'<span class="bad">패스</span>')+'</div><div style="font-size:0.8rem;color:#aaa">+'+pay+'</div></div>';
+  }
+  document.getElementById('vd-players').innerHTML=phtml;
+  var cls=myPayoff>=7?'good':(myPayoff>0?'neutral':'bad');
+  var volCount=choices.filter(function(c){return c;}).length;
+  document.getElementById('vd-result').innerHTML='<div class="big"><span class="'+cls+'">'+
+    (anyVol?'성공! 내 수익 '+myPayoff:'전멸! 아무도 봉사 안 함')+'</span></div><div class="detail">봉사자 '+volCount+'명 / '+N+'명</div>';
+  document.getElementById('vd-rounds').textContent=vdS.rounds;
+  document.getElementById('vd-cumul').textContent=vdS.cumul.toFixed(1);
+  document.getElementById('vd-fails').textContent=vdS.fails;
+  var log=document.getElementById('vd-log');
+  log.innerHTML='<div class="entry">R'+vdS.rounds+': '+(vol?'봉사':'패스')+' / 봉사자 '+volCount+'명 / 수익 '+myPayoff+'</div>'+log.innerHTML;
+}
+window.vdPlay=vdPlay;window.vdCalcProb=vdCalcProb;
+function vdReset(){vdS={rounds:0,cumul:0,fails:0};document.getElementById('vd-result').innerHTML='';document.getElementById('vd-log').innerHTML='';document.getElementById('vd-players').innerHTML='';document.getElementById('vd-rounds').textContent='0';document.getElementById('vd-cumul').textContent='0.0';document.getElementById('vd-fails').textContent='0';}
+window.vdReset=vdReset;
+})();
+
+// ===== 3. MINORITY GAME / EL FAROL BAR =====
+(function(){
+var div=document.createElement('div');div.className='game-panel';
+div.innerHTML=`
+<div class="card">
+  <h2>소수 게임 / 엘파롤 바</h2><div class="eng">Minority Game / El Farol Bar Problem</div>
+  <div class="insight">모두가 같은 전략을 쓰면 그 전략은 실패한다 — 다양성이 필수.</div>
+  <div class="desc">
+    <h3>규칙</h3>
+    <ul>
+      <li><b>101명</b>이 매 라운드 <b>A</b> 또는 <b>B</b>를 선택</li>
+      <li><b>소수파</b>가 승리 (+1점), 다수파는 패배 (-1점)</li>
+      <li>AI 에이전트들은 다양한 전략 사용: 과거 승리 쪽 반복, 반대 선택, 랜덤 등</li>
+    </ul>
+    <h3>핵심 분석</h3>
+    <p>만약 모든 에이전트가 "지난번 소수파를 따라간다"면 대거 이동으로 다수파가 됩니다. 결국 어떤 단일 전략도 보편화되면 자멸합니다.</p>
+    <div class="key-point">시장 예측, 교통 선택, 투자 결정 등에서 나타나는 반사실적 추론의 문제. 다양한 전략의 공존이 시스템 안정을 만듭니다.</div>
+  </div>
+</div>
+<div class="ctrl">
+  <div class="btn-row">
+    <button class="choice-btn" id="mg-a" onclick="mgPlay('A')">A 선택</button>
+    <button class="choice-btn" id="mg-b" onclick="mgPlay('B')">B 선택</button>
+  </div>
+  <div class="result-box" id="mg-result"></div>
+  <div class="stat-row">
+    <div class="stat"><div class="sv" id="mg-rounds">0</div><div class="sl">라운드</div></div>
+    <div class="stat"><div class="sv" id="mg-score">0</div><div class="sl">내 점수</div></div>
+    <div class="stat"><div class="sv" id="mg-winrate">0%</div><div class="sl">승률</div></div>
+  </div>
+  <div style="text-align:center;margin:12px 0">
+    <div style="display:flex;justify-content:center;gap:30px;font-size:0.9rem">
+      <span>A: <span id="mg-count-a" style="color:#60a5fa;font-weight:700">0</span></span>
+      <span>B: <span id="mg-count-b" style="color:#f472b6;font-weight:700">0</span></span>
+    </div>
+    <div style="display:flex;height:20px;border-radius:10px;overflow:hidden;margin:8px auto;max-width:400px;background:#1e1e3a">
+      <div id="mg-bar-a" style="background:#60a5fa;transition:width .3s;width:50%"></div>
+      <div id="mg-bar-b" style="background:#f472b6;transition:width .3s;width:50%"></div>
+    </div>
+  </div>
+  <div class="log-box" id="mg-log"></div>
+  <button class="reset-btn" onclick="mgReset()">리셋</button>
+</div>`;
+panels.appendChild(div);
+
+var mgS={rounds:0,score:0,wins:0,lastMinority:'A'};
+// 100 AI agents with different strategies
+var mgAgents=[];
+for(var i=0;i<100;i++){
+  var type=i%5; // 0:follow last minority, 1:oppose last minority, 2:random, 3:mostly A, 4:mostly B
+  mgAgents.push({type:type,lastChoice:'A'});
+}
+
+function mgPlay(choice){
+  var countA=(choice==='A')?1:0;
+  var countB=(choice==='B')?1:0;
+  for(var i=0;i<100;i++){
+    var ag=mgAgents[i];var c;
+    switch(ag.type){
+      case 0:c=mgS.lastMinority;break;
+      case 1:c=(mgS.lastMinority==='A')?'B':'A';break;
+      case 2:c=Math.random()<0.5?'A':'B';break;
+      case 3:c=Math.random()<0.65?'A':'B';break;
+      case 4:c=Math.random()<0.35?'A':'B';break;
+    }
+    ag.lastChoice=c;
+    if(c==='A')countA++;else countB++;
+  }
+  var minority=(countA<countB)?'A':'B';
+  if(countA===countB)minority=Math.random()<0.5?'A':'B';
+  mgS.lastMinority=minority;
+  var won=(choice===minority);
+  mgS.rounds++;mgS.score+=won?1:-1;if(won)mgS.wins++;
+
+  document.getElementById('mg-count-a').textContent=countA;
+  document.getElementById('mg-count-b').textContent=countB;
+  var pctA=(countA/101*100);
+  document.getElementById('mg-bar-a').style.width=pctA+'%';
+  document.getElementById('mg-bar-b').style.width=(100-pctA)+'%';
+
+  var cls=won?'good':'bad';
+  document.getElementById('mg-result').innerHTML='<div class="big"><span class="'+cls+'">'+(won?'승리! 소수파!':'패배... 다수파')+'</span></div><div class="detail">소수파: '+minority+' (A:'+countA+' / B:'+countB+') / 당신: '+choice+'</div>';
+  document.getElementById('mg-rounds').textContent=mgS.rounds;
+  document.getElementById('mg-score').textContent=mgS.score;
+  document.getElementById('mg-winrate').textContent=(mgS.rounds>0?(mgS.wins/mgS.rounds*100).toFixed(0):'0')+'%';
+
+  var log=document.getElementById('mg-log');
+  log.innerHTML='<div class="entry">R'+mgS.rounds+': '+choice+' → '+(won?'<span class="good">WIN</span>':'<span class="bad">LOSE</span>')+' (소수: '+minority+', A:'+countA+' B:'+countB+')</div>'+log.innerHTML;
+}
+window.mgPlay=mgPlay;
+function mgReset(){mgS={rounds:0,score:0,wins:0,lastMinority:'A'};document.getElementById('mg-result').innerHTML='';document.getElementById('mg-log').innerHTML='';document.getElementById('mg-rounds').textContent='0';document.getElementById('mg-score').textContent='0';document.getElementById('mg-winrate').textContent='0%';document.getElementById('mg-count-a').textContent='0';document.getElementById('mg-count-b').textContent='0';document.getElementById('mg-bar-a').style.width='50%';document.getElementById('mg-bar-b').style.width='50%';}
+window.mgReset=mgReset;
+})();
+
+// ===== 4. KEYNESIAN BEAUTY CONTEST =====
+(function(){
+var div=document.createElement('div');div.className='game-panel';
+div.innerHTML=`
+<div class="card">
+  <h2>뷰티 콘테스트</h2><div class="eng">Keynesian Beauty Contest (p-Beauty Contest)</div>
+  <div class="insight">남들이 무엇을 생각하는지를 생각하는, 전략적 추론의 깊이 게임.</div>
+  <div class="desc">
+    <h3>규칙</h3>
+    <ul>
+      <li>11명(당신 + AI 10명)이 <b>0~100</b> 사이 정수를 선택</li>
+      <li>전체 평균의 <b>2/3</b>에 가장 가까운 수를 고른 사람이 승리</li>
+    </ul>
+    <h3>핵심 분석</h3>
+    <ul>
+      <li><b>Level 0</b>: 랜덤 → 평균 50, 목표 33</li>
+      <li><b>Level 1</b>: 모두 Level 0이라 생각 → 33 선택</li>
+      <li><b>Level 2</b>: 모두 Level 1이라 생각 → 22 선택</li>
+      <li><b>Level ∞</b>: 수렴값 = <b>0</b> (유일한 내시균형)</li>
+    </ul>
+    <div class="key-point">현실에서는 대부분 Level 1~2 수준. 내시균형(0)은 거의 선택되지 않습니다. 케인즈가 주식시장의 투기를 설명할 때 사용한 비유입니다.</div>
+  </div>
+</div>
+<div class="ctrl">
+  <div class="slider-group">
+    <div class="hdr"><span>내 숫자 (0~100)</span><span id="bc-guess-v">50</span></div>
+    <input type="range" min="0" max="100" value="50" id="bc-guess" oninput="document.getElementById('bc-guess-v').textContent=this.value">
+  </div>
+  <div class="btn-row"><button class="btn" onclick="bcPlay()">제출!</button></div>
+  <div class="result-box" id="bc-result"></div>
+  <div class="player-row" id="bc-players"></div>
+  <div class="stat-row">
+    <div class="stat"><div class="sv" id="bc-rounds">0</div><div class="sl">라운드</div></div>
+    <div class="stat"><div class="sv" id="bc-wins">0</div><div class="sl">승리</div></div>
+    <div class="stat"><div class="sv" id="bc-avg-target">—</div><div class="sl">최근 목표값</div></div>
+  </div>
+  <div class="log-box" id="bc-log"></div>
+  <button class="reset-btn" onclick="bcReset()">리셋</button>
+</div>`;
+panels.appendChild(div);
+
+var bcS={rounds:0,wins:0};
+// AI players with different reasoning levels
+// Levels: 0(random~50), 1(~33), 2(~22), mix
+var aiBC=[
+  function(){return 40+Math.floor(Math.random()*21);}, // lv0-ish
+  function(){return 35+Math.floor(Math.random()*20);}, // lv0
+  function(){return 28+Math.floor(Math.random()*15);}, // lv1-ish
+  function(){return 30+Math.floor(Math.random()*12);}, // lv1
+  function(){return 20+Math.floor(Math.random()*15);}, // lv1-2
+  function(){return 18+Math.floor(Math.random()*12);}, // lv2
+  function(){return 15+Math.floor(Math.random()*10);}, // lv2
+  function(){return 10+Math.floor(Math.random()*15);}, // lv2-3
+  function(){return 5+Math.floor(Math.random()*15);},  // lv3
+  function(){return Math.floor(Math.random()*8);}       // lv∞
+];
+
+function bcPlay(){
+  var my=parseInt(document.getElementById('bc-guess').value);
+  var guesses=[{name:'나',val:my}];
+  for(var i=0;i<10;i++)guesses.push({name:'AI'+(i+1),val:aiBC[i]()});
+  var avg=guesses.reduce(function(s,g){return s+g.val;},0)/11;
+  var target=avg*2/3;
+  // Find winner
+  guesses.forEach(function(g){g.dist=Math.abs(g.val-target);});
+  guesses.sort(function(a,b){return a.dist-b.dist;});
+  var winnerDist=guesses[0].dist;
+  var won=guesses[0].name==='나';
+  bcS.rounds++;if(won)bcS.wins++;
+
+  var phtml='';
+  // re-sort by val for display
+  var display=guesses.slice().sort(function(a,b){return b.val-a.val;});
+  display.forEach(function(g){
+    var isWinner=g.dist===winnerDist;
+    phtml+='<div class="player-card'+(g.name==='나'?' you':'')+(isWinner?' style="border-color:#6bffb8"':'')+'"><div class="pname">'+g.name+(isWinner?' ★':'')+'</div><div class="pval">'+g.val+'</div><div style="font-size:0.75rem;color:#aaa">오차 '+g.dist.toFixed(1)+'</div></div>';
+  });
+  document.getElementById('bc-players').innerHTML=phtml;
+  var cls=won?'good':'bad';
+  document.getElementById('bc-result').innerHTML='<div class="big"><span class="'+cls+'">'+(won?'승리!':'패배')+'</span></div><div class="detail">평균 '+avg.toFixed(1)+' / 목표(2/3) <span class="neutral">'+target.toFixed(1)+'</span> / 내 선택 '+my+' (오차 '+Math.abs(my-target).toFixed(1)+')</div>';
+  document.getElementById('bc-rounds').textContent=bcS.rounds;
+  document.getElementById('bc-wins').textContent=bcS.wins;
+  document.getElementById('bc-avg-target').textContent=target.toFixed(1);
+  var log=document.getElementById('bc-log');
+  log.innerHTML='<div class="entry">R'+bcS.rounds+': 내 선택 '+my+' / 목표 '+target.toFixed(1)+' / '+(won?'<span class="good">WIN</span>':'<span class="bad">LOSE</span>')+'</div>'+log.innerHTML;
+}
+window.bcPlay=bcPlay;
+function bcReset(){bcS={rounds:0,wins:0};document.getElementById('bc-result').innerHTML='';document.getElementById('bc-log').innerHTML='';document.getElementById('bc-players').innerHTML='';document.getElementById('bc-rounds').textContent='0';document.getElementById('bc-wins').textContent='0';document.getElementById('bc-avg-target').textContent='—';}
+window.bcReset=bcReset;
+})();
+
+// ===== 5. VOTING GAME =====
+(function(){
+var div=document.createElement('div');div.className='game-panel';
+div.innerHTML=`
+<div class="card">
+  <h2>투표 게임</h2><div class="eng">Voting Game &amp; Arrow's Theorem</div>
+  <div class="insight">완벽한 투표 시스템은 존재하지 않는다 — 애로우의 불가능성 정리.</div>
+  <div class="desc">
+    <h3>규칙</h3>
+    <ul>
+      <li>3명의 후보: <b>A</b>, <b>B</b>, <b>C</b></li>
+      <li>5명의 유권자: 당신 + AI 4명</li>
+      <li>각자 선호 순서를 가지며, 세 가지 투표 방식으로 비교</li>
+    </ul>
+    <h3>투표 방식 비교</h3>
+    <ul>
+      <li><b>다수결(Plurality)</b>: 1순위에만 투표, 최다득표 당선</li>
+      <li><b>보르다 수(Borda Count)</b>: 1순위=2점, 2순위=1점, 3순위=0점</li>
+      <li><b>콩도르세(Condorcet)</b>: 모든 1:1 대결에서 이기는 후보</li>
+    </ul>
+    <div class="key-point">같은 선호에서 투표 방식에 따라 결과가 달라질 수 있습니다. 애로우의 정리: 3명 이상 후보 시 모든 합리적 조건을 동시에 만족하는 투표 시스템은 없습니다.</div>
+  </div>
+</div>
+<div class="ctrl">
+  <div style="margin-bottom:14px">
+    <div style="color:#aaa;font-size:0.88rem;margin-bottom:8px">당신의 선호 순서:</div>
+    <div class="inline-flex" style="justify-content:center">
+      <span>1순위</span><select class="sel" id="vt-p1"><option>A</option><option>B</option><option>C</option></select>
+      <span>2순위</span><select class="sel" id="vt-p2"><option>A</option><option selected>B</option><option>C</option></select>
+      <span>3순위</span><select class="sel" id="vt-p3"><option>A</option><option>B</option><option selected>C</option></select>
+    </div>
+  </div>
+  <div class="btn-row"><button class="btn" onclick="vtPlay()">투표!</button></div>
+  <div id="vt-prefs" style="margin:12px 0"></div>
+  <div class="result-box" id="vt-result"></div>
+  <button class="reset-btn" onclick="vtReset()">다시 투표</button>
+</div>`;
+panels.appendChild(div);
+
+var candidates=['A','B','C'];
+// Fixed AI preferences to create interesting paradoxes
+var aiPrefs=[
+  ['B','C','A'],
+  ['B','A','C'],
+  ['C','A','B'],
+  ['C','B','A']
+];
+
+function vtPlay(){
+  var p1=document.getElementById('vt-p1').value;
+  var p2=document.getElementById('vt-p2').value;
+  var p3=document.getElementById('vt-p3').value;
+  // Validate unique
+  if(p1===p2||p1===p3||p2===p3){
+    document.getElementById('vt-result').innerHTML='<div class="big bad">순위가 중복됩니다!</div>';return;
+  }
+  var myPref=[p1,p2,p3];
+  var allPrefs=[myPref].concat(aiPrefs);
+
+  // Show preferences
+  var ptable='<table class="data-table"><thead><tr><th>유권자</th><th>1순위</th><th>2순위</th><th>3순위</th></tr></thead><tbody>';
+  var names=['나','AI1','AI2','AI3','AI4'];
+  for(var i=0;i<5;i++){
+    ptable+='<tr><td style="color:#eab308;font-weight:600">'+names[i]+'</td><td>'+allPrefs[i][0]+'</td><td>'+allPrefs[i][1]+'</td><td>'+allPrefs[i][2]+'</td></tr>';
+  }
+  ptable+='</tbody></table>';
+  document.getElementById('vt-prefs').innerHTML=ptable;
+
+  // Plurality
+  var pluralCount={A:0,B:0,C:0};
+  allPrefs.forEach(function(p){pluralCount[p[0]]++;});
+  var pluralWinner=candidates.reduce(function(a,b){return pluralCount[a]>=pluralCount[b]?a:b;});
+
+  // Borda
+  var bordaCount={A:0,B:0,C:0};
+  allPrefs.forEach(function(p){bordaCount[p[0]]+=2;bordaCount[p[1]]+=1;});
+  var bordaWinner=candidates.reduce(function(a,b){return bordaCount[a]>=bordaCount[b]?a:b;});
+
+  // Condorcet
+  function pairwise(x,y){
+    var xWins=0;
+    allPrefs.forEach(function(p){if(p.indexOf(x)<p.indexOf(y))xWins++;});
+    return xWins;
+  }
+  var condorcetWinner='없음';
+  candidates.forEach(function(c){
+    var beats=candidates.filter(function(o){return o!==c&&pairwise(c,o)>2.5;});
+    if(beats.length===2)condorcetWinner=c;
+  });
+
+  var same=(pluralWinner===bordaWinner&&bordaWinner===condorcetWinner);
+  var html='<table class="data-table"><thead><tr><th>방식</th><th>결과</th><th>상세</th></tr></thead><tbody>';
+  html+='<tr><td style="color:#eab308">다수결</td><td><b>'+pluralWinner+'</b></td><td>A:'+pluralCount.A+' B:'+pluralCount.B+' C:'+pluralCount.C+'</td></tr>';
+  html+='<tr><td style="color:#eab308">보르다</td><td><b>'+bordaWinner+'</b></td><td>A:'+bordaCount.A+' B:'+bordaCount.B+' C:'+bordaCount.C+'</td></tr>';
+  html+='<tr><td style="color:#eab308">콩도르세</td><td><b>'+condorcetWinner+'</b></td><td>';
+  candidates.forEach(function(x){candidates.forEach(function(y){if(x<y)html+=x+'vs'+y+': '+pairwise(x,y)+'-'+(5-pairwise(x,y))+' ';});});
+  html+='</td></tr></tbody></table>';
+
+  if(!same)html+='<div style="margin-top:12px;text-align:center"><span class="neutral">투표 방식에 따라 결과가 다릅니다!</span></div>';
+  else html+='<div style="margin-top:12px;text-align:center"><span class="good">세 방식 모두 같은 결과</span></div>';
+
+  document.getElementById('vt-result').innerHTML=html;
+}
+window.vtPlay=vtPlay;
+function vtReset(){document.getElementById('vt-result').innerHTML='';document.getElementById('vt-prefs').innerHTML='';}
+window.vtReset=vtReset;
+})();
+
+// ===== 6. CONGESTION GAME / BRAESS'S PARADOX =====
+(function(){
+var div=document.createElement('div');div.className='game-panel';
+div.innerHTML=`
+<div class="card">
+  <h2>혼잡 게임 / 브라에스 역설</h2><div class="eng">Congestion Game / Braess's Paradox</div>
+  <div class="insight">도로를 추가했는데 오히려 모든 사람의 이동 시간이 늘어난다.</div>
+  <div class="desc">
+    <h3>상황 설정</h3>
+    <ul>
+      <li><b>50명</b>의 운전자가 출발지 S에서 도착지 T로 이동</li>
+      <li><b>일반도로(R1)</b>: 비용 = 이용자 수 / 10 (혼잡에 비례)</li>
+      <li><b>고속도로(R2)</b>: 비용 = 5 (고정, 혼잡 무관)</li>
+    </ul>
+    <h3>브라에스 역설</h3>
+    <p>지름길을 추가하면 개별 합리적 선택으로 모두가 지름길로 몰려 전체 비용이 증가할 수 있습니다.</p>
+    <div class="key-point">교통망, 인터넷 라우팅, 전력망에서 용량 추가가 전체 성능을 오히려 악화시킬 수 있습니다. 개별 최적화 ≠ 사회적 최적.</div>
+  </div>
+</div>
+<div class="ctrl">
+  <div class="slider-group">
+    <div class="hdr"><span>내 차량 중 일반도로(R1) 이용 비율</span><span id="cg-r1-v">50%</span></div>
+    <input type="range" min="0" max="100" value="50" id="cg-r1" oninput="document.getElementById('cg-r1-v').textContent=this.value+'%'">
+  </div>
+  <div style="color:#aaa;font-size:0.85rem;text-align:center;margin-bottom:12px">내 차량 10대 / AI 차량 40대</div>
+  <div class="btn-row"><button class="btn" onclick="cgPlay()">출발!</button></div>
+  <div class="result-box" id="cg-result"></div>
+  <div class="stat-row" id="cg-stats"></div>
+  <div style="margin:16px 0">
+    <div style="color:#eab308;font-size:0.95rem;font-weight:700;text-align:center;margin-bottom:8px">브라에스 역설 시뮬레이션</div>
+    <div style="color:#aaa;font-size:0.85rem;text-align:center;margin-bottom:8px">지름길(비용=0) 추가 시 균형 비교</div>
+    <div class="btn-row"><button class="btn btn-sm" onclick="cgBraess()">역설 시뮬레이션</button></div>
+    <div class="result-box" id="cg-braess"></div>
+  </div>
+  <button class="reset-btn" onclick="cgReset()">리셋</button>
+</div>`;
+panels.appendChild(div);
+
+function cgPlay(){
+  var myR1pct=parseInt(document.getElementById('cg-r1').value)/100;
+  var myR1=Math.round(myR1pct*10);
+  var myR2=10-myR1;
+  // AI: each of 40 cars independently picks R1 with some probability (they try to equalize costs)
+  var aiR1=0;
+  for(var i=0;i<40;i++){if(Math.random()<0.5)aiR1++;}
+  var totalR1=myR1+aiR1;
+  var totalR2=50-totalR1;
+  var costR1=totalR1/10;
+  var costR2=5;
+  var myCost=(myR1*costR1+myR2*costR2)/10;
+
+  var html='<div class="big">내 평균 비용: <span class="'+(myCost<=4?'good':(myCost<=5?'neutral':'bad'))+'">'+myCost.toFixed(2)+'</span></div>';
+  html+='<div class="detail">R1 이용자 '+totalR1+'명 (비용 '+costR1.toFixed(1)+') / R2 이용자 '+totalR2+'명 (비용 '+costR2.toFixed(1)+')</div>';
+  document.getElementById('cg-result').innerHTML=html;
+
+  var socialCost=(totalR1*costR1+totalR2*costR2)/50;
+  document.getElementById('cg-stats').innerHTML='<div class="stat"><div class="sv">'+costR1.toFixed(1)+'</div><div class="sl">R1 비용</div></div><div class="stat"><div class="sv">'+costR2.toFixed(1)+'</div><div class="sl">R2 비용</div></div><div class="stat"><div class="sv">'+socialCost.toFixed(2)+'</div><div class="sl">사회 평균 비용</div></div>';
+}
+window.cgPlay=cgPlay;
+
+function cgBraess(){
+  // Without shortcut: equilibrium at N1/10 = 5 => N1 = 50 => but only 50 total
+  // Actually equilibrium: N1/10 = 5 => N1=50. But then R2 is unused. Or N1 < 50 until cost equalizes.
+  // Eq: N1/10 = 5 => N1=50, but then R2 cost=5, R1 cost=5. Equilibrium at N1=50 is unstable. Let's say eq at cost=5 for both.
+  // With shortcut: Route S->A->B->T via S-A (cost=N_SA/10) + shortcut A-B (cost=0) + B-T (cost=N_BT/10)
+  // All 50 use shortcut: cost = 50/10 + 0 + 50/10 = 10. Without shortcut: cost = 5.
+
+  var html='<table class="data-table"><thead><tr><th></th><th>지름길 없음</th><th>지름길 있음</th></tr></thead><tbody>';
+  html+='<tr><td style="color:#eab308">균형 비용 (1인)</td><td class="good">5.0</td><td class="bad">10.0</td></tr>';
+  html+='<tr><td style="color:#eab308">사회 총 비용</td><td class="good">250</td><td class="bad">500</td></tr>';
+  html+='<tr><td style="color:#eab308">경로 분포</td><td>R1: 50%, R2: 50%</td><td>전원 지름길</td></tr>';
+  html+='</tbody></table>';
+  html+='<div style="margin-top:10px;text-align:center"><span class="bad">지름길 추가로 모든 운전자의 비용이 2배!</span></div>';
+  html+='<div class="detail" style="margin-top:8px">지름길이 개인에게는 매력적이지만, 모두 사용하면 혼잡 구간이 2번 발생하여 전체 비용 증가</div>';
+  document.getElementById('cg-braess').innerHTML=html;
+}
+window.cgBraess=cgBraess;
+
+function cgReset(){document.getElementById('cg-result').innerHTML='';document.getElementById('cg-stats').innerHTML='';document.getElementById('cg-braess').innerHTML='';}
+window.cgReset=cgReset;
+})();
+
+// ===== 7. COALITION FORMATION =====
+(function(){
+var div=document.createElement('div');div.className='game-panel';
+div.innerHTML=`
+<div class="card">
+  <h2>연합 형성 게임</h2><div class="eng">Coalition Formation &amp; Shapley Value</div>
+  <div class="insight">공정한 분배란 무엇인가 — 각 플레이어의 한계 기여도에 따른 보상.</div>
+  <div class="desc">
+    <h3>규칙</h3>
+    <ul>
+      <li>3명의 플레이어: <b>A</b>, <b>B</b>, <b>C</b></li>
+      <li>각 연합의 가치를 정의하고 <b>샤플리 값</b>과 <b>핵(Core)</b>을 계산</li>
+      <li>샤플리 값: 모든 가능한 합류 순서에서의 평균 한계 기여도</li>
+      <li>핵: 어떤 부분 연합도 이탈하여 더 나은 결과를 얻을 수 없는 분배</li>
+    </ul>
+    <h3>핵심 분석</h3>
+    <p>연합 게임에서 "공정한" 분배 방법은 여러 가지입니다. 샤플리 값은 한계 기여도의 기대값으로, 4가지 공리(대칭, 효율, 더미, 가산성)를 만족하는 유일한 해입니다.</p>
+    <div class="key-point">기업 합병의 시너지 배분, 비용 분담, 정치 연합에서의 권력 분배 등에 활용됩니다.</div>
+  </div>
+</div>
+<div class="ctrl">
+  <div style="margin-bottom:14px;color:#aaa;font-size:0.88rem">연합 가치 설정 (수정 가능):</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:16px">
+    <div class="slider-group"><div class="hdr"><span>v({A})</span></div><input type="number" id="cf-a" value="0" min="0" max="100"></div>
+    <div class="slider-group"><div class="hdr"><span>v({B})</span></div><input type="number" id="cf-b" value="0" min="0" max="100"></div>
+    <div class="slider-group"><div class="hdr"><span>v({C})</span></div><input type="number" id="cf-c" value="0" min="0" max="100"></div>
+    <div class="slider-group"><div class="hdr"><span>v({AB})</span></div><input type="number" id="cf-ab" value="6" min="0" max="100"></div>
+    <div class="slider-group"><div class="hdr"><span>v({AC})</span></div><input type="number" id="cf-ac" value="8" min="0" max="100"></div>
+    <div class="slider-group"><div class="hdr"><span>v({BC})</span></div><input type="number" id="cf-bc" value="7" min="0" max="100"></div>
+    <div class="slider-group"><div class="hdr"><span>v({ABC})</span></div><input type="number" id="cf-abc" value="10" min="0" max="100"></div>
+  </div>
+  <div class="btn-row"><button class="btn" onclick="cfCalc()">샤플리 값 계산</button></div>
+  <div class="result-box" id="cf-shapley"></div>
+  <div style="margin-top:16px;color:#aaa;font-size:0.88rem;text-align:center">분배 제안 (핵 확인):</div>
+  <div style="display:flex;gap:10px;justify-content:center;margin:8px 0;flex-wrap:wrap">
+    <div><span style="color:#ccc">A:</span> <input type="number" id="cf-xa" value="3" min="0" max="100" style="width:60px"></div>
+    <div><span style="color:#ccc">B:</span> <input type="number" id="cf-xb" value="3" min="0" max="100" style="width:60px"></div>
+    <div><span style="color:#ccc">C:</span> <input type="number" id="cf-xc" value="4" min="0" max="100" style="width:60px"></div>
+  </div>
+  <div class="btn-row"><button class="btn btn-sm" onclick="cfCore()">핵(Core) 확인</button></div>
+  <div class="result-box" id="cf-core"></div>
+  <button class="reset-btn" onclick="cfReset()">리셋</button>
+</div>`;
+panels.appendChild(div);
+
+function getV(){
+  return {
+    a:parseFloat(document.getElementById('cf-a').value)||0,
+    b:parseFloat(document.getElementById('cf-b').value)||0,
+    c:parseFloat(document.getElementById('cf-c').value)||0,
+    ab:parseFloat(document.getElementById('cf-ab').value)||0,
+    ac:parseFloat(document.getElementById('cf-ac').value)||0,
+    bc:parseFloat(document.getElementById('cf-bc').value)||0,
+    abc:parseFloat(document.getElementById('cf-abc').value)||0
+  };
+}
+
+function cfCalc(){
+  var v=getV();
+  // Shapley value: average marginal contribution over all orderings
+  // 3! = 6 orderings: ABC, ACB, BAC, BCA, CAB, CBA
+  var orders=[['A','B','C'],['A','C','B'],['B','A','C'],['B','C','A'],['C','A','B'],['C','B','A']];
+  var margA=0,margB=0,margC=0;
+
+  function vCoal(set){
+    var s=set.sort().join('');
+    if(s==='')return 0;
+    if(s==='A')return v.a;if(s==='B')return v.b;if(s==='C')return v.c;
+    if(s==='AB')return v.ab;if(s==='AC')return v.ac;if(s==='BC')return v.bc;
+    if(s==='ABC')return v.abc;return 0;
+  }
+
+  var details='<table class="data-table"><thead><tr><th>순서</th><th>A 한계기여</th><th>B 한계기여</th><th>C 한계기여</th></tr></thead><tbody>';
+  orders.forEach(function(ord){
+    var coal=[];var mA=0,mB=0,mC=0;
+    ord.forEach(function(p){
+      var before=vCoal(coal.slice());
+      coal.push(p);
+      var after=vCoal(coal.slice());
+      var m=after-before;
+      if(p==='A')mA=m;else if(p==='B')mB=m;else mC=m;
+    });
+    margA+=mA;margB+=mB;margC+=mC;
+    details+='<tr><td>'+ord.join('→')+'</td><td>'+mA.toFixed(1)+'</td><td>'+mB.toFixed(1)+'</td><td>'+mC.toFixed(1)+'</td></tr>';
+  });
+  details+='</tbody></table>';
+
+  var shA=margA/6,shB=margB/6,shC=margC/6;
+  var html='<div class="big">샤플리 값: A=<span class="neutral">'+shA.toFixed(2)+'</span> B=<span class="neutral">'+shB.toFixed(2)+'</span> C=<span class="neutral">'+shC.toFixed(2)+'</span></div>';
+  html+='<div class="detail">합계: '+(shA+shB+shC).toFixed(2)+' = v(ABC) = '+v.abc+'</div>';
+  html+=details;
+  document.getElementById('cf-shapley').innerHTML=html;
+
+  // Auto-fill core check with Shapley values
+  document.getElementById('cf-xa').value=shA.toFixed(1);
+  document.getElementById('cf-xb').value=shB.toFixed(1);
+  document.getElementById('cf-xc').value=shC.toFixed(1);
+}
+window.cfCalc=cfCalc;
+
+function cfCore(){
+  var v=getV();
+  var xa=parseFloat(document.getElementById('cf-xa').value)||0;
+  var xb=parseFloat(document.getElementById('cf-xb').value)||0;
+  var xc=parseFloat(document.getElementById('cf-xc').value)||0;
+
+  var checks=[
+    {name:'x(A) >= v({A})',ok:xa>=v.a,detail:xa.toFixed(1)+' >= '+v.a},
+    {name:'x(B) >= v({B})',ok:xb>=v.b,detail:xb.toFixed(1)+' >= '+v.b},
+    {name:'x(C) >= v({C})',ok:xc>=v.c,detail:xc.toFixed(1)+' >= '+v.c},
+    {name:'x(A)+x(B) >= v({AB})',ok:(xa+xb)>=v.ab,detail:(xa+xb).toFixed(1)+' >= '+v.ab},
+    {name:'x(A)+x(C) >= v({AC})',ok:(xa+xc)>=v.ac,detail:(xa+xc).toFixed(1)+' >= '+v.ac},
+    {name:'x(B)+x(C) >= v({BC})',ok:(xb+xc)>=v.bc,detail:(xb+xc).toFixed(1)+' >= '+v.bc},
+    {name:'x(A)+x(B)+x(C) = v({ABC})',ok:Math.abs((xa+xb+xc)-v.abc)<0.01,detail:(xa+xb+xc).toFixed(1)+' = '+v.abc}
+  ];
+
+  var allOk=checks.every(function(ch){return ch.ok;});
+  var html='<div class="big">'+(allOk?'<span class="good">핵(Core)에 포함!</span>':'<span class="bad">핵에 포함되지 않음</span>')+'</div>';
+  html+='<table class="data-table"><thead><tr><th>조건</th><th>값</th><th>충족?</th></tr></thead><tbody>';
+  checks.forEach(function(ch){
+    html+='<tr><td style="text-align:left;color:#eab308">'+ch.name+'</td><td>'+ch.detail+'</td><td class="'+(ch.ok?'good':'bad')+'">'+(ch.ok?'O':'X')+'</td></tr>';
+  });
+  html+='</tbody></table>';
+  document.getElementById('cf-core').innerHTML=html;
+}
+window.cfCore=cfCore;
+
+function cfReset(){document.getElementById('cf-shapley').innerHTML='';document.getElementById('cf-core').innerHTML='';}
+window.cfReset=cfReset;
+})();
+
+// ===== 8. KANTIAN OPTIMIZATION =====
+(function(){
+var div=document.createElement('div');div.className='game-panel';
+div.innerHTML=`
+<div class="card">
+  <h2>칸트주의 최적화</h2><div class="eng">Kantian Optimization</div>
+  <div class="insight">만약 모두가 나처럼 행동한다면? — 사고방식을 바꾸면 딜레마가 풀린다.</div>
+  <div class="desc">
+    <h3>개념</h3>
+    <ul>
+      <li><b>내시(Nash) 사고</b>: "다른 사람의 행동이 고정되어 있을 때, 나에게 최선은?"</li>
+      <li><b>칸트(Kant) 사고</b>: "만약 모든 사람이 나와 같은 선택을 한다면, 최선은?"</li>
+    </ul>
+    <h3>공공재 게임 적용</h3>
+    <p>5명, 각 10토큰, 기여분 x1.5배 후 균등 분배. 내시 분석: 기여 1토큰의 개인 수익 0.3 < 비용 1 → 기여 0이 최적. 칸트 분석: 모두 c를 기여 → 각자 수익 (10-c) + c×1.5 = 10 + 0.5c → c=10이 최적!</p>
+    <div class="key-point">칸트주의는 "보편화 가능성"을 기준으로 판단합니다. 정언명령: "너의 행동 원칙이 보편적 법칙이 될 수 있도록 행동하라." 이 사고방식은 사회적 딜레마를 근본적으로 해소합니다.</div>
+  </div>
+</div>
+<div class="ctrl">
+  <div class="slider-group">
+    <div class="hdr"><span>내 기여 토큰 (0~10)</span><span id="kt-c-v">5</span></div>
+    <input type="range" min="0" max="10" value="5" id="kt-c" oninput="document.getElementById('kt-c-v').textContent=this.value;ktUpdate()">
+  </div>
+  <div class="result-box" id="kt-compare" style="margin-top:0"></div>
+  <div style="margin:20px 0">
+    <div style="color:#eab308;font-size:0.95rem;font-weight:700;text-align:center;margin-bottom:12px">기여 수준별 비교 (5명, 승수 1.5)</div>
+    <table class="data-table" id="kt-table">
+      <thead><tr><th>기여 c</th><th>내시 수익<br>(나만 c, 나머지 0)</th><th>칸트 수익<br>(모두 c)</th><th>무임승차 수익<br>(나만 0, 나머지 c)</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-sm" onclick="ktSimNash()">내시 균형 시뮬</button>
+    <button class="btn btn-sm" onclick="ktSimKant()">칸트 균형 시뮬</button>
+  </div>
+  <div class="result-box" id="kt-sim"></div>
+  <button class="reset-btn" onclick="ktReset()">리셋</button>
+</div>`;
+panels.appendChild(div);
+
+function ktUpdate(){
+  var c=parseInt(document.getElementById('kt-c').value);
+  // Nash: only I contribute c, others contribute 0
+  var nashPayoff=(10-c)+(c*1.5)/5;
+  // Kantian: everyone contributes c
+  var kantPayoff=(10-c)+(c*5*1.5)/5;
+  // Free-ride: I contribute 0, others contribute c
+  var freePayoff=10+(c*4*1.5)/5;
+
+  var html='<div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;text-align:center">';
+  html+='<div class="stat"><div class="sv bad">'+nashPayoff.toFixed(1)+'</div><div class="sl">내시 (나만 c)</div></div>';
+  html+='<div class="stat"><div class="sv good">'+kantPayoff.toFixed(1)+'</div><div class="sl">칸트 (모두 c)</div></div>';
+  html+='<div class="stat"><div class="sv neutral">'+freePayoff.toFixed(1)+'</div><div class="sl">무임승차</div></div>';
+  html+='</div>';
+  document.getElementById('kt-compare').innerHTML=html;
+
+  // Build table
+  var tbody='';
+  for(var i=0;i<=10;i+=2){
+    var np=(10-i)+(i*1.5)/5;
+    var kp=(10-i)+(i*5*1.5)/5;
+    var fp=10+(i*4*1.5)/5;
+    var cls=(i===c)?'style="background:#eab30820"':'';
+    tbody+='<tr '+cls+'><td>'+i+'</td><td class="bad">'+np.toFixed(1)+'</td><td class="good">'+kp.toFixed(1)+'</td><td class="neutral">'+fp.toFixed(1)+'</td></tr>';
+  }
+  document.getElementById('kt-table').querySelector('tbody').innerHTML=tbody;
+}
+ktUpdate();
+
+function ktSimNash(){
+  // Nash equilibrium: all contribute 0
+  var payoffs=[];
+  for(var i=0;i<5;i++)payoffs.push(10); // everyone keeps 10, pool = 0
+  document.getElementById('kt-sim').innerHTML='<div class="big"><span class="bad">내시 균형: 전원 기여 0</span></div><div class="detail">각자 수익: 10.0 / 사회 총 수익: 50.0</div><div class="detail" style="margin-top:6px">공공 풀: 0 / 아무도 이탈 유인 없음 (기여하면 손해)</div>';
+}
+window.ktSimNash=ktSimNash;
+
+function ktSimKant(){
+  // Kantian optimum: all contribute 10
+  var payoff=(10-10)+(10*5*1.5)/5; // 0 + 15 = 15
+  document.getElementById('kt-sim').innerHTML='<div class="big"><span class="good">칸트 균형: 전원 기여 10</span></div><div class="detail">각자 수익: 15.0 / 사회 총 수익: 75.0</div><div class="detail" style="margin-top:6px">공공 풀: 75 / "모두가 나처럼 한다면" → 기여 10이 최적</div><div class="detail bad" style="margin-top:6px">주의: 내시 관점에서는 불안정 (무임승차 유혹 존재)</div>';
+}
+window.ktSimKant=ktSimKant;
+
+function ktReset(){document.getElementById('kt-sim').innerHTML='';document.getElementById('kt-c').value=5;document.getElementById('kt-c-v').textContent='5';ktUpdate();}
+window.ktReset=ktReset;
+window.ktUpdate=ktUpdate;
+})();
+
+</script>
+</body>
+</html>

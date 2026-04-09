@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch.1 게임이론의 출발점과 분석 관점</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body{overflow-x:hidden;
+  background: #0a0a1a;
+  color: #e0e0f0;
+  font-family:'Segoe UI','Malgun Gothic',sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0 0 60px;
+}
+a { color: #7b8cff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+
+.container { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+
+h1{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#7b8cff,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+
+.card {
+  background: #1e1e3a;
+  border-radius: 14px;
+  padding: 28px;
+  margin-bottom: 32px;
+  border: 1px solid #2a2a50;
+}
+.card h2 {
+  font-size: 1.25rem;
+  margin-bottom: 20px;
+  color: #c0c8ff;
+}
+.card h3 {
+  font-size: 1rem;
+  margin: 18px 0 10px;
+  color: #a0a8d0;
+}
+
+label { display: block; font-size: 0.85rem; color: #999; margin-bottom: 4px; }
+input[type="text"], input[type="number"] {
+  background: #12122a;
+  border: 1px solid #3a3a60;
+  color: #e0e0f0;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+input:focus { border-color: #7b8cff; }
+input[type="number"] { width: 64px; text-align: center; }
+
+.player-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.player-inputs .group { display: flex; flex-direction: column; gap: 8px; }
+.player-inputs input[type="text"] { width: 100%; }
+
+/* Payoff matrix */
+.matrix-wrapper { overflow-x: auto; margin: 16px 0; }
+.matrix-table {
+  border-collapse: separate;
+  border-spacing: 3px;
+  margin: 0 auto;
+}
+.matrix-table th {
+  padding: 8px 14px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.matrix-table th.col-header { color: #6ee7a0; }
+.matrix-table th.row-header { color: #7baaf7; text-align: right; padding-right: 12px; }
+.matrix-table th.corner { }
+.matrix-table td {
+  background: #14142e;
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.payoff-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.payoff-cell input.p1 { color: #7baaf7; }
+.payoff-cell input.p2 { color: #6ee7a0; }
+.payoff-cell .comma { color: #666; font-size: 0.9rem; }
+
+.notation-box {
+  background: #12122a;
+  border-radius: 8px;
+  padding: 14px 18px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.88rem;
+  line-height: 1.8;
+  color: #c0c8e0;
+  margin-top: 16px;
+  border-left: 3px solid #7b8cff;
+}
+.notation-box .sym { color: #a78bfa; font-weight: 600; }
+.notation-box .val { color: #7baaf7; }
+.notation-box .val2 { color: #6ee7a0; }
+
+/* Section 2 */
+.mode-toggle {
+  display: flex;
+  gap: 0;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #3a3a60;
+  width: fit-content;
+}
+.mode-toggle button {
+  background: #12122a;
+  color: #999;
+  border: none;
+  padding: 9px 22px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+.mode-toggle button.active {
+  background: #3a3a70;
+  color: #e0e0f0;
+}
+
+.game-board {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.player-panel {
+  flex: 1;
+  min-width: 200px;
+  background: #14142e;
+  border-radius: 10px;
+  padding: 18px;
+}
+.player-panel h4 {
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+.player-panel.p1 h4 { color: #7baaf7; }
+.player-panel.p2 h4 { color: #6ee7a0; }
+
+.strat-btn {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  border: 1px solid #3a3a60;
+  background: #1a1a38;
+  color: #ccc;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.strat-btn:hover:not(:disabled) { border-color: #7b8cff; color: #fff; }
+.strat-btn.selected { background: #3a3a70; border-color: #7b8cff; color: #fff; }
+.strat-btn:disabled { opacity: 0.4; cursor: default; }
+
+.action-bar { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.btn-primary {
+  background: linear-gradient(135deg, #5b6cdf, #7b5cdf);
+  color: #fff;
+  border: none;
+  padding: 10px 28px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.btn-primary:hover { opacity: 0.85; }
+.btn-primary:disabled { opacity: 0.4; cursor: default; }
+.btn-secondary {
+  background: transparent;
+  color: #999;
+  border: 1px solid #3a3a60;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.btn-secondary:hover { border-color: #7b8cff; color: #ccc; }
+
+.result-box {
+  background: #14142e;
+  border-radius: 10px;
+  padding: 18px;
+  margin-top: 14px;
+  display: none;
+}
+.result-box.show { display: block; }
+.result-payoff {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 8px 0;
+}
+.result-payoff .p1v { color: #7baaf7; }
+.result-payoff .p2v { color: #6ee7a0; }
+.result-explain {
+  font-size: 0.88rem;
+  color: #aaa;
+  margin-top: 8px;
+  line-height: 1.7;
+}
+
+.hidden-choice {
+  display: inline-block;
+  background: #2a2a50;
+  border-radius: 6px;
+  padding: 2px 12px;
+  color: #7b8cff;
+  font-size: 0.85rem;
+}
+.waiting-msg {
+  color: #777;
+  font-size: 0.85rem;
+  font-style: italic;
+  margin-top: 6px;
+}
+
+.preset-table {
+  border-collapse: separate;
+  border-spacing: 2px;
+  margin: 10px 0 16px;
+  font-size: 0.85rem;
+}
+.preset-table th { padding: 6px 12px; font-weight: 600; }
+.preset-table th.ch { color: #6ee7a0; }
+.preset-table th.rh { color: #7baaf7; text-align: right; }
+.preset-table td {
+  background: #14142e;
+  border-radius: 6px;
+  padding: 6px 14px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .player-inputs { grid-template-columns: 1fr; }
+  h1 { font-size: 1.4rem; }
+  .card { padding: 18px; }
+}
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="ch02.html">다음 &rarr;</a>
+  </div>
+</div>
+
+<h1>Ch.01 게임이론의 출발점과 분석 관점</h1>
+<p class="subtitle">보수 행렬과 동시/순차 게임의 핵심 개념을 직접 체험합니다.</p>
+
+<div class="container">
+
+  <!-- Section 1 -->
+  <div class="card" id="sec1">
+    <h2>1. 보수 행렬 빌더</h2>
+
+    <div class="player-inputs">
+      <div class="group">
+        <label>플레이어 1 이름</label>
+        <input type="text" id="p1name" value="플레이어1" oninput="updateMatrix()">
+        <label>전략 A</label>
+        <input type="text" id="p1s1" value="전략 A" oninput="updateMatrix()">
+        <label>전략 B</label>
+        <input type="text" id="p1s2" value="전략 B" oninput="updateMatrix()">
+      </div>
+      <div class="group">
+        <label>플레이어 2 이름</label>
+        <input type="text" id="p2name" value="플레이어2" oninput="updateMatrix()">
+        <label>전략 C</label>
+        <input type="text" id="p2s1" value="전략 C" oninput="updateMatrix()">
+        <label>전략 D</label>
+        <input type="text" id="p2s2" value="전략 D" oninput="updateMatrix()">
+      </div>
+    </div>
+
+    <h3>보수 행렬</h3>
+    <div class="matrix-wrapper">
+      <table class="matrix-table" id="matrixTable">
+        <thead>
+          <tr>
+            <th class="corner"></th>
+            <th class="col-header" id="mh_p2s1">전략 C</th>
+            <th class="col-header" id="mh_p2s2">전략 D</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th class="row-header" id="mh_p1s1">전략 A</th>
+            <td><div class="payoff-cell">(<input type="number" class="p1" id="pay_00_1" value="3" oninput="updateNotation()">,<input type="number" class="p2" id="pay_00_2" value="2" oninput="updateNotation()">)</div></td>
+            <td><div class="payoff-cell">(<input type="number" class="p1" id="pay_01_1" value="1" oninput="updateNotation()">,<input type="number" class="p2" id="pay_01_2" value="0" oninput="updateNotation()">)</div></td>
+          </tr>
+          <tr>
+            <th class="row-header" id="mh_p1s2">전략 B</th>
+            <td><div class="payoff-cell">(<input type="number" class="p1" id="pay_10_1" value="0" oninput="updateNotation()">,<input type="number" class="p2" id="pay_10_2" value="1" oninput="updateNotation()">)</div></td>
+            <td><div class="payoff-cell">(<input type="number" class="p1" id="pay_11_1" value="2" oninput="updateNotation()">,<input type="number" class="p2" id="pay_11_2" value="3" oninput="updateNotation()">)</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="notation-box" id="notationBox"></div>
+  </div>
+
+  <!-- Section 2 -->
+  <div class="card" id="sec2">
+    <h2>2. 동시 vs 순차 게임 체험</h2>
+    <p style="color:#aaa;font-size:0.88rem;margin-bottom:12px;">
+      <strong style="color:#c0c8ff;">시장 진입 게임</strong> &mdash; 신규 기업(P1)이 시장 진입을 결정하고, 기존 기업(P2)이 대응합니다.
+    </p>
+
+    <table class="preset-table">
+      <thead>
+        <tr>
+          <th></th>
+          <th class="ch">수용</th>
+          <th class="ch">공격</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th class="rh">진입</th>
+          <td><span style="color:#7baaf7">3</span>, <span style="color:#6ee7a0">2</span></td>
+          <td><span style="color:#7baaf7">1</span>, <span style="color:#6ee7a0">-1</span></td>
+        </tr>
+        <tr>
+          <th class="rh">포기</th>
+          <td><span style="color:#7baaf7">0</span>, <span style="color:#6ee7a0">5</span></td>
+          <td><span style="color:#7baaf7">0</span>, <span style="color:#6ee7a0">5</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="mode-toggle">
+      <button id="btnSimul" class="active" onclick="setMode('simul')">동시 게임</button>
+      <button id="btnSeq" onclick="setMode('seq')">순차 게임</button>
+    </div>
+
+    <div id="gameArea">
+      <!-- dynamically rendered -->
+    </div>
+  </div>
+</div>
+
+<script>
+// === Section 1: Payoff Matrix Builder ===
+function updateMatrix() {
+  document.getElementById('mh_p2s1').textContent = document.getElementById('p2s1').value || '-';
+  document.getElementById('mh_p2s2').textContent = document.getElementById('p2s2').value || '-';
+  document.getElementById('mh_p1s1').textContent = document.getElementById('p1s1').value || '-';
+  document.getElementById('mh_p1s2').textContent = document.getElementById('p1s2').value || '-';
+  updateNotation();
+}
+
+function gv(id) { return document.getElementById(id).value; }
+function pv(id) { return parseInt(document.getElementById(id).value) || 0; }
+
+function updateNotation() {
+  var n1 = gv('p1name') || 'P1', n2 = gv('p2name') || 'P2';
+  var s1a = gv('p1s1') || 'A', s1b = gv('p1s2') || 'B';
+  var s2a = gv('p2s1') || 'C', s2b = gv('p2s2') || 'D';
+  var box = document.getElementById('notationBox');
+  box.innerHTML =
+    '<span class="sym">G</span> = (<span class="sym">N</span>, <span class="sym">S</span>, <span class="sym">u</span>)<br>' +
+    '<span class="sym">N</span> = { <span class="val">' + n1 + '</span>, <span class="val2">' + n2 + '</span> }<br>' +
+    '<span class="sym">S<sub>1</sub></span> = { <span class="val">' + s1a + '</span>, <span class="val">' + s1b + '</span> }' +
+    '&nbsp;&nbsp;&nbsp;' +
+    '<span class="sym">S<sub>2</sub></span> = { <span class="val2">' + s2a + '</span>, <span class="val2">' + s2b + '</span> }<br>' +
+    '<span class="sym">u</span>(' + s1a + ',' + s2a + ')=(<span class="val">' + pv('pay_00_1') + '</span>,<span class="val2">' + pv('pay_00_2') + '</span>)' +
+    '&nbsp; u(' + s1a + ',' + s2b + ')=(<span class="val">' + pv('pay_01_1') + '</span>,<span class="val2">' + pv('pay_01_2') + '</span>)' +
+    '&nbsp; u(' + s1b + ',' + s2a + ')=(<span class="val">' + pv('pay_10_1') + '</span>,<span class="val2">' + pv('pay_10_2') + '</span>)' +
+    '&nbsp; u(' + s1b + ',' + s2b + ')=(<span class="val">' + pv('pay_11_1') + '</span>,<span class="val2">' + pv('pay_11_2') + '</span>)';
+}
+updateNotation();
+
+// === Section 2: Simultaneous vs Sequential Game ===
+var PAYOFFS = {
+  '진입_수용': [3, 2],
+  '진입_공격': [1, -1],
+  '포기_수용': [0, 5],
+  '포기_공격': [0, 5]
+};
+var mode = 'simul';
+var p1choice = null;
+var p2choice = null;
+var revealed = false;
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('btnSimul').className = m === 'simul' ? 'active' : '';
+  document.getElementById('btnSeq').className = m === 'seq' ? 'active' : '';
+  resetGame();
+}
+
+function resetGame() {
+  p1choice = null;
+  p2choice = null;
+  revealed = false;
+  renderGame();
+}
+
+function renderGame() {
+  var area = document.getElementById('gameArea');
+  var html = '<div class="game-board">';
+
+  // P1 panel
+  html += '<div class="player-panel p1"><h4>신규 기업 (P1)</h4>';
+  var p1dis = (mode === 'simul' && revealed) || (mode === 'seq' && p1choice !== null);
+  html += stratBtn('진입', 1, p1dis);
+  html += stratBtn('포기', 1, p1dis);
+  if (mode === 'simul' && p1choice && !revealed) {
+    html += '<div class="waiting-msg"><span class="hidden-choice">선택 완료</span></div>';
+  }
+  html += '</div>';
+
+  // P2 panel
+  html += '<div class="player-panel p2"><h4>기존 기업 (P2)</h4>';
+  var p2enabled = mode === 'simul' ? !revealed : (p1choice !== null && p2choice === null);
+  var p2dis = !p2enabled || p2choice !== null;
+  if (mode === 'seq' && p1choice === null) {
+    html += '<div class="waiting-msg">P1의 선택을 기다리는 중...</div>';
+  } else {
+    html += stratBtn('수용', 2, p2dis);
+    html += stratBtn('공격', 2, p2dis);
+    if (mode === 'simul' && p2choice && !revealed) {
+      html += '<div class="waiting-msg"><span class="hidden-choice">선택 완료</span></div>';
+    }
+    if (mode === 'seq' && p1choice !== null && p2choice === null) {
+      html += '<div class="waiting-msg">P1이 <strong style="color:#7baaf7">' + p1choice + '</strong>을(를) 선택했습니다.</div>';
+    }
+  }
+  html += '</div></div>';
+
+  // Action bar
+  html += '<div class="action-bar">';
+  if (mode === 'simul') {
+    var canReveal = p1choice !== null && p2choice !== null && !revealed;
+    html += '<button class="btn-primary" onclick="revealResult()" ' + (canReveal ? '' : 'disabled') + '>결과 공개</button>';
+  }
+  html += '<button class="btn-secondary" onclick="resetGame()">초기화</button>';
+  html += '</div>';
+
+  // Result
+  var showResult = (mode === 'simul' && revealed) || (mode === 'seq' && p1choice !== null && p2choice !== null);
+  html += '<div class="result-box' + (showResult ? ' show' : '') + '">';
+  if (showResult) {
+    var key = p1choice + '_' + p2choice;
+    var pay = PAYOFFS[key];
+    html += '<div style="font-size:0.9rem;color:#aaa;">결과</div>';
+    html += '<div style="margin:4px 0;font-size:0.95rem;">P1: <strong style="color:#7baaf7">' + p1choice + '</strong> &nbsp;/&nbsp; P2: <strong style="color:#6ee7a0">' + p2choice + '</strong></div>';
+    html += '<div class="result-payoff">보수: (<span class="p1v">' + pay[0] + '</span>, <span class="p2v">' + pay[1] + '</span>)</div>';
+    html += '<div class="result-explain">' + getExplanation(p1choice, p2choice, pay) + '</div>';
+  }
+  html += '</div>';
+
+  area.innerHTML = html;
+}
+
+function stratBtn(name, player, disabled) {
+  var sel = (player === 1 ? p1choice : p2choice) === name;
+  return '<button class="strat-btn' + (sel ? ' selected' : '') + '" onclick="choose(' + player + ',\'' + name + '\')" ' + (disabled ? 'disabled' : '') + '>' + name + '</button>';
+}
+
+function choose(player, name) {
+  if (player === 1) {
+    p1choice = name;
+    if (mode === 'seq') { p2choice = null; }
+  } else {
+    p2choice = name;
+    if (mode === 'seq') {
+      // auto-show result
+    }
+  }
+  renderGame();
+}
+
+function revealResult() {
+  revealed = true;
+  renderGame();
+}
+
+function getExplanation(c1, c2, pay) {
+  if (c1 === '진입' && c2 === '수용') {
+    return '신규 기업이 시장에 진입하고, 기존 기업이 이를 수용했습니다. 양측 모두 양의 보수를 얻어 공존하는 결과입니다.' +
+      (mode === 'seq' ? ' 순차 게임에서는 P1이 먼저 진입을 결정하면 P2 입장에서 공격(-1)보다 수용(2)이 합리적이므로, 이 결과가 부분게임 완전균형(SPNE)이 됩니다.' : '');
+  }
+  if (c1 === '진입' && c2 === '공격') {
+    return '신규 기업이 진입했으나 기존 기업이 공격적으로 대응했습니다. 양측 모두 손해를 보는 결과입니다. 기존 기업의 공격 위협이 실행된 경우입니다.' +
+      (mode === 'seq' ? ' 순차 게임에서 P2가 공격을 선택하면 자신도 -1의 보수를 받으므로, 이는 합리적 선택이 아닙니다 (공허한 위협).' : '');
+  }
+  if (c1 === '포기' && c2 === '수용') {
+    return '신규 기업이 진입을 포기했습니다. 기존 기업은 시장을 독점하여 높은 보수(5)를 얻습니다.' +
+      (mode === 'simul' ? ' 동시 게임에서는 P2의 전략에 관계없이 P1의 보수가 0입니다.' : '');
+  }
+  if (c1 === '포기' && c2 === '공격') {
+    return '신규 기업이 진입을 포기했으므로, 기존 기업의 공격/수용 선택은 결과에 영향을 주지 않습니다. 기존 기업이 시장을 독점합니다.';
+  }
+  return '';
+}
+
+renderGame();
+</script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>교재 08: 반복게임과 지속적 상호작용</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px;line-height:1.8}
+a{color:#94a3b8;text-decoration:none}a:hover{text-decoration:underline}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1.page-title{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#94a3b8,#64748b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.md-content{max-width:900px;margin:0 auto;padding:0 10px}
+.md-content h1{font-size:1.8rem;color:#f1f5f9;margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid #2a2a4a}
+.md-content h2{font-size:1.4rem;color:#cbd5e1;margin:32px 0 12px}
+.md-content h3{font-size:1.15rem;color:#94a3b8;margin:24px 0 8px}
+.md-content p{margin-bottom:14px;color:#d1d5db}
+.md-content strong{color:#f1f5f9}
+.md-content em{color:#a5b4fc}
+.md-content ul,.md-content ol{margin:12px 0 12px 24px;color:#d1d5db}
+.md-content li{margin-bottom:6px}
+.md-content blockquote{border-left:3px solid #6366f1;background:#1e1e3a;padding:12px 16px;margin:16px 0;border-radius:0 8px 8px 0;color:#a5b4fc}
+.md-content blockquote p{margin-bottom:4px}
+.md-content table{width:100%;border-collapse:collapse;margin:16px 0;font-size:0.9rem}
+.md-content th{background:#2a2a5a;color:#cbd5e1;padding:10px 14px;text-align:left;border:1px solid #3a3a6a;font-weight:600}
+.md-content td{background:#12122a;color:#d1d5db;padding:10px 14px;border:1px solid #3a3a6a}
+.md-content tr:hover td{background:#1e1e3a}
+.md-content code{background:#1e1e3a;color:#a5b4fc;padding:2px 6px;border-radius:4px;font-size:0.9em;font-family:'Cascadia Code',Consolas,monospace}
+.md-content pre{background:#12122a;border:1px solid #2a2a4a;border-radius:8px;padding:16px;margin:16px 0;overflow-x:auto}
+.md-content pre code{background:none;padding:0;font-size:0.88rem;line-height:1.6}
+.md-content hr{border:none;border-top:1px solid #2a2a4a;margin:32px 0}
+@media(max-width:640px){
+  body{padding:12px;line-height:1.7}
+  .md-content h1{font-size:1.4rem}
+  .md-content h2{font-size:1.2rem}
+  .md-content table{font-size:0.8rem}
+  .md-content th,.md-content td{padding:7px 10px}
+}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="doc07.html">&larr; 이전</a>
+    <a href="doc09.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1 class="page-title">교재 08: 반복게임과 지속적 상호작용</h1>
+<p class="subtitle">챕터 8 이론 교재</p>
+<div class="md-content" id="content"></div>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+var md = `# 챕터 8: 반복게임과 지속적 상호작용
+
+> "내일 다시 만난다면, 오늘의 행동이 달라진다."
+
+죄수의 딜레마에서 배신이 유일한 균형이었다. 하지만 같은 상대와 **반복적으로** 상호작용한다면? "오늘 배신하면 내일 보복당한다"는 가능성이 협력을 유지하는 힘이 될 수 있다. 이 장에서는 반복이 게임의 결과를 어떻게 바꾸는지를 분석한다.
+
+---
+
+## 8.1 반복의 의미와 게임 구조
+
+### 반복게임이란
+
+같은 **단계 게임(stage game)**을 여러 번 반복하는 게임이다.
+
+\`\`\`
+t=1: 죄수의 딜레마 플레이 → 결과 관찰
+t=2: 죄수의 딜레마 플레이 → 결과 관찰
+...
+t=T: 마지막 라운드
+\`\`\`
+
+### 유한 반복 vs 무한 반복
+
+| 구분 | 유한 반복 | 무한 반복 |
+|------|---------|---------|
+| 라운드 수 | T회 (알려진 종료) | 무한 (또는 확률적 종료) |
+| 역진귀납 | 가능 | 불가능 |
+| 협력 가능성 | 제한적 | 높음 |
+
+### 유한 반복의 문제: 풀림 (Unraveling)
+
+> **유한 반복 죄수의 딜레마:**
+>
+> - 마지막 라운드(T): "다음이 없으니" 배신이 최적
+> - T-1라운드: "T에서 어차피 배신할 테니" 배신이 최적
+> - T-2라운드: 같은 논리...
+> - → **모든 라운드에서 배신이 균형** (1회 게임과 동일!)
+
+이것이 **무한 반복**(또는 종료 시점을 모르는 반복)이 분석적으로 중요한 이유다.
+
+---
+
+## 8.2 할인의 개념과 인내
+
+### 할인인자 (Discount Factor)
+
+미래의 보수를 현재 가치로 환산하는 비율: **δ** (0 < δ < 1)
+
+\`\`\`
+현재 보수 1의 가치:     1
+1기 후 보수 1의 가치:    δ
+2기 후 보수 1의 가치:    δ²
+...
+t기 후 보수 1의 가치:    δᵗ
+\`\`\`
+
+### δ의 해석
+
+| δ의 크기 | 의미 | 행동 경향 |
+|----------|------|----------|
+| δ → 1 (큰 값) | 미래를 현재만큼 중시, 인내심 강함 | 장기 관계 중시, 협력 경향 |
+| δ → 0 (작은 값) | 미래를 별로 안 중시, 성급함 | 당장의 이득 추구, 배신 경향 |
+
+### 무한 반복에서의 총 보수
+
+매 라운드 보수가 π라면:
+
+\`\`\`
+총 보수 = π + δπ + δ²π + ... = π / (1-δ)
+\`\`\`
+
+이 공식은 협력의 조건을 분석할 때 핵심적으로 사용된다.
+
+---
+
+## 8.3 협력 유지의 조건
+
+### 핵심 질문
+
+> "할인인자 δ가 얼마나 커야 협력이 균형으로 유지될 수 있는가?"
+
+### 죄수의 딜레마에서의 분석
+
+단계 게임:
+
+|  | 협력 | 배신 |
+|--|:---:|:---:|
+| **협력** | (3, 3) | (0, 5) |
+| **배신** | (5, 0) | (1, 1) |
+
+**트리거 전략(Grim Trigger)을 고려:**
+- 처음에는 협력
+- 상대가 한 번이라도 배신하면 이후 영원히 배신
+
+### 이탈의 유인 vs 비용
+
+**협력을 계속한 경우의 보수:**
+\`\`\`
+3 + 3δ + 3δ² + ... = 3/(1-δ)
+\`\`\`
+
+**한 번 배신한 경우의 보수:**
+\`\`\`
+5 + 1·δ + 1·δ² + ... = 5 + δ/(1-δ)
+\`\`\`
+(첫 라운드: 5를 얻음, 이후: 상대도 배신하므로 매 라운드 1)
+
+### 협력 조건
+
+\`\`\`
+3/(1-δ) ≥ 5 + δ/(1-δ)
+3 ≥ 5(1-δ) + δ
+3 ≥ 5 - 5δ + δ
+3 ≥ 5 - 4δ
+4δ ≥ 2
+δ ≥ 1/2
+\`\`\`
+
+> **결론:** δ ≥ 1/2이면 트리거 전략으로 협력을 유지할 수 있다.
+
+### 직관적 의미
+
+- 미래를 충분히 중시하면 (δ가 크면), 배신의 단기 이득보다 **협력 관계 파괴의 장기 손실**이 크다
+- 관계가 오래 지속될수록 협력이 쉬워진다
+
+---
+
+## 8.4 보복 전략의 논리
+
+### 대표적 전략들
+
+| 전략 | 규칙 | 특징 |
+|------|------|------|
+| **Grim Trigger** | 한 번 배신 → 영원히 배신 | 가장 가혹, 억제력 강함 |
+| **Tit-for-Tat** | 첫 라운드 협력, 이후 상대 이전 행동 복제 | 단순, 보복+용서 |
+| **Win-Stay, Lose-Shift** | 좋은 결과면 유지, 나쁘면 변경 | 적응적 |
+
+### Tit-for-Tat (TFT)
+
+\`\`\`
+1라운드: 협력
+2라운드: 상대가 1라운드에서 한 것을 따라함
+3라운드: 상대가 2라운드에서 한 것을 따라함
+...
+\`\`\`
+
+**장점:**
+- **착함**: 먼저 배신하지 않는다
+- **보복적**: 배신에는 즉시 대응한다
+- **용서적**: 상대가 협력으로 돌아오면 나도 돌아온다
+- **단순**: 이해하기 쉽고 예측 가능
+
+**약점:**
+- 실수(노이즈)에 취약: 실수로 배신 → 보복 → 보복의 보복 → 악순환
+- 이 문제를 해결하려면 "가끔 먼저 용서하는" 전략이 필요
+
+### 로버트 액설로드의 실험 (1984)
+
+컴퓨터 토너먼트에서 다양한 전략을 경쟁시킨 결과, **Tit-for-Tat이 우승**했다. 이 결과는 협력의 진화에 대한 중요한 통찰을 제공했다.
+
+---
+
+## 8.5 유인과 규범의 연결
+
+### 반복게임이 보여주는 것
+
+반복은 **유인 구조를 변경**한다:
+
+| 1회 게임 | 반복 게임 |
+|----------|----------|
+| 배신의 이득만 고려 | 배신의 이득 + 미래 보복의 비용 고려 |
+| 단기 최적화 | 장기 관계 최적화 |
+| 기회주의 유인 | 평판 유인 |
+
+### 사회적 규범의 게임이론적 기초
+
+반복게임의 논리는 사회적 규범이 왜 작동하는지를 설명한다:
+
+> - "거짓말하지 마라" → 거짓말이 발각되면 미래 거래에서 배제
+> - "약속을 지켜라" → 약속 위반은 평판 손실 → 미래 기회 상실
+> - "공정하게 나눠라" → 불공정한 분배는 협력 관계 파괴
+
+### 비공식적 제도로서의 반복
+
+법적 계약이 없어도, 반복적 상호작용 자체가 **자기 집행적(self-enforcing) 계약**을 만든다.
+
+- 국제 무역: 공식적 집행 기관이 없지만, 반복 거래로 신뢰 유지
+- 온라인 마켓플레이스: 리뷰와 평점이 반복게임의 역할
+- 지역 사회: "소문"이 보복 메커니즘
+
+---
+
+## 8.6 반복 속 균형의 다양성
+
+### 민속 정리 (Folk Theorem)
+
+반복게임의 가장 중요한 결과:
+
+> δ가 충분히 크면 (미래를 충분히 중시하면), **개인 합리적인 보수 이상의 거의 모든 보수 조합**이 균형으로 유지될 수 있다.
+
+### 의미
+
+\`\`\`
+죄수의 딜레마에서:
+- 미니맥스 보수: 1 (배신당하지 않는 최소 보수)
+- 가능한 균형 보수: 1 이상의 거의 모든 값
+
+예: (3,3), (2,4), (4,2), (2.5, 2.5), ... 모두 균형 가능
+\`\`\`
+
+### 장점과 문제
+
+**장점:**
+- 협력이 가능하다는 것을 보여준다
+- 다양한 분배 방식이 유지될 수 있음을 보여준다
+
+**문제: 균형의 과잉**
+- 너무 많은 것이 균형이 된다 → **예측력이 약하다**
+- "δ가 크면 거의 뭐든 균형이다"는 것은 이론으로서 약점
+- 어떤 균형이 실제로 선택되는지는 별도의 분석이 필요
+
+---
+
+## 8.7 반복 모델의 적용 범위
+
+### 반복게임이 적합한 상황
+
+| 조건 | 필요성 |
+|------|--------|
+| 지속적 관계 | 같은 상대와 여러 번 만남 |
+| 관찰 가능성 | 상대의 과거 행동을 볼 수 있음 |
+| 인내심 | 미래 보수를 충분히 중시 |
+| 식별 가능성 | 누가 이탈했는지 알 수 있음 |
+
+### 협력이 어려운 경우
+
+| 상황 | 이유 |
+|------|------|
+| 1회성 거래 | 보복 불가 |
+| 익명 거래 | 이탈자 식별 불가 |
+| 관계 종료 예정 | 마지막에 배신 유인 |
+| 다수 참여 | 이탈자 특정 어려움 |
+| 관찰 불가 | 배신 발각 안 됨 |
+
+### 현실 적용
+
+| 분야 | 적용 |
+|------|------|
+| 기업 간 담합 | OPEC의 생산량 조절 (할인인자와 이탈 유인) |
+| 고용 관계 | 장기 고용의 암묵적 계약 |
+| 국제 관계 | 군축 협정의 자기 집행성 |
+| 온라인 거래 | 평판 시스템의 작동 원리 |
+| 생태학 | 동물의 호혜적 이타성 |
+
+---
+
+## 핵심 정리
+
+| 개념 | 한 줄 요약 |
+|------|-----------|
+| 반복게임 | 같은 단계 게임을 여러 번 플레이 |
+| 할인인자 δ | 미래 보수의 현재 가치 비율 (인내심 척도) |
+| 협력 조건 | δ가 임계값 이상이면 협력 유지 가능 |
+| Tit-for-Tat | 첫 협력, 이후 상대 모방 (단순하고 효과적) |
+| 민속 정리 | δ가 크면 거의 모든 합리적 보수가 균형 가능 |
+| 평판 효과 | 반복이 비공식적 집행 메커니즘을 만든다 |
+
+> **다음 챕터 예고**: 9장에서는 경쟁이 아닌 **협력**의 관점에서 게임을 분석한다. 연합을 이루면 이익을 어떻게 나눌 것인가? 코어, 샤플리값 등 분배의 원리를 다룬다.
+
+---
+
+*[인터랙티브 예시 후보]*
+- 반복 죄수의 딜레마 시뮬레이터: 다양한 전략(TFT, Grim, Random 등) 대전
+- 할인인자 슬라이더: δ를 변화시키며 협력 가능 영역 시각화
+- 전략 토너먼트: 사용자가 전략을 설계하고 경쟁시키기
+- 협력 조건 계산기: 보수와 δ를 입력하면 협력 가능 여부 판단
+`;
+document.getElementById("content").innerHTML = marked.parse(md);
+</script>
+</body>
+</html>

@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 06: 경매/메커니즘 디자인</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px;line-height:1.6}
+a{color:#06b6d4;text-decoration:none}a:hover{text-decoration:underline}
+.back-link{display:inline-block;margin-bottom:20px;font-size:1.1rem}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#06b6d4,#0891b2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:24px}
+.tab-btn{background:#1e1e3a;border:2px solid #2a2a5a;color:#ccc;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:0.87rem;transition:all .2s}
+.tab-btn:hover{border-color:#06b6d4;color:#fff}
+.tab-btn.active{background:#06b6d4;border-color:#06b6d4;color:#fff;font-weight:700}
+.game-panel{display:none;max-width:800px;margin:0 auto}.game-panel.active{display:block}
+.card{background:#1e1e3a;border-radius:12px;padding:24px;margin-bottom:20px}
+.card h2{color:#06b6d4;font-size:1.3rem;margin-bottom:4px}
+.card .eng{color:#888;font-size:0.85rem;margin-bottom:10px}
+.card .insight{color:#bbb;font-size:0.92rem;font-style:italic;border-left:3px solid #06b6d4;padding-left:10px;margin-bottom:14px}
+.desc{background:#12122a;border-radius:8px;padding:16px;margin-bottom:16px;font-size:0.92rem;color:#ccc;line-height:1.7}
+.desc h3{color:#06b6d4;font-size:1rem;margin-bottom:8px}
+.desc ul{margin-left:18px;margin-top:6px}.desc li{margin-bottom:4px}
+.key-point{background:#06b6d415;border:1px solid #06b6d440;border-radius:6px;padding:10px 12px;margin-top:10px;color:#67e8f9}
+.ctrl{background:#12122a;border-radius:8px;padding:20px;margin-bottom:16px}
+.slider-group{margin-bottom:14px}
+.slider-group .hdr{display:flex;justify-content:space-between;color:#aaa;font-size:0.88rem}
+.ctrl input[type=range]{width:100%;accent-color:#06b6d4}
+.btn{padding:12px 24px;font-size:1rem;font-weight:700;border:2px solid #06b6d4;background:transparent;color:#06b6d4;border-radius:10px;cursor:pointer;transition:all .2s}
+.btn:hover{background:#06b6d4;color:#fff;transform:translateY(-2px)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn-row{display:flex;gap:12px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.result-box{background:#12122a;border-radius:8px;padding:16px;margin-top:16px;text-align:center;min-height:60px}
+.result-box .big{font-size:1.5rem;font-weight:700;color:#06b6d4}
+.result-box .detail{color:#aaa;font-size:0.9rem;margin-top:6px}
+.good{color:#6bffb8}.bad{color:#ff6b6b}.neutral{color:#fbbf24}
+.stat-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.stat{background:#1e1e3a;border-radius:8px;padding:12px 18px;text-align:center;min-width:100px}
+.stat .sv{font-size:1.3rem;font-weight:700;color:#06b6d4}.stat .sl{color:#aaa;font-size:0.8rem}
+.bidder-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.bidder{background:#1e1e3a;border-radius:8px;padding:12px;text-align:center;min-width:80px;border:2px solid transparent;transition:all .3s}
+.bidder.winner{border-color:#6bffb8;background:#6bffb815}
+.bidder.you{border-color:#06b6d4}
+.bidder .bname{font-size:0.8rem;color:#aaa}.bidder .bval{font-size:1.1rem;font-weight:700;color:#06b6d4}
+.step-log{background:#0a0a1a;border-radius:8px;padding:12px;margin:12px 0;max-height:300px;overflow-y:auto;font-size:0.85rem}
+.step-log .step{padding:6px 0;border-bottom:1px solid #1a1a3a;color:#ccc}
+.step-log .step:last-child{border-bottom:none}
+.step-log .highlight{color:#06b6d4;font-weight:600}
+table.match-table{width:100%;border-collapse:collapse;font-size:0.85rem;margin:12px 0}
+table.match-table th,table.match-table td{border:1px solid #3a3a6a;padding:8px;text-align:center}
+table.match-table th{background:#2a2a5a;color:#ccc}table.match-table td{background:#12122a}
+.reset-btn{display:block;margin:10px auto 0;background:transparent;border:1px solid #555;color:#999;padding:6px 18px;border-radius:6px;cursor:pointer;font-size:0.85rem}
+.reset-btn:hover{border-color:#06b6d4;color:#06b6d4}
+@media(max-width:640px){body{padding:12px}.tab-btn{padding:7px 10px;font-size:0.78rem}.card{padding:16px}.ctrl{padding:14px}}
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="lab05_multi.html">&larr; 이전</a>
+    <a href="lab07_paradox.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1>Lab 06: 경매/메커니즘 디자인</h1>
+<p class="subtitle">다양한 경매 방식과 매칭 알고리즘을 직접 체험합니다</p>
+
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+
+<script>
+var TABS=['비크리 경매','영국식 경매','네덜란드식 경매','올페이 경매','VCG 메커니즘','게일-섀플리','TTC'];
+var tabsEl=document.getElementById('tabs');
+TABS.forEach(function(name,i){
+  var b=document.createElement('button');b.className='tab-btn'+(i===0?' active':'');
+  b.textContent=name;b.onclick=function(){
+    document.querySelectorAll('.tab-btn').forEach(function(x,j){x.classList.toggle('active',j===i)});
+    document.querySelectorAll('.game-panel').forEach(function(x,j){x.classList.toggle('active',j===i)});
+  };tabsEl.appendChild(b);
+});
+var panels=document.getElementById('panels');
+
+// ===== 1. VICKREY (2nd price sealed) =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel active';
+  div.innerHTML=`
+  <div class="card">
+    <h2>비크리 경매 (2차 가격 밀봉 경매)</h2><div class="eng">Vickrey / Second-Price Sealed-Bid Auction</div>
+    <div class="insight">진실한 가치 입찰이 지배전략 — 거짓말할 유인이 없는 경매.</div>
+    <div class="desc">
+      <h3>규칙</h3>
+      <ul>
+        <li>모든 입찰자가 동시에 밀봉 입찰</li>
+        <li>최고가 입찰자가 낙찰</li>
+        <li>지불 금액 = <b>두 번째로 높은 입찰가</b> (자기 입찰가가 아님!)</li>
+      </ul>
+      <div class="key-point">자신의 진정한 가치를 입찰하는 것이 항상 최적입니다. 높게 써도 손해(과다지불), 낮게 써도 손해(낙찰 실패).</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div style="text-align:center;margin-bottom:8px">당신의 가치: <span id="vk-val" style="color:#06b6d4;font-size:1.3rem;font-weight:700">—</span></div>
+    <div class="slider-group">
+      <div class="hdr"><span>내 입찰가</span><span id="vk-bid-v">50</span></div>
+      <input type="range" min="0" max="100" value="50" id="vk-bid" oninput="document.getElementById('vk-bid-v').textContent=this.value">
+    </div>
+    <div class="bidder-row" id="vk-bidders"></div>
+    <div class="btn-row">
+      <button class="btn" onclick="vkPlay()">입찰!</button>
+    </div>
+    <div class="result-box" id="vk-result"></div>
+    <div class="stat-row" id="vk-stats" style="display:none">
+      <div class="stat"><div class="sv" id="vk-wins">0</div><div class="sl">낙찰</div></div>
+      <div class="stat"><div class="sv" id="vk-profit">0</div><div class="sl">총 이윤</div></div>
+      <div class="stat"><div class="sv" id="vk-rounds">0</div><div class="sl">라운드</div></div>
+    </div>
+    <button class="reset-btn" onclick="vkReset()">새 경매</button>
+  </div>`;
+  panels.appendChild(div);
+  var vkS={rounds:0,wins:0,profit:0,myVal:0};
+  function vkNewVal(){
+    vkS.myVal=30+Math.floor(Math.random()*50);
+    document.getElementById('vk-val').textContent=vkS.myVal;
+    document.getElementById('vk-bid').value=vkS.myVal;
+    document.getElementById('vk-bid-v').textContent=vkS.myVal;
+    document.getElementById('vk-bidders').innerHTML='';
+    document.getElementById('vk-result').innerHTML='';
+  }
+  window.vkPlay=function(){
+    var myBid=+document.getElementById('vk-bid').value;
+    var n=4;var bids=[{name:'나',bid:myBid,val:vkS.myVal,isMe:true}];
+    for(var i=0;i<n;i++){
+      var v=20+Math.floor(Math.random()*60);
+      bids.push({name:'입찰자'+(i+1),bid:v+Math.floor((Math.random()-0.3)*10),val:v,isMe:false});
+    }
+    bids.sort(function(a,b){return b.bid-a.bid;});
+    var winner=bids[0];var secondPrice=bids[1].bid;
+    var html='';bids.forEach(function(b){
+      html+=`<div class="bidder${b===winner?' winner':''}${b.isMe?' you':''}">
+        <div class="bname">${b.name}</div><div class="bval">${b.bid}</div>
+        <div style="font-size:0.75rem;color:#666">가치:${b.val}</div></div>`;
+    });
+    document.getElementById('vk-bidders').innerHTML=html;
+    var profit=winner.isMe?(vkS.myVal-secondPrice):0;
+    vkS.rounds++;if(winner.isMe)vkS.wins++;vkS.profit+=profit;
+    document.getElementById('vk-stats').style.display='flex';
+    document.getElementById('vk-wins').textContent=vkS.wins;
+    document.getElementById('vk-profit').textContent=vkS.profit;
+    document.getElementById('vk-rounds').textContent=vkS.rounds;
+    var cls=winner.isMe?(profit>=0?'good':'bad'):'neutral';
+    document.getElementById('vk-result').innerHTML=`<div class="big ${cls}">${winner.isMe?'낙찰! 이윤: '+profit:'미낙찰'}</div>
+      <div class="detail">낙찰자: ${winner.name} (입찰 ${winner.bid}) | 지불액: ${secondPrice} (2등 입찰가)</div>`;
+    setTimeout(vkNewVal,100);
+  };
+  window.vkReset=function(){vkS={rounds:0,wins:0,profit:0,myVal:0};document.getElementById('vk-stats').style.display='none';vkNewVal();};
+  vkNewVal();
+})();
+
+// ===== 2. ENGLISH AUCTION =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>영국식 경매 (오름 입찰)</h2><div class="eng">English Auction</div>
+    <div class="insight">가격이 올라가며 한 명만 남을 때까지 진행 — 가장 흔한 경매 형태.</div>
+    <div class="desc">
+      <h3>규칙</h3>
+      <ul>
+        <li>경매사가 가격을 올림 (5씩 증가)</li>
+        <li>각 입찰자는 "계속" 또는 "포기"를 선택</li>
+        <li>마지막 남은 1명이 현재 가격에 낙찰</li>
+      </ul>
+      <div class="key-point">최적 전략: 자신의 가치까지 계속 입찰하고, 가치를 넘으면 포기. 결과적으로 비크리 경매와 동일!</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div style="text-align:center;margin-bottom:8px">
+      당신의 가치: <span id="en-val" style="color:#06b6d4;font-size:1.3rem;font-weight:700">—</span>
+      <span style="color:#aaa;margin-left:16px">현재 가격:</span> <span id="en-price" style="color:#fbbf24;font-size:1.3rem;font-weight:700">10</span>
+    </div>
+    <div class="bidder-row" id="en-bidders"></div>
+    <div class="btn-row" id="en-btns">
+      <button class="btn" onclick="enBid()">계속 입찰</button>
+      <button class="btn" onclick="enDrop()">포기</button>
+    </div>
+    <div class="step-log" id="en-log"></div>
+    <div class="result-box" id="en-result"></div>
+    <button class="reset-btn" onclick="enReset()">새 경매</button>
+  </div>`;
+  panels.appendChild(div);
+  var enS;
+  function enInit(){
+    var myVal=40+Math.floor(Math.random()*50);
+    var bidders=[{name:'나',val:myVal,active:true,isMe:true}];
+    for(var i=0;i<4;i++) bidders.push({name:'입찰자'+(i+1),val:20+Math.floor(Math.random()*70),active:true,isMe:false});
+    enS={price:10,myVal:myVal,bidders:bidders,done:false,log:[]};
+    document.getElementById('en-val').textContent=myVal;
+    document.getElementById('en-price').textContent='10';
+    document.getElementById('en-result').innerHTML='';
+    document.getElementById('en-btns').style.display='flex';
+    enRender();
+  }
+  function enRender(){
+    var html='';enS.bidders.forEach(function(b){
+      html+=`<div class="bidder${b.active?'':' '} ${b.isMe?' you':''}" style="${b.active?'':'opacity:0.4'}">
+        <div class="bname">${b.name}</div><div class="bval">${b.isMe?'(나)':b.active?'참여':'포기'}</div></div>`;
+    });
+    document.getElementById('en-bidders').innerHTML=html;
+    document.getElementById('en-log').innerHTML=enS.log.map(function(l){return '<div class="step">'+l+'</div>';}).join('');
+  }
+  window.enBid=function(){
+    if(enS.done)return;
+    enS.price+=5;
+    document.getElementById('en-price').textContent=enS.price;
+    // AI bidders drop out if price exceeds their value
+    enS.bidders.forEach(function(b){
+      if(!b.isMe&&b.active&&b.val<enS.price){
+        b.active=false;
+        enS.log.push(b.name+' 포기 (가격 '+enS.price+' > 가치)');
+      }
+    });
+    var activeCount=enS.bidders.filter(function(b){return b.active;}).length;
+    if(activeCount<=1){
+      enS.done=true;
+      var winner=enS.bidders.find(function(b){return b.active;});
+      var profit=winner.isMe?(enS.myVal-enS.price):0;
+      var cls=winner.isMe?(profit>=0?'good':'bad'):'neutral';
+      document.getElementById('en-result').innerHTML=`<div class="big ${cls}">${winner.isMe?'낙찰! 가격: '+enS.price+', 이윤: '+profit:winner.name+' 낙찰 (가격: '+enS.price+')'}</div>`;
+      document.getElementById('en-btns').style.display='none';
+    }
+    enRender();
+  };
+  window.enDrop=function(){
+    if(enS.done)return;
+    enS.bidders[0].active=false;
+    enS.log.push('나 포기 (가격 '+enS.price+')');
+    // continue auction among AI
+    while(true){
+      var active=enS.bidders.filter(function(b){return b.active;});
+      if(active.length<=1)break;
+      enS.price+=5;
+      enS.bidders.forEach(function(b){
+        if(!b.isMe&&b.active&&b.val<enS.price){
+          b.active=false;
+          enS.log.push(b.name+' 포기 (가격 '+enS.price+')');
+        }
+      });
+    }
+    enS.done=true;
+    var winner=enS.bidders.find(function(b){return b.active;});
+    document.getElementById('en-price').textContent=enS.price;
+    document.getElementById('en-result').innerHTML=`<div class="big neutral">${winner?winner.name+' 낙찰 (가격: '+enS.price+')':'경매 종료'}</div>`;
+    document.getElementById('en-btns').style.display='none';
+    enRender();
+  };
+  window.enReset=enInit;
+  enInit();
+})();
+
+// ===== 3. DUTCH AUCTION =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>네덜란드식 경매 (내림 경매)</h2><div class="eng">Dutch Auction</div>
+    <div class="insight">가격이 내려가다 누군가 "멈춰!"를 외치면 낙찰 — 꽃시장의 경매 방식.</div>
+    <div class="desc">
+      <h3>규칙</h3>
+      <ul>
+        <li>가격이 100에서 시작하여 5씩 하락</li>
+        <li>먼저 "구매!"를 외친 사람이 그 가격에 낙찰</li>
+        <li>전략적으로 1차 가격 밀봉 입찰과 동등</li>
+      </ul>
+      <div class="key-point">기다리면 싸게 살 수 있지만, 다른 사람에게 빼앗길 위험! 탐욕과 공포의 균형.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div style="text-align:center;margin-bottom:8px">
+      당신의 가치: <span id="du-val" style="color:#06b6d4;font-size:1.3rem;font-weight:700">—</span>
+      <span style="color:#aaa;margin-left:16px">현재 가격:</span> <span id="du-price" style="color:#fbbf24;font-size:1.5rem;font-weight:700">100</span>
+    </div>
+    <div style="height:20px;background:#1a1a3a;border-radius:10px;overflow:hidden;margin:12px 0">
+      <div id="du-bar" style="height:100%;width:100%;background:linear-gradient(90deg,#06b6d4,#0891b2);transition:width .3s;border-radius:10px"></div>
+    </div>
+    <div class="btn-row" id="du-btns">
+      <button class="btn" onclick="duBuy()">구매!</button>
+      <button class="btn" onclick="duPass()">대기 (가격 하락)</button>
+    </div>
+    <div class="result-box" id="du-result"></div>
+    <div class="stat-row" id="du-stats" style="display:none">
+      <div class="stat"><div class="sv" id="du-wins">0</div><div class="sl">낙찰</div></div>
+      <div class="stat"><div class="sv" id="du-profit">0</div><div class="sl">총 이윤</div></div>
+      <div class="stat"><div class="sv" id="du-rounds">0</div><div class="sl">라운드</div></div>
+    </div>
+    <button class="reset-btn" onclick="duReset()">새 경매</button>
+  </div>`;
+  panels.appendChild(div);
+  var duS={wins:0,profit:0,rounds:0},duG;
+  function duInit(){
+    var myVal=30+Math.floor(Math.random()*50);
+    var aiVals=[];for(var i=0;i<4;i++)aiVals.push(20+Math.floor(Math.random()*60));
+    duG={myVal:myVal,aiVals:aiVals,price:100,done:false};
+    document.getElementById('du-val').textContent=myVal;
+    document.getElementById('du-price').textContent='100';
+    document.getElementById('du-bar').style.width='100%';
+    document.getElementById('du-result').innerHTML='';
+    document.getElementById('du-btns').style.display='flex';
+  }
+  window.duBuy=function(){
+    if(duG.done)return;
+    duG.done=true;
+    var profit=duG.myVal-duG.price;
+    duS.rounds++;duS.wins++;duS.profit+=profit;
+    document.getElementById('du-stats').style.display='flex';
+    document.getElementById('du-wins').textContent=duS.wins;
+    document.getElementById('du-profit').textContent=duS.profit;
+    document.getElementById('du-rounds').textContent=duS.rounds;
+    var cls=profit>=0?'good':'bad';
+    document.getElementById('du-result').innerHTML=`<div class="big ${cls}">낙찰! 이윤: ${profit}</div>
+      <div class="detail">가격: ${duG.price} | 가치: ${duG.myVal}</div>`;
+    document.getElementById('du-btns').style.display='none';
+  };
+  window.duPass=function(){
+    if(duG.done)return;
+    duG.price-=5;
+    // check if AI buys
+    var aiBought=false;
+    duG.aiVals.forEach(function(v,i){
+      if(!aiBought&&v>=duG.price&&Math.random()<0.3+(v-duG.price)/100){
+        aiBought=true;
+        duG.done=true;
+        duS.rounds++;
+        document.getElementById('du-stats').style.display='flex';
+        document.getElementById('du-rounds').textContent=duS.rounds;
+        document.getElementById('du-result').innerHTML=`<div class="big neutral">입찰자${i+1}이 ${duG.price}에 낙찰!</div>
+          <div class="detail">당신은 놓쳤습니다.</div>`;
+        document.getElementById('du-btns').style.display='none';
+      }
+    });
+    if(duG.price<=0&&!duG.done){
+      duG.done=true;duS.rounds++;
+      document.getElementById('du-result').innerHTML=`<div class="big neutral">아무도 구매하지 않음</div>`;
+      document.getElementById('du-btns').style.display='none';
+    }
+    document.getElementById('du-price').textContent=duG.price;
+    document.getElementById('du-bar').style.width=duG.price+'%';
+  };
+  window.duReset=function(){duInit();};
+  duInit();
+})();
+
+// ===== 4. ALL-PAY AUCTION =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>올페이 경매</h2><div class="eng">All-Pay Auction</div>
+    <div class="insight">모든 입찰자가 지불하고 1등만 상품을 가져가는 경매 — 로비, 경쟁의 모델.</div>
+    <div class="desc">
+      <h3>규칙</h3>
+      <ul>
+        <li>상품 가치: 100</li>
+        <li>모든 입찰자가 입찰금을 지불</li>
+        <li>최고가 입찰자만 상품 획득</li>
+        <li>패자도 입찰금을 잃음!</li>
+      </ul>
+      <div class="key-point">지대추구(rent-seeking), 로비, 특허 경쟁, 전쟁의 모델입니다. 경쟁이 격화되면 총 입찰액이 상품 가치를 초과하는 "과다 지출"이 발생합니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div class="slider-group">
+      <div class="hdr"><span>내 입찰금 (지불됨)</span><span id="ap-bid-v">30</span></div>
+      <input type="range" min="0" max="100" value="30" id="ap-bid" oninput="document.getElementById('ap-bid-v').textContent=this.value">
+    </div>
+    <div class="btn-row"><button class="btn" onclick="apPlay()">입찰!</button></div>
+    <div class="bidder-row" id="ap-bidders"></div>
+    <div class="result-box" id="ap-result"></div>
+    <div class="stat-row" id="ap-stats" style="display:none">
+      <div class="stat"><div class="sv" id="ap-wins">0</div><div class="sl">낙찰</div></div>
+      <div class="stat"><div class="sv" id="ap-profit">0</div><div class="sl">총 손익</div></div>
+      <div class="stat"><div class="sv" id="ap-rounds">0</div><div class="sl">라운드</div></div>
+    </div>
+    <button class="reset-btn" onclick="apReset()">초기화</button>
+  </div>`;
+  panels.appendChild(div);
+  var apS={rounds:0,wins:0,profit:0};
+  window.apPlay=function(){
+    var myBid=+document.getElementById('ap-bid').value;
+    var bids=[{name:'나',bid:myBid,isMe:true}];
+    for(var i=0;i<4;i++) bids.push({name:'입찰자'+(i+1),bid:Math.floor(Math.random()*80),isMe:false});
+    bids.sort(function(a,b){return b.bid-a.bid;});
+    var winner=bids[0];
+    var totalSpent=bids.reduce(function(a,b){return a+b.bid;},0);
+    var profit=winner.isMe?(100-myBid):(-myBid);
+    apS.rounds++;if(winner.isMe)apS.wins++;apS.profit+=profit;
+    var html='';bids.forEach(function(b){
+      html+=`<div class="bidder${b===winner?' winner':''}${b.isMe?' you':''}">
+        <div class="bname">${b.name}</div><div class="bval">${b.bid}</div></div>`;
+    });
+    document.getElementById('ap-bidders').innerHTML=html;
+    document.getElementById('ap-stats').style.display='flex';
+    document.getElementById('ap-wins').textContent=apS.wins;
+    document.getElementById('ap-profit').textContent=apS.profit;
+    document.getElementById('ap-rounds').textContent=apS.rounds;
+    var cls=profit>0?'good':profit===0?'neutral':'bad';
+    document.getElementById('ap-result').innerHTML=`<div class="big ${cls}">${profit>0?'+':profit===0?'':'-'}${Math.abs(profit)}</div>
+      <div class="detail">${winner.isMe?'낙찰! 100 - '+myBid+' = '+profit:winner.name+' 낙찰. 내 입찰금 '+myBid+' 손실'} | 전체 지출: ${totalSpent} (상품 가치: 100)</div>`;
+  };
+  window.apReset=function(){apS={rounds:0,wins:0,profit:0};document.getElementById('ap-result').innerHTML='';document.getElementById('ap-bidders').innerHTML='';document.getElementById('ap-stats').style.display='none';};
+})();
+
+// ===== 5. VCG =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>VCG 메커니즘</h2><div class="eng">Vickrey-Clarke-Groves Mechanism</div>
+    <div class="insight">각 입찰자가 다른 사람에게 끼치는 "외부효과"만큼 지불하게 하여 진실 보고를 유도.</div>
+    <div class="desc">
+      <h3>규칙 (2개 아이템, 3명의 입찰자)</h3>
+      <ul>
+        <li>각 입찰자가 각 아이템에 대한 가치를 보고</li>
+        <li>사회적 잉여를 최대화하는 배분 결정</li>
+        <li>각자의 지불액 = "내가 없었으면 다른 사람들이 얻었을 잉여" - "나 빼고 다른 사람들의 현재 잉여"</li>
+      </ul>
+      <div class="key-point">VCG에서는 진실 보고가 지배전략! 비크리 경매는 VCG의 특수한 경우입니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div style="color:#aaa;text-align:center;margin-bottom:12px">아이템 A, B에 대한 가치를 입력하세요 (입찰자 2,3은 AI)</div>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:16px">
+      <div class="stat"><div class="sl">나 → 아이템A</div><input type="number" id="vcg-1a" value="40" min="0" max="100" style="width:60px;background:#0a0a1a;border:1px solid #3a3a6a;color:#fff;padding:4px;text-align:center;border-radius:4px"></div>
+      <div class="stat"><div class="sl">나 → 아이템B</div><input type="number" id="vcg-1b" value="30" min="0" max="100" style="width:60px;background:#0a0a1a;border:1px solid #3a3a6a;color:#fff;padding:4px;text-align:center;border-radius:4px"></div>
+    </div>
+    <div class="btn-row"><button class="btn" onclick="vcgCalc()">VCG 계산</button></div>
+    <div class="result-box" id="vcg-result"></div>
+  </div>`;
+  panels.appendChild(div);
+  window.vcgCalc=function(){
+    var v1a=+document.getElementById('vcg-1a').value||0;
+    var v1b=+document.getElementById('vcg-1b').value||0;
+    var v2a=20+Math.floor(Math.random()*40);var v2b=25+Math.floor(Math.random()*40);
+    var v3a=15+Math.floor(Math.random()*40);var v3b=30+Math.floor(Math.random()*40);
+    // Allocate 2 items to 3 bidders (each gets at most 1)
+    var allocs=[[1,2],[1,3],[2,1],[2,3],[3,1],[3,2]]; // [who gets A, who gets B]
+    var vals=[[0,v1a,v2a,v3a],[0,v1b,v2b,v3b]]; // vals[item][bidder]
+    var bestAlloc=null,bestSW=-1;
+    allocs.forEach(function(al){
+      var sw=vals[0][al[0]]+vals[1][al[1]];
+      if(sw>bestSW){bestSW=sw;bestAlloc=al;}
+    });
+    // VCG payments
+    function swWithout(exclude){
+      var best=-1;
+      allocs.forEach(function(al){
+        if(al[0]===exclude||al[1]===exclude)return;
+        var sw=vals[0][al[0]]+vals[1][al[1]];
+        if(sw>best)best=sw;
+      });
+      return best>=0?best:0;
+    }
+    var names=['','나','입찰자2','입찰자3'];
+    var payments=[];
+    for(var p=1;p<=3;p++){
+      var othersNow=(bestAlloc[0]===p?0:vals[0][bestAlloc[0]])+(bestAlloc[1]===p?0:vals[1][bestAlloc[1]]);
+      var othersWithout=swWithout(p);
+      payments[p]=othersWithout-othersNow;
+    }
+    var myItem=bestAlloc[0]===1?'A':(bestAlloc[1]===1?'B':'없음');
+    var myVal=myItem==='A'?v1a:(myItem==='B'?v1b:0);
+    var mySurplus=myVal-payments[1];
+    var cls=mySurplus>0?'good':mySurplus===0?'neutral':'bad';
+    document.getElementById('vcg-result').innerHTML=`
+      <table class="match-table">
+        <tr><th></th><th>아이템A 가치</th><th>아이템B 가치</th><th>배정</th><th>VCG 지불</th><th>순이익</th></tr>
+        <tr><td style="color:#06b6d4;font-weight:700">나</td><td>${v1a}</td><td>${v1b}</td><td>${myItem}</td><td>${payments[1]}</td><td class="${cls}">${mySurplus}</td></tr>
+        <tr><td>입찰자2</td><td>${v2a}</td><td>${v2b}</td><td>${bestAlloc[0]===2?'A':(bestAlloc[1]===2?'B':'없음')}</td><td>${payments[2]}</td><td>${(bestAlloc[0]===2?v2a:(bestAlloc[1]===2?v2b:0))-payments[2]}</td></tr>
+        <tr><td>입찰자3</td><td>${v3a}</td><td>${v3b}</td><td>${bestAlloc[0]===3?'A':(bestAlloc[1]===3?'B':'없음')}</td><td>${payments[3]}</td><td>${(bestAlloc[0]===3?v3a:(bestAlloc[1]===3?v3b:0))-payments[3]}</td></tr>
+      </table>
+      <div class="detail" style="margin-top:10px">사회적 잉여 최대화 배분: A→${names[bestAlloc[0]]}, B→${names[bestAlloc[1]]} (총 ${bestSW})</div>`;
+  };
+})();
+
+// ===== 6. GALE-SHAPLEY =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>게일-섀플리 알고리즘</h2><div class="eng">Gale-Shapley Deferred Acceptance</div>
+    <div class="insight">안정 매칭을 보장하는 알고리즘 — 2012년 노벨 경제학상.</div>
+    <div class="desc">
+      <h3>규칙 (3남 3녀 매칭)</h3>
+      <ul>
+        <li>각 남성이 가장 선호하는 여성에게 프로포즈</li>
+        <li>여성은 받은 프로포즈 중 최선을 "잠정 수락", 나머지 거절</li>
+        <li>거절당한 남성은 다음 선호로 프로포즈</li>
+        <li>모두 매칭될 때까지 반복</li>
+      </ul>
+      <div class="key-point">결과는 항상 <b>안정 매칭</b> (블로킹 페어 없음). 프로포즈하는 쪽에 유리한 결과!</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div class="btn-row">
+      <button class="btn" onclick="gsRun()">알고리즘 실행</button>
+      <button class="reset-btn" onclick="gsReset()">새로운 선호도</button>
+    </div>
+    <div id="gs-prefs"></div>
+    <div class="step-log" id="gs-log"></div>
+    <div class="result-box" id="gs-result"></div>
+  </div>`;
+  panels.appendChild(div);
+  var gsPrefs;
+  function gsGenPrefs(){
+    var men=['A','B','C'],women=['X','Y','Z'];
+    gsPrefs={men:{},women:{}};
+    men.forEach(function(m){gsPrefs.men[m]=shuffle(women.slice());});
+    women.forEach(function(w){gsPrefs.women[w]=shuffle(men.slice());});
+    var html='<div style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin:12px 0">';
+    html+='<div><div style="color:#06b6d4;font-weight:700;margin-bottom:6px;text-align:center">남성 선호도</div>';
+    ['A','B','C'].forEach(function(m){html+=`<div style="margin-bottom:4px"><span style="color:#06b6d4">${m}:</span> ${gsPrefs.men[m].join(' > ')}</div>`;});
+    html+='</div><div><div style="color:#ec4899;font-weight:700;margin-bottom:6px;text-align:center">여성 선호도</div>';
+    ['X','Y','Z'].forEach(function(w){html+=`<div style="margin-bottom:4px"><span style="color:#ec4899">${w}:</span> ${gsPrefs.women[w].join(' > ')}</div>`;});
+    html+='</div></div>';
+    document.getElementById('gs-prefs').innerHTML=html;
+    document.getElementById('gs-log').innerHTML='';
+    document.getElementById('gs-result').innerHTML='';
+  }
+  function shuffle(arr){for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t;}return arr;}
+  window.gsRun=function(){
+    var match={};var freeM=['A','B','C'];var nextProp={A:0,B:0,C:0};var engaged={};
+    var log=[];var round=0;
+    while(freeM.length>0){
+      round++;var m=freeM[0];
+      var w=gsPrefs.men[m][nextProp[m]];
+      nextProp[m]++;
+      log.push(`<span class="highlight">라운드 ${round}:</span> ${m} → ${w}에게 프로포즈`);
+      if(!engaged[w]){
+        engaged[w]=m;freeM.shift();
+        log.push(`&nbsp;&nbsp;${w}: ${m}을 잠정 수락`);
+      } else {
+        var current=engaged[w];
+        var wPref=gsPrefs.women[w];
+        if(wPref.indexOf(m)<wPref.indexOf(current)){
+          engaged[w]=m;freeM.shift();freeM.push(current);
+          log.push(`&nbsp;&nbsp;${w}: ${current} 대신 ${m}을 선택! (${current} 거절됨)`);
+        } else {
+          log.push(`&nbsp;&nbsp;${w}: ${m} 거절 (${current} 유지)`);
+        }
+      }
+    }
+    document.getElementById('gs-log').innerHTML=log.map(function(l){return '<div class="step">'+l+'</div>';}).join('');
+    var pairs=[];for(var w in engaged) pairs.push(engaged[w]+' - '+w);
+    document.getElementById('gs-result').innerHTML=`<div class="big good">안정 매칭 완료!</div>
+      <div class="detail">${pairs.join(' | ')}</div>`;
+  };
+  window.gsReset=gsGenPrefs;
+  gsGenPrefs();
+})();
+
+// ===== 7. TTC =====
+(function(){
+  var div=document.createElement('div');div.className='game-panel';
+  div.innerHTML=`
+  <div class="card">
+    <h2>탑 트레이딩 사이클 (TTC)</h2><div class="eng">Top Trading Cycles</div>
+    <div class="insight">각자 소유물이 있고 교환하고 싶을 때 — 장기 기증, 기숙사 배정에 활용.</div>
+    <div class="desc">
+      <h3>규칙 (4명)</h3>
+      <ul>
+        <li>각 참가자가 하나의 물건(방)을 소유</li>
+        <li>각자 가장 원하는 물건을 가리킴 (자기 것도 가능)</li>
+        <li>사이클이 형성되면 그 사이클 내에서 교환 실행</li>
+        <li>교환된 사람들은 빠지고, 남은 사람들로 반복</li>
+      </ul>
+      <div class="key-point">TTC는 <b>전략적 안전성</b> (진실 보고가 지배전략)과 <b>파레토 효율</b>을 동시에 달성합니다.</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div class="btn-row">
+      <button class="btn" onclick="ttcRun()">TTC 실행</button>
+      <button class="reset-btn" onclick="ttcReset()">새로운 선호도</button>
+    </div>
+    <div id="ttc-prefs"></div>
+    <div class="step-log" id="ttc-log"></div>
+    <div class="result-box" id="ttc-result"></div>
+  </div>`;
+  panels.appendChild(div);
+  var ttcData;
+  function ttcGen(){
+    var players=['A','B','C','D'];
+    var items=['방1','방2','방3','방4'];
+    ttcData={own:{},prefs:{}};
+    players.forEach(function(p,i){ttcData.own[p]=items[i];ttcData.prefs[p]=shuffle(items.slice());});
+    var html='<table class="match-table"><tr><th>참가자</th><th>소유</th><th>선호순위</th></tr>';
+    players.forEach(function(p){html+=`<tr><td style="color:#06b6d4;font-weight:700">${p}</td><td>${ttcData.own[p]}</td><td>${ttcData.prefs[p].join(' > ')}</td></tr>`;});
+    html+='</table>';
+    document.getElementById('ttc-prefs').innerHTML=html;
+    document.getElementById('ttc-log').innerHTML='';
+    document.getElementById('ttc-result').innerHTML='';
+  }
+  function shuffle(arr){for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t;}return arr;}
+  window.ttcRun=function(){
+    var own=Object.assign({},ttcData.own);
+    var prefs={};for(var k in ttcData.prefs)prefs[k]=ttcData.prefs[k].slice();
+    var remaining=['A','B','C','D'];
+    var result={};var log=[];var round=0;
+    while(remaining.length>0){
+      round++;
+      // each person points to owner of their top remaining item
+      var points={};
+      remaining.forEach(function(p){
+        var topItem;
+        for(var i=0;i<prefs[p].length;i++){
+          var item=prefs[p][i];
+          var owner=null;remaining.forEach(function(r){if(own[r]===item)owner=r;});
+          if(owner!==null){topItem={item:item,owner:owner};break;}
+        }
+        points[p]=topItem.owner;
+      });
+      var pointsStr=remaining.map(function(p){return p+'→'+points[p];}).join(', ');
+      log.push(`<span class="highlight">라운드 ${round}:</span> ${pointsStr}`);
+      // find cycles
+      var visited={};var cycles=[];
+      remaining.forEach(function(start){
+        if(visited[start])return;
+        var path=[];var cur=start;
+        while(!visited[cur]){visited[cur]=true;path.push(cur);cur=points[cur];}
+        var cycleStart=cur;var cycle=[];
+        var inCycle=false;
+        for(var i=0;i<path.length;i++){
+          if(path[i]===cycleStart)inCycle=true;
+          if(inCycle)cycle.push(path[i]);
+        }
+        if(cycle.length>0)cycles.push(cycle);
+      });
+      cycles.forEach(function(cycle){
+        log.push(`&nbsp;&nbsp;사이클 발견: ${cycle.join(' → ')} → ${cycle[0]}`);
+        // execute exchange: each gets what they pointed to
+        cycle.forEach(function(p){
+          var target=points[p];
+          result[p]=own[target];
+        });
+        // remove from remaining
+        cycle.forEach(function(p){
+          var idx=remaining.indexOf(p);if(idx>=0)remaining.splice(idx,1);
+        });
+      });
+    }
+    document.getElementById('ttc-log').innerHTML=log.map(function(l){return '<div class="step">'+l+'</div>';}).join('');
+    var pairs=[];for(var p in result)pairs.push(p+': '+ttcData.own[p]+' → '+result[p]);
+    document.getElementById('ttc-result').innerHTML=`<div class="big good">TTC 교환 완료!</div>
+      <div class="detail">${pairs.join(' | ')}</div>`;
+  };
+  window.ttcReset=ttcGen;
+  ttcGen();
+})();
+</script>
+</body>
+</html>

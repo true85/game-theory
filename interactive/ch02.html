@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch2: 정상형 게임의 표현과 해석</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow-x:hidden;background:#0a0a1a;color:#e2e8f0;font-family:'Segoe UI','Malgun Gothic',sans-serif;line-height:1.6;padding:20px}
+a{color:#34d399;text-decoration:none}
+.ch-content{max-width:1100px;margin:0 auto}
+a:hover{text-decoration:underline}
+.back-link{display:inline-block;margin-bottom:24px;font-size:15px}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#34d399,#5eead4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.card{background:#1e1e3a;border-radius:14px;padding:32px;margin-bottom:32px;border:1px solid #2e2e5a;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#34d399,#5eead4)}
+.card h2{font-size:1.3em;color:#34d399;margin-bottom:6px}
+.card .desc{color:#94a3b8;font-size:.9em;margin-bottom:20px;line-height:1.7}
+
+/* Payoff Matrix */
+.matrix-wrap{display:flex;justify-content:center;margin:20px 0;overflow-x:auto}
+table.payoff{border-collapse:collapse}
+table.payoff th,table.payoff td{border:1px solid #3a3a5a;text-align:center;min-width:110px;height:52px;position:relative;padding:0}
+table.payoff th{background:#16163a;color:#94a3b8;font-weight:600;font-size:.88em;padding:10px 14px}
+table.payoff th.corner{background:#0e0e25;border-color:#2e2e5a}
+table.payoff th.elim-header{text-decoration:line-through;opacity:.35}
+table.payoff td{background:#12122a;transition:all .35s ease}
+table.payoff td.eliminated{background:#0d0d1a !important;opacity:.3}
+table.payoff td.eliminated .payoff-pair{text-decoration:line-through}
+table.payoff td.dominant-cell{background:rgba(52,211,153,.1);box-shadow:inset 0 0 0 2px #34d399}
+table.payoff td.dominated-cell{background:rgba(239,68,68,.1);box-shadow:inset 0 0 0 2px #ef4444}
+.payoff-pair{display:flex;justify-content:center;align-items:center;gap:4px;font-size:.95em;font-weight:600;padding:6px 8px}
+.payoff-pair input{width:38px;background:transparent;border:none;border-bottom:1px dashed #4a4a6a;color:inherit;text-align:center;font-size:.95em;font-weight:600;padding:2px 0;outline:none;transition:border-color .2s}
+.payoff-pair input:focus{border-bottom-color:#34d399}
+.p1-val,.p1-input{color:#60a5fa !important}
+.p2-val,.p2-input{color:#34d399 !important}
+.comma{color:#4a4a6a}
+.best-marker{position:absolute;top:2px;right:5px;font-size:.7em;color:#fbbf24;font-weight:700;pointer-events:none}
+.row-label{background:#16163a !important;color:#94a3b8 !important;font-weight:600;font-size:.88em;padding:10px 14px !important}
+.row-label.elim-label{text-decoration:line-through;opacity:.35}
+
+/* Buttons */
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.btn{padding:10px 22px;border:none;border-radius:8px;font-size:.9em;font-weight:600;cursor:pointer;transition:all .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-primary{background:linear-gradient(135deg,#34d399,#10b981);color:#0a0a1a}
+.btn-primary:hover{box-shadow:0 4px 20px rgba(52,211,153,.3)}
+.btn-secondary{background:#2a2a4a;color:#e2e8f0;border:1px solid #3a3a5a}
+.btn-secondary:hover{background:#3a3a5a}
+.btn-danger{background:linear-gradient(135deg,#f87171,#ef4444);color:#fff}
+.btn-danger:hover{box-shadow:0 4px 20px rgba(239,68,68,.3)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none !important;box-shadow:none !important}
+
+/* Log / explanation */
+.log{background:#0e0e25;border:1px solid #2a2a4a;border-radius:10px;padding:16px 20px;margin-top:16px;min-height:50px;font-size:.9em;color:#cbd5e1;white-space:pre-wrap;line-height:1.8}
+.log .step-line{margin-bottom:4px}
+.log .step-line b{color:#fbbf24}
+.log .hl-green{color:#34d399;font-weight:600}
+.log .hl-red{color:#f87171;font-weight:600}
+.log .hl-blue{color:#60a5fa;font-weight:600}
+
+/* Legend */
+.legend{display:flex;gap:20px;font-size:.82em;color:#64748b;margin-bottom:12px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend .dot{width:14px;height:14px;border-radius:3px;display:inline-block;border:2px solid}
+
+@media(max-width:640px){
+  h1{font-size:1.5em}
+  .card{padding:20px 16px}
+  table.payoff th,table.payoff td{min-width:85px;height:46px}
+  .payoff-pair input{width:30px}
+}
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="ch01.html">&larr; 이전</a>
+    <a href="ch03.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1>Ch.02 정상형 게임의 표현과 해석</h1>
+<p class="subtitle">보수 행렬에서 지배전략, 최적반응, 피지배전략 반복 제거(IESDS)를 분석합니다.</p>
+
+<div class="ch-content">
+
+<!-- ============ Section 1 ============ -->
+<div class="card">
+  <h2>1. 지배전략 &amp; 최적반응 분석기</h2>
+  <p class="desc">보수 값을 직접 수정할 수 있습니다. P1 보수: <span style="color:#60a5fa;font-weight:600">파랑</span>, P2 보수: <span style="color:#34d399;font-weight:600">초록</span></p>
+
+  <div class="legend">
+    <span><span class="dot" style="background:rgba(52,211,153,.15);border-color:#34d399"></span> 지배전략</span>
+    <span><span class="dot" style="background:rgba(239,68,68,.15);border-color:#ef4444"></span> 피지배전략</span>
+    <span style="color:#fbbf24;font-weight:700;font-size:1.1em">&#9733;</span><span> 최적반응</span>
+  </div>
+
+  <div class="matrix-wrap">
+    <table class="payoff" id="matrix1">
+      <thead>
+        <tr>
+          <th class="corner">P1 &#8726; P2</th>
+          <th>좌</th><th>중</th><th>우</th>
+        </tr>
+      </thead>
+      <tbody id="m1body"></tbody>
+    </table>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="findDominance()">지배전략 찾기</button>
+    <button class="btn btn-secondary" onclick="showBestResponse()">최적반응 표시</button>
+    <button class="btn btn-secondary" onclick="resetS1()">초기화</button>
+  </div>
+  <div class="log" id="log1">분석 결과가 여기에 표시됩니다.</div>
+</div>
+
+<!-- ============ Section 2 ============ -->
+<div class="card">
+  <h2>2. 피지배전략 반복 제거 (IESDS)</h2>
+  <p class="desc">"다음 단계" 버튼을 눌러 엄밀 피지배전략을 한 단계씩 제거합니다.</p>
+
+  <div class="matrix-wrap">
+    <table class="payoff" id="matrix2">
+      <thead>
+        <tr>
+          <th class="corner">P1 &#8726; P2</th>
+          <th id="h2c0">좌</th><th id="h2c1">중</th><th id="h2c2">우</th>
+        </tr>
+      </thead>
+      <tbody id="m2body"></tbody>
+    </table>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" id="btnNext" onclick="iesdsNext()">다음 단계</button>
+    <button class="btn btn-danger" onclick="iesdsReset()">초기화</button>
+  </div>
+  <div class="log" id="log2">IESDS 과정이 여기에 표시됩니다.</div>
+</div>
+
+<script>
+// ===== Defaults =====
+const DEF = [
+  [[4,3],[5,1],[6,2]],
+  [[2,1],[3,4],[3,6]],
+  [[3,0],[9,2],[0,8]]
+];
+const RN = ['상','중','하'];
+const CN = ['좌','중','우'];
+
+// ============ Section 1 ============
+
+function buildM1() {
+  const tb = document.getElementById('m1body');
+  tb.innerHTML = '';
+  for (let r = 0; r < 3; r++) {
+    const tr = document.createElement('tr');
+    const th = document.createElement('td');
+    th.className = 'row-label'; th.textContent = RN[r];
+    tr.appendChild(th);
+    for (let c = 0; c < 3; c++) {
+      const td = document.createElement('td');
+      td.id = 'c1-' + r + '-' + c;
+      td.innerHTML =
+        '<span class="best-marker" id="br-' + r + '-' + c + '"></span>' +
+        '<div class="payoff-pair">' +
+        '<input class="p1-input" id="v1-' + r + '-' + c + '" value="' + DEF[r][c][0] + '">' +
+        '<span class="comma">,</span>' +
+        '<input class="p2-input" id="v2-' + r + '-' + c + '" value="' + DEF[r][c][1] + '">' +
+        '</div>';
+      tr.appendChild(td);
+    }
+    tb.appendChild(tr);
+  }
+}
+
+function gv() {
+  const m = [];
+  for (let r = 0; r < 3; r++) {
+    m[r] = [];
+    for (let c = 0; c < 3; c++) {
+      m[r][c] = [
+        parseFloat(document.getElementById('v1-' + r + '-' + c).value) || 0,
+        parseFloat(document.getElementById('v2-' + r + '-' + c).value) || 0
+      ];
+    }
+  }
+  return m;
+}
+
+function clearHL() {
+  for (let r = 0; r < 3; r++)
+    for (let c = 0; c < 3; c++) {
+      const td = document.getElementById('c1-' + r + '-' + c);
+      td.classList.remove('dominant-cell', 'dominated-cell');
+      document.getElementById('br-' + r + '-' + c).textContent = '';
+    }
+}
+
+function findDominance() {
+  clearHL();
+  const m = gv();
+  const log = [];
+
+  // P1: check each row pair
+  const p1Dom = new Set(), p1Dmd = new Set();
+  for (let a = 0; a < 3; a++) {
+    for (let b = 0; b < 3; b++) {
+      if (a === b) continue;
+      let allBetter = true;
+      for (let c = 0; c < 3; c++) {
+        if (m[a][c][0] <= m[b][c][0]) { allBetter = false; break; }
+      }
+      if (allBetter) {
+        p1Dom.add(a); p1Dmd.add(b);
+        const detail = [0,1,2].map(c => m[a][c][0] + '>' + m[b][c][0]).join(', ');
+        log.push('P1: "' + RN[a] + '"이 "' + RN[b] + '"을 엄밀 지배  (' + detail + ')');
+      }
+    }
+  }
+
+  // P2: check each col pair
+  const p2Dom = new Set(), p2Dmd = new Set();
+  for (let a = 0; a < 3; a++) {
+    for (let b = 0; b < 3; b++) {
+      if (a === b) continue;
+      let allBetter = true;
+      for (let r = 0; r < 3; r++) {
+        if (m[r][a][1] <= m[r][b][1]) { allBetter = false; break; }
+      }
+      if (allBetter) {
+        p2Dom.add(a); p2Dmd.add(b);
+        const detail = [0,1,2].map(r => m[r][a][1] + '>' + m[r][b][1]).join(', ');
+        log.push('P2: "' + CN[a] + '"이 "' + CN[b] + '"을 엄밀 지배  (' + detail + ')');
+      }
+    }
+  }
+
+  // Highlight
+  for (const r of p1Dom) for (let c = 0; c < 3; c++) document.getElementById('c1-' + r + '-' + c).classList.add('dominant-cell');
+  for (const r of p1Dmd) if (!p1Dom.has(r)) for (let c = 0; c < 3; c++) document.getElementById('c1-' + r + '-' + c).classList.add('dominated-cell');
+  for (const c of p2Dom) for (let r = 0; r < 3; r++) document.getElementById('c1-' + r + '-' + c).classList.add('dominant-cell');
+  for (const c of p2Dmd) if (!p2Dom.has(c)) for (let r = 0; r < 3; r++) document.getElementById('c1-' + r + '-' + c).classList.add('dominated-cell');
+
+  if (log.length === 0) log.push('엄밀 지배 관계가 발견되지 않았습니다.');
+
+  document.getElementById('log1').innerHTML = log.join('\n');
+}
+
+function showBestResponse() {
+  clearHL();
+  const m = gv();
+  const log = [];
+
+  // P1 best response: for each col, find best row
+  for (let c = 0; c < 3; c++) {
+    let best = -Infinity, brs = [];
+    for (let r = 0; r < 3; r++) { if (m[r][c][0] > best) { best = m[r][c][0]; brs = [r]; } else if (m[r][c][0] === best) brs.push(r); }
+    for (const r of brs) {
+      const el = document.getElementById('br-' + r + '-' + c);
+      el.textContent = (el.textContent ? el.textContent + ' ' : '') + '\u2605\u2081';
+    }
+    log.push('P2가 "' + CN[c] + '" \u2192 P1 최적반응: ' + brs.map(r => RN[r]).join(', ') + '  (보수 ' + best + ')');
+  }
+
+  // P2 best response: for each row, find best col
+  for (let r = 0; r < 3; r++) {
+    let best = -Infinity, bcs = [];
+    for (let c = 0; c < 3; c++) { if (m[r][c][1] > best) { best = m[r][c][1]; bcs = [c]; } else if (m[r][c][1] === best) bcs.push(c); }
+    for (const c of bcs) {
+      const el = document.getElementById('br-' + r + '-' + c);
+      el.textContent = (el.textContent ? el.textContent + ' ' : '') + '\u2605\u2082';
+    }
+    log.push('P1이 "' + RN[r] + '" \u2192 P2 최적반응: ' + bcs.map(c => CN[c]).join(', ') + '  (보수 ' + best + ')');
+  }
+
+  // Nash equilibrium
+  log.push('');
+  log.push('\u203B \u2605\u2081과 \u2605\u2082가 동시에 있는 셀 = 내쉬균형 후보');
+  let found = false;
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    const txt = document.getElementById('br-' + r + '-' + c).textContent;
+    if (txt.includes('\u2605\u2081') && txt.includes('\u2605\u2082')) {
+      document.getElementById('c1-' + r + '-' + c).classList.add('dominant-cell');
+      log.push('  \u2192 (' + RN[r] + ', ' + CN[c] + ') = (' + m[r][c][0] + ', ' + m[r][c][1] + ') \u2014 내쉬균형');
+      found = true;
+    }
+  }
+  if (!found) log.push('  순수전략 내쉬균형이 존재하지 않습니다.');
+
+  document.getElementById('log1').innerHTML = log.join('\n');
+}
+
+function resetS1() {
+  buildM1();
+  document.getElementById('log1').textContent = '분석 결과가 여기에 표시됩니다.';
+}
+
+// ============ Section 2: IESDS ============
+
+let iesds;
+
+function iesdsReset() {
+  iesds = {
+    matrix: DEF.map(r => r.map(c => [...c])),
+    rows: [0, 1, 2],
+    cols: [0, 1, 2],
+    stepIdx: 0,
+    steps: [],
+    done: false
+  };
+  computeSteps();
+  renderM2();
+  document.getElementById('log2').innerHTML = 'IESDS 과정이 여기에 표시됩니다.';
+  document.getElementById('btnNext').disabled = false;
+}
+
+function computeSteps() {
+  const m = iesds.matrix;
+  let rows = [...iesds.rows], cols = [...iesds.cols];
+  const steps = [];
+
+  let changed = true;
+  while (changed) {
+    changed = false;
+
+    // P1 rows
+    for (let i = 0; i < rows.length && !changed; i++) {
+      const r = rows[i];
+      for (let j = 0; j < rows.length && !changed; j++) {
+        const r2 = rows[j];
+        if (r === r2) continue;
+        let dom = true;
+        for (const c of cols) {
+          if (m[r2][c][0] <= m[r][c][0]) { dom = false; break; }
+        }
+        if (dom) {
+          const detail = cols.map(c => m[r2][c][0] + '>' + m[r][c][0]).join(', ');
+          steps.push({
+            type: 'row', idx: r, by: r2,
+            msg: 'P1: "' + RN[r] + '"은 "' + RN[r2] + '"에 의해 엄밀 지배됩니다.  (' + detail + ')\n     \u2192 "' + RN[r] + '" 전략을 제거합니다.'
+          });
+          rows = rows.filter(x => x !== r);
+          changed = true;
+        }
+      }
+    }
+    if (changed) continue;
+
+    // P2 cols
+    for (let i = 0; i < cols.length && !changed; i++) {
+      const c = cols[i];
+      for (let j = 0; j < cols.length && !changed; j++) {
+        const c2 = cols[j];
+        if (c === c2) continue;
+        let dom = true;
+        for (const r of rows) {
+          if (m[r][c2][1] <= m[r][c][1]) { dom = false; break; }
+        }
+        if (dom) {
+          const detail = rows.map(r => m[r][c2][1] + '>' + m[r][c][1]).join(', ');
+          steps.push({
+            type: 'col', idx: c, by: c2,
+            msg: 'P2: "' + CN[c] + '"은 "' + CN[c2] + '"에 의해 엄밀 지배됩니다.  (' + detail + ')\n     \u2192 "' + CN[c] + '" 전략을 제거합니다.'
+          });
+          cols = cols.filter(x => x !== c);
+          changed = true;
+        }
+      }
+    }
+  }
+
+  // Final
+  if (rows.length > 0 && cols.length > 0) {
+    const pairs = [];
+    for (const r of rows) for (const c of cols) pairs.push('(' + RN[r] + ', ' + CN[c] + ') = (' + m[r][c][0] + ', ' + m[r][c][1] + ')');
+    steps.push({
+      type: 'done',
+      msg: 'IESDS 완료! 생존 전략 조합: ' + pairs.join(', ')
+    });
+  } else {
+    steps.push({ type: 'done', msg: '제거할 피지배전략이 없습니다.' });
+  }
+
+  iesds.steps = steps;
+}
+
+function renderM2() {
+  const m = iesds.matrix;
+  const elimR = new Set([0, 1, 2].filter(r => !iesds.rows.includes(r)));
+  const elimC = new Set([0, 1, 2].filter(c => !iesds.cols.includes(c)));
+
+  for (let c = 0; c < 3; c++) {
+    const th = document.getElementById('h2c' + c);
+    th.className = elimC.has(c) ? 'elim-header' : '';
+  }
+
+  const tb = document.getElementById('m2body');
+  tb.innerHTML = '';
+  for (let r = 0; r < 3; r++) {
+    const tr = document.createElement('tr');
+    const th = document.createElement('td');
+    th.className = 'row-label' + (elimR.has(r) ? ' elim-label' : '');
+    th.textContent = RN[r];
+    tr.appendChild(th);
+    for (let c = 0; c < 3; c++) {
+      const td = document.createElement('td');
+      const isElim = elimR.has(r) || elimC.has(c);
+      if (isElim) td.classList.add('eliminated');
+      // Highlight survivor at end
+      if (iesds.done && !isElim) td.classList.add('dominant-cell');
+      td.innerHTML =
+        '<div class="payoff-pair">' +
+        '<span class="p1-val">' + m[r][c][0] + '</span>' +
+        '<span class="comma">,</span>' +
+        '<span class="p2-val">' + m[r][c][1] + '</span>' +
+        '</div>';
+      tr.appendChild(td);
+    }
+    tb.appendChild(tr);
+  }
+}
+
+function iesdsNext() {
+  if (iesds.stepIdx >= iesds.steps.length) return;
+
+  const step = iesds.steps[iesds.stepIdx];
+  iesds.stepIdx++;
+
+  if (step.type === 'row') {
+    iesds.rows = iesds.rows.filter(x => x !== step.idx);
+  } else if (step.type === 'col') {
+    iesds.cols = iesds.cols.filter(x => x !== step.idx);
+  }
+
+  if (step.type === 'done') {
+    iesds.done = true;
+    document.getElementById('btnNext').disabled = true;
+  }
+
+  renderM2();
+
+  // Update log
+  const logEl = document.getElementById('log2');
+  if (iesds.stepIdx === 1) logEl.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'step-line';
+  if (step.type === 'done') {
+    div.innerHTML = '<b>[완료]</b> ' + step.msg;
+  } else {
+    div.innerHTML = '<b>[단계 ' + iesds.stepIdx + ']</b> ' + step.msg;
+  }
+  logEl.appendChild(div);
+
+  if (iesds.stepIdx < iesds.steps.length && iesds.steps[iesds.stepIdx].type === 'done') {
+    // Auto-show done on next click
+  }
+}
+
+// ===== Init =====
+buildM1();
+iesdsReset();
+</script>
+</div>
+</body>
+</html>

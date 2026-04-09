@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>교재 10: 메커니즘과 제도 설계</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px;line-height:1.8}
+a{color:#94a3b8;text-decoration:none}a:hover{text-decoration:underline}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1.page-title{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#94a3b8,#64748b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.md-content{max-width:900px;margin:0 auto;padding:0 10px}
+.md-content h1{font-size:1.8rem;color:#f1f5f9;margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid #2a2a4a}
+.md-content h2{font-size:1.4rem;color:#cbd5e1;margin:32px 0 12px}
+.md-content h3{font-size:1.15rem;color:#94a3b8;margin:24px 0 8px}
+.md-content p{margin-bottom:14px;color:#d1d5db}
+.md-content strong{color:#f1f5f9}
+.md-content em{color:#a5b4fc}
+.md-content ul,.md-content ol{margin:12px 0 12px 24px;color:#d1d5db}
+.md-content li{margin-bottom:6px}
+.md-content blockquote{border-left:3px solid #6366f1;background:#1e1e3a;padding:12px 16px;margin:16px 0;border-radius:0 8px 8px 0;color:#a5b4fc}
+.md-content blockquote p{margin-bottom:4px}
+.md-content table{width:100%;border-collapse:collapse;margin:16px 0;font-size:0.9rem}
+.md-content th{background:#2a2a5a;color:#cbd5e1;padding:10px 14px;text-align:left;border:1px solid #3a3a6a;font-weight:600}
+.md-content td{background:#12122a;color:#d1d5db;padding:10px 14px;border:1px solid #3a3a6a}
+.md-content tr:hover td{background:#1e1e3a}
+.md-content code{background:#1e1e3a;color:#a5b4fc;padding:2px 6px;border-radius:4px;font-size:0.9em;font-family:'Cascadia Code',Consolas,monospace}
+.md-content pre{background:#12122a;border:1px solid #2a2a4a;border-radius:8px;padding:16px;margin:16px 0;overflow-x:auto}
+.md-content pre code{background:none;padding:0;font-size:0.88rem;line-height:1.6}
+.md-content hr{border:none;border-top:1px solid #2a2a4a;margin:32px 0}
+@media(max-width:640px){
+  body{padding:12px;line-height:1.7}
+  .md-content h1{font-size:1.4rem}
+  .md-content h2{font-size:1.2rem}
+  .md-content table{font-size:0.8rem}
+  .md-content th,.md-content td{padding:7px 10px}
+}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="doc09.html">&larr; 이전</a>
+    
+  </div>
+</div>
+<h1 class="page-title">교재 10: 메커니즘과 제도 설계</h1>
+<p class="subtitle">챕터 10 이론 교재</p>
+<div class="md-content" id="content"></div>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+var md = `# 챕터 10: 메커니즘과 제도 설계의 기초
+
+> "사람을 바꿀 수 없다면, 규칙을 바꿔라."
+
+게임이론은 주어진 게임을 **분석**하는 도구였다. 메커니즘 설계(mechanism design)는 그 역방향이다: 원하는 결과가 나오도록 **게임 자체를 설계**한다. "역(逆) 게임이론"이라 불리는 이 분야는 경매, 매칭, 공공재 공급 등 실제 제도 설계의 이론적 기초다.
+
+---
+
+## 10.1 규칙이 결과를 만드는 방식
+
+### 메커니즘이란
+
+> 참여자들의 **행동 규칙**과 그에 따른 **결과 결정 방식**을 명시한 제도
+
+\`\`\`
+메커니즘 = (메시지 공간, 결과 함수)
+
+메시지 공간: 참여자가 보고할 수 있는 것들 (입찰, 선호 순위 등)
+결과 함수: 보고된 메시지 → 최종 결과 (배분, 가격, 매칭 등)
+\`\`\`
+
+### 설계자의 문제
+
+설계자는 **사회적으로 바람직한 결과**를 원하지만, 참여자들의 사적 정보를 직접 알 수 없다. 따라서:
+
+> "참여자들이 **자발적으로 진실을 밝히거나**, 최소한 **진실을 밝히는 것처럼 행동**하게 만드는 규칙"을 설계해야 한다.
+
+### 예시: 케이크 자르기
+
+두 아이에게 케이크를 공정하게 나누는 방법?
+
+- **방법 1**: 부모가 반으로 자른다 → 불만 가능
+- **방법 2**: 한 아이가 자르고, 다른 아이가 먼저 고른다 (I cut, you choose)
+  - 자르는 아이: 정확히 반으로 자를 유인 (더 큰 쪽을 상대가 가져가므로)
+  - 고르는 아이: 더 큰 쪽을 고를 유인
+  - → **유인에 의해** 공정한 결과가 자동으로 달성!
+
+이것이 메커니즘 설계의 핵심 아이디어다.
+
+---
+
+## 10.2 유인정합성의 핵심 개념
+
+### 유인정합성 (Incentive Compatibility)
+
+> 메커니즘이 유인정합적이다 = 각 참여자가 **진실을 보고하는 것이 최적 전략**이다
+
+### 직접 메커니즘과 현시 원리
+
+**직접 메커니즘**: 참여자에게 직접 "당신의 타입(선호, 가치)을 보고하세요"라고 요청하는 메커니즘
+
+**현시 원리 (Revelation Principle)**:
+
+> 어떤 메커니즘이 특정 균형을 달성할 수 있다면, **진실 보고가 균형**인 직접 메커니즘으로도 같은 결과를 달성할 수 있다.
+
+의미: 복잡한 메커니즘 대신, **"진실을 말하는 것이 최적"인 메커니즘만** 분석하면 충분하다.
+
+### 유인정합성의 종류
+
+| 종류 | 조건 | 강도 |
+|------|------|------|
+| **지배전략 유인정합** | 상대가 뭘 하든 진실 보고가 최적 | 가장 강함 |
+| **베이지안 유인정합** | 상대가 진실 보고할 것이라는 믿음 하에 진실 보고가 최적 | 보통 |
+| **사후적 유인정합** | 상대의 타입이 사후에 밝혀져도 진실 보고를 후회하지 않음 | 중간 |
+
+---
+
+## 10.3 역선택과 도덕적 해이의 구조
+
+### 역선택 문제의 메커니즘적 해결
+
+7장에서 다룬 역선택을 **메커니즘 설계 관점**에서 다시 본다.
+
+> **예시: 독점 기업의 가격 차별**
+>
+> - 고가치 소비자(H)와 저가치 소비자(L)가 있다
+> - 기업은 누가 H인지 L인지 모른다
+> - 목표: 각 타입에 맞는 가격을 받고 싶다
+>
+> **메뉴 설계:**
+> - 옵션 A: 고품질 + 높은 가격 (H 타입 대상)
+> - 옵션 B: 저품질 + 낮은 가격 (L 타입 대상)
+>
+> **제약:**
+> - H가 A를 선택해야 함 (B를 선택하면 안 됨)
+> - L이 B를 선택해야 함 (A를 선택하면 안 됨)
+> - 두 타입 모두 참여해야 함
+
+### 도덕적 해이의 메커니즘적 해결
+
+> **예시: 성과급 설계**
+>
+> - 주인(principal): 관찰할 수 없는 노력을 원한다
+> - 대리인(agent): 노력은 비용이 드므로 게으르고 싶다
+>
+> **해결:** 결과에 연동된 보상 체계 설계
+> - 성과가 좋으면 보너스
+> - 성과가 나쁘면 페널티
+> - → 대리인이 **자발적으로 노력할 유인** 제공
+
+### 설계의 트레이드오프
+
+| 목표 | 갈등 |
+|------|------|
+| 효율성 vs 정보 추출 | 정보를 얻기 위해 효율성을 일부 포기해야 한다 |
+| 참여 vs 정보 렌트 | 참여시키려면 정보 보유자에게 추가 이익(렌트)을 줘야 한다 |
+| 보험 vs 도덕적 해이 | 위험을 줄여주면 노력 유인이 약해진다 |
+
+---
+
+## 10.4 경매의 기본 틀과 비교
+
+### 경매란
+
+판매자가 **가격 결정 규칙**을 설정하고, 입찰자들이 경쟁하여 가격을 결정하는 메커니즘이다.
+
+### 주요 경매 방식
+
+| 경매 유형 | 규칙 | 특징 |
+|----------|------|------|
+| **영국식 (오름)** | 가격이 올라가고, 마지막 남은 사람이 낙찰 | 공개, 동적 |
+| **네덜란드식 (내림)** | 가격이 내려가고, 먼저 멈추는 사람이 낙찰 | 전략적 타이밍 |
+| **1가 밀봉** | 최고가 입찰자가 자기 입찰가 지불 | 과대입찰 위험 |
+| **2가 밀봉 (비크리)** | 최고가 입찰자가 **두 번째 높은 가격** 지불 | 진실 보고 유인 |
+
+### 비크리 경매의 유인정합성
+
+> **왜 진실된 가치를 입찰하는 것이 최적인가?**
+>
+> 나의 진짜 가치: 100
+>
+> **과대 입찰 (120):**
+> - 이길 확률은 올라가지만, 두 번째 가격이 100~120이면 손해
+> - 이득은 없고 손해 위험만 있다
+>
+> **과소 입찰 (80):**
+> - 두 번째 가격이 80~100이면 이길 수 있었는데 놓침
+> - 이득 없이 기회만 잃는다
+>
+> **진실 입찰 (100):**
+> - 이기면 항상 이득 (지불 < 가치)
+> - 지면 어차피 손해였을 거래
+> - → **지배전략 유인정합!**
+
+### 수입 동치 정리 (Revenue Equivalence)
+
+놀라운 결과: 특정 조건 하에서 네 가지 경매 방식의 **기대 수입이 동일**하다.
+
+조건: 독립 사적 가치, 위험 중립, 대칭적 입찰자
+
+---
+
+## 10.5 매칭의 기본 원리
+
+### 매칭 문제란
+
+두 그룹의 구성원을 **서로의 선호에 맞게** 짝지어주는 문제.
+
+> **예시:**
+> - 학생 ↔ 학교 배정
+> - 의대 졸업생 ↔ 수련 병원 배정
+> - 신장 기증자 ↔ 환자 매칭
+
+### 안정 매칭 (Stable Matching)
+
+> 매칭이 **안정적**이다 = 현재 짝보다 서로를 더 선호하는 **블로킹 쌍(blocking pair)**이 없다
+
+\`\`\`
+블로킹 쌍: A와 B가 현재 서로 다른 파트너와 매칭되어 있는데,
+A가 B를 자기 파트너보다 선호하고,
+B도 A를 자기 파트너보다 선호하는 경우
+→ 이 매칭은 불안정 (A와 B가 이탈할 유인)
+\`\`\`
+
+### 지연 수락 알고리즘 (Deferred Acceptance, 게일-샤플리)
+
+\`\`\`
+1라운드:
+  각 지원자가 가장 선호하는 곳에 지원
+  각 수용자가 지원자 중 가장 좋은 사람을 잠정 수락, 나머지 거절
+
+2라운드:
+  거절된 지원자가 다음으로 선호하는 곳에 지원
+  수용자가 잠정 보유 + 새 지원자 중 최선을 잠정 수락
+
+... (모든 지원자가 수락되거나 더 이상 지원할 곳이 없을 때까지)
+\`\`\`
+
+이 알고리즘은:
+- 항상 **안정 매칭**을 산출한다
+- 지원자 측이 제안하면 **지원자 최적** 안정 매칭을 산출한다
+- 진실된 선호 보고가 (제안 측에게는) 최적 전략이다
+
+---
+
+## 10.6 공공재와 무임승차 문제
+
+### 공공재의 특성
+
+| 특성 | 의미 |
+|------|------|
+| **비배제성** | 비용을 안 내도 소비할 수 있다 |
+| **비경합성** | 한 사람의 소비가 다른 사람의 소비를 줄이지 않는다 |
+
+예: 국방, 가로등, 공원, 오픈소스 소프트웨어
+
+### 무임승차 문제
+
+> 각 개인이 공공재에 기여하지 않으려는 유인 → 공공재가 과소 공급
+
+이것은 **다인 죄수의 딜레마**와 같은 구조다:
+- 기여(협력)가 사회적으로 바람직하지만
+- 각 개인은 기여하지 않는 것(배신)이 유리하다
+
+### 메커니즘을 통한 해결 시도
+
+| 메커니즘 | 아이디어 |
+|----------|---------|
+| **VCG 메커니즘** | 각 참여자가 다른 참여자에게 미치는 외부효과에 대해 지불 → 진실 보고 유인 |
+| **클라크 세금** | VCG의 구체적 형태; 자신의 존재가 결과를 바꿀 때만 세금 부과 |
+| **피벗 메커니즘** | 결정적 투표를 한 사람이 비용을 부담 |
+
+### VCG의 직관
+
+> "당신의 보고가 다른 사람에게 미치는 **피해만큼** 지불하세요"
+>
+> → 자신의 보고가 전체에 미치는 영향을 **내재화** → 진실 보고가 최적
+
+### 한계
+
+- VCG는 예산 균형(수입 = 지출)을 보장하지 않을 수 있다
+- 참가자가 담합하면 깨질 수 있다
+- 복잡한 환경에서 계산이 어려울 수 있다
+
+---
+
+## 10.7 설계의 한계와 가정
+
+### 불가능성 정리들
+
+메커니즘 설계에는 근본적인 한계가 있다:
+
+| 정리 | 내용 |
+|------|------|
+| **깁바드-새터스웨이트** | 3개 이상의 대안이 있을 때, 지배전략 유인정합 + 비독재 + 전략적 여지가 없는 투표 규칙은 존재하지 않는다 |
+| **마이어슨-새터스웨이트** | 양면 거래에서 효율성 + 유인정합성 + 참여 제약 + 예산 균형을 동시에 달성할 수 없다 |
+| **애로의 불가능성 정리** | 합리적 사회 선호 순서를 만드는 민주적 규칙은 존재하지 않는다 |
+
+### 의미
+
+> **"모든 목표를 동시에 달성하는 완벽한 메커니즘은 없다."**
+
+따라서 설계는 항상 **트레이드오프**다:
+- 효율성을 위해 예산 균형을 포기하거나
+- 유인정합성을 위해 일부 효율성을 포기하거나
+- 참여를 보장하기 위해 정보 렌트를 허용하거나
+
+### 현실적 설계 원칙
+
+| 원칙 | 설명 |
+|------|------|
+| **단순성** | 참가자가 이해할 수 있어야 한다 |
+| **강건성** | 가정이 약간 틀려도 크게 나빠지지 않아야 한다 |
+| **공정성** | 참가자들이 규칙을 받아들여야 한다 |
+| **계산 가능성** | 결과를 합리적 시간 내에 계산할 수 있어야 한다 |
+
+### 성공적 제도 설계 사례
+
+| 사례 | 설계 |
+|------|------|
+| **주파수 경매** | FCC의 전파 대역 경매 (조합 경매 설계) |
+| **학교 배정** | 뉴욕시, 보스턴 등의 학생-학교 매칭 |
+| **신장 교환** | 기증자-환자 간 신장 교환 프로그램 |
+| **검색 광고** | 구글의 광고 위치 경매 (일반화된 2가 경매) |
+| **탄소 배출권** | 배출권 거래제 (외부효과 내재화) |
+
+---
+
+## 핵심 정리
+
+| 개념 | 한 줄 요약 |
+|------|-----------|
+| 메커니즘 설계 | 원하는 결과를 위해 게임의 규칙을 설계 |
+| 유인정합성 | 진실 보고가 참가자에게 최적인 상태 |
+| 현시 원리 | 진실 보고 메커니즘만 분석하면 충분 |
+| 비크리 경매 | 2가 지불로 진실 입찰 유도 |
+| 안정 매칭 | 이탈 쌍이 없는 매칭 |
+| 무임승차 | 공공재에서 기여를 회피하려는 유인 |
+| 불가능성 정리 | 모든 목표를 동시에 달성하는 메커니즘은 없다 |
+
+---
+
+## 전체 정리: 게임이론의 여정
+
+\`\`\`
+1장: 전략적 상호작용이란 무엇인가?
+ ↓
+2장: 동시 게임을 행렬로 표현하고 분석
+ ↓
+3장: 내시균형 — 핵심 해 개념
+ ↓
+4장: 혼합전략으로 확장
+ ↓
+5장: 대표적 게임 유형들을 비교
+ ↓
+6장: 순서가 있는 게임 → 역진귀납, 신뢰성
+ ↓
+7장: 정보가 부족한 게임 → 신호, 선별
+ ↓
+8장: 반복되는 게임 → 협력의 조건
+ ↓
+9장: 팀을 이루는 게임 → 공정한 분배
+ ↓
+10장: 게임을 설계하는 게임 → 메커니즘과 제도
+\`\`\`
+
+게임이론은 **분석 도구**이자 **설계 도구**이다. 주어진 상황을 이해하는 데서 출발하여, 더 나은 상황을 만드는 것으로 나아간다.
+
+---
+
+*[인터랙티브 예시 후보]*
+- 경매 시뮬레이터: 4가지 경매 방식 비교 체험 (입찰 → 결과 확인)
+- 비크리 경매에서 진실 입찰의 유인 시각화 (과대/과소 입찰의 결과)
+- 안정 매칭 시각화: 지연 수락 알고리즘 단계별 진행
+- 공공재 게임: 여러 참가자의 기여 결정과 무임승차 관찰
+- 메커니즘 설계 챌린지: 목표를 달성하는 규칙 만들어보기
+`;
+document.getElementById("content").innerHTML = marked.parse(md);
+</script>
+</body>
+</html>

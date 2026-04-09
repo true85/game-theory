@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>교재 05: 대표적인 2인 게임 유형</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px;line-height:1.8}
+a{color:#94a3b8;text-decoration:none}a:hover{text-decoration:underline}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1.page-title{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#94a3b8,#64748b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.md-content{max-width:900px;margin:0 auto;padding:0 10px}
+.md-content h1{font-size:1.8rem;color:#f1f5f9;margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid #2a2a4a}
+.md-content h2{font-size:1.4rem;color:#cbd5e1;margin:32px 0 12px}
+.md-content h3{font-size:1.15rem;color:#94a3b8;margin:24px 0 8px}
+.md-content p{margin-bottom:14px;color:#d1d5db}
+.md-content strong{color:#f1f5f9}
+.md-content em{color:#a5b4fc}
+.md-content ul,.md-content ol{margin:12px 0 12px 24px;color:#d1d5db}
+.md-content li{margin-bottom:6px}
+.md-content blockquote{border-left:3px solid #6366f1;background:#1e1e3a;padding:12px 16px;margin:16px 0;border-radius:0 8px 8px 0;color:#a5b4fc}
+.md-content blockquote p{margin-bottom:4px}
+.md-content table{width:100%;border-collapse:collapse;margin:16px 0;font-size:0.9rem}
+.md-content th{background:#2a2a5a;color:#cbd5e1;padding:10px 14px;text-align:left;border:1px solid #3a3a6a;font-weight:600}
+.md-content td{background:#12122a;color:#d1d5db;padding:10px 14px;border:1px solid #3a3a6a}
+.md-content tr:hover td{background:#1e1e3a}
+.md-content code{background:#1e1e3a;color:#a5b4fc;padding:2px 6px;border-radius:4px;font-size:0.9em;font-family:'Cascadia Code',Consolas,monospace}
+.md-content pre{background:#12122a;border:1px solid #2a2a4a;border-radius:8px;padding:16px;margin:16px 0;overflow-x:auto}
+.md-content pre code{background:none;padding:0;font-size:0.88rem;line-height:1.6}
+.md-content hr{border:none;border-top:1px solid #2a2a4a;margin:32px 0}
+@media(max-width:640px){
+  body{padding:12px;line-height:1.7}
+  .md-content h1{font-size:1.4rem}
+  .md-content h2{font-size:1.2rem}
+  .md-content table{font-size:0.8rem}
+  .md-content th,.md-content td{padding:7px 10px}
+}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="doc04.html">&larr; 이전</a>
+    <a href="doc06.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1 class="page-title">교재 05: 대표적인 2인 게임 유형</h1>
+<p class="subtitle">챕터 5 이론 교재</p>
+<div class="md-content" id="content"></div>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+var md = `# 챕터 5: 대표적인 2인 게임 유형
+
+> "현실의 갈등에는 반복되는 패턴이 있다."
+
+게임이론에서 반복적으로 등장하는 몇 가지 게임 구조가 있다. 각 구조는 현실의 특정 유형의 갈등이나 협력 문제를 포착한다. 이 장에서는 대표적인 2인 게임들의 **구조적 차이**를 이해하고, 같은 분석 도구로 서로 다른 상황을 읽는 감각을 기른다.
+
+---
+
+## 5.1 죄수의 딜레마의 구조
+
+### 이야기
+
+두 용의자가 별도로 심문받는다. 각자 "묵비(협력)"와 "자백(배신)" 중 선택한다.
+
+|  | B: 협력 | B: 배신 |
+|--|:---:|:---:|
+| **A: 협력** | (-1, -1) | (-10, 0) |
+| **A: 배신** | (0, -10) | **(-5, -5)** ← NE |
+
+보수는 형량(음수). 숫자가 클수록 좋다.
+
+### 구조적 특징
+
+\`\`\`
+유혹(T) > 보상(R) > 벌(P) > 꼴찌(S)
+T > R > P > S
+
+이 게임에서: 0 > -1 > -5 > -10
+\`\`\`
+
+- **배신이 지배전략**: 상대가 뭘 하든 배신이 더 낫다
+- **균형이 비효율적**: (배신, 배신)이 균형이지만 (협력, 협력)이 더 낫다
+- **딜레마**: 개인 합리성 → 집단 비합리성
+
+### 현실 사례
+
+| 상황 | 협력 | 배신 |
+|------|------|------|
+| 군비 경쟁 | 군축 | 군비 증강 |
+| 가격 경쟁 | 고가 유지 | 가격 인하 |
+| 환경 오염 | 규제 준수 | 무단 배출 |
+| 팀 프로젝트 | 열심히 참여 | 무임승차 |
+
+### 핵심 질문
+
+"어떻게 하면 협력을 이끌어낼 수 있는가?" → 이것이 8장(반복게임)과 10장(메커니즘 설계)의 주제로 이어진다.
+
+---
+
+## 5.2 치킨 게임의 충돌과 회피
+
+### 이야기
+
+두 운전자가 마주 달려온다. 각자 "직진(강경)"과 "핸들 꺾기(양보)" 중 선택한다.
+
+|  | B: 양보 | B: 강경 |
+|--|:---:|:---:|
+| **A: 양보** | (3, 3) | (2, 4) |
+| **A: 강경** | (4, 2) | **(0, 0)** 충돌! |
+
+### 구조적 특징
+
+- **지배전략이 없다**: 상대가 양보하면 강경이 좋고, 상대가 강경이면 양보가 좋다
+- **내시균형 2개**: (강경, 양보)와 (양보, 강경)
+- **혼합전략 균형 1개**: 양쪽 모두 일정 확률로 강경
+
+### 죄수의 딜레마와의 차이
+
+| 비교 | 죄수의 딜레마 | 치킨 게임 |
+|------|-------------|----------|
+| 지배전략 | 있음 (배신) | 없음 |
+| 균형 수 | 1개 | 2개 (비대칭) |
+| 최악 시나리오 | 혼자 협력 | 둘 다 강경 (충돌) |
+| 핵심 갈등 | 협력 vs 배신 | 누가 양보할 것인가 |
+
+### 현실 사례
+
+- 국제 외교에서의 벼랑 끝 전술 (쿠바 미사일 위기)
+- 노사 협상에서의 파업 vs 양보
+- 교차로에서 누가 먼저 갈 것인가
+
+---
+
+## 5.3 사슴사냥과 조정의 문제
+
+### 이야기 (장자크 루소의 비유)
+
+두 사냥꾼이 사슴(큰 보상)을 함께 잡거나, 각자 토끼(작은 보상)를 잡을 수 있다. 사슴은 둘이 협력해야만 잡을 수 있다.
+
+|  | B: 사슴 | B: 토끼 |
+|--|:---:|:---:|
+| **A: 사슴** | **(4, 4)** ← NE | (0, 3) |
+| **A: 토끼** | (3, 0) | **(3, 3)** ← NE |
+
+### 구조적 특징
+
+- **두 개의 내시균형**: (사슴, 사슴)과 (토끼, 토끼)
+- **파레토 우위 균형**: (사슴, 사슴) — 둘 다에게 더 좋다
+- **위험 지배 균형**: (토끼, 토끼) — 상대가 뭘 하든 최소 3을 보장
+
+### 핵심 딜레마: 신뢰의 문제
+
+- 사슴을 잡으려면 **상대도 사슴을 택할 것이라는 신뢰**가 필요하다
+- 상대가 토끼를 택할까 두려우면, 안전한 토끼를 선택하게 된다
+- → **위험과 보상의 트레이드오프**
+
+### 죄수의 딜레마와의 차이
+
+| 비교 | 죄수의 딜레마 | 사슴사냥 |
+|------|-------------|---------|
+| 협력이 균형인가? | 아니다 | **그렇다** |
+| 문제의 핵심 | 이탈 유인 | 신뢰 부족 |
+| 해결 방향 | 유인 구조 변경 | 소통과 신뢰 구축 |
+
+### 현실 사례
+
+- 기술 표준 채택 (모두 같은 표준을 쓸 때 이익 극대화)
+- 공동 투자 (모두 참여해야 성공)
+- 새로운 플랫폼 가입 (모두 가입해야 가치 발생)
+
+---
+
+## 5.4 제로섬 게임의 대립 구조
+
+### 정의
+
+한 플레이어의 이득이 정확히 다른 플레이어의 손실인 게임.
+
+\`\`\`
+u₁(s) + u₂(s) = 0  (모든 전략 조합 s에 대해)
+\`\`\`
+
+### 대표 예시: 동전 맞추기 (Matching Pennies)
+
+|  | B: 앞 | B: 뒤 |
+|--|:---:|:---:|
+| **A: 앞** | (1, -1) | (-1, 1) |
+| **A: 뒤** | (-1, 1) | (1, -1) |
+
+- 같으면 A 승리, 다르면 B 승리
+- **순수전략 균형 없음**
+- **혼합전략 균형**: 각각 1/2 확률
+
+### 구조적 특징
+
+| 특성 | 설명 |
+|------|------|
+| **완전한 이해 충돌** | 협력의 여지가 없다 |
+| **미니맥스 정리** | 최적 전략이 유일하게 결정된다 |
+| **혼합전략 필수** | 예측 가능성이 곧 약점이다 |
+
+### 미니맥스 전략
+
+제로섬 게임에서의 최적 전략:
+
+> "상대가 나에게 줄 수 있는 **최악의 결과를 최소화**"하는 전략
+
+폰 노이만의 미니맥스 정리(1928):
+> 2인 제로섬 유한 게임에서는 미니맥스 전략이 존재하며, 이것이 내시균형과 일치한다.
+
+### 현실 사례
+
+- 스포츠에서의 전략 (축구 페널티킥 방향)
+- 군사 전략 (공격 지점 선택)
+- 제로섬에 가까운 경쟁 (시장 점유율 다툼)
+
+---
+
+## 5.5 조정 게임의 안정성
+
+### 순수 조정 게임
+
+|  | B: A | B: B |
+|--|:---:|:---:|
+| **A: A** | **(1, 1)** ← NE | (0, 0) |
+| **A: B** | (0, 0) | **(1, 1)** ← NE |
+
+- 갈등이 없다: 서로 **같은 것을 택하면** 둘 다 이득
+- 문제는 **어느 쪽으로 조정할 것인가**
+
+### 조정 게임의 특징
+
+| 특성 | 설명 |
+|------|------|
+| 이해 일치 | 플레이어들의 선호가 같은 방향 |
+| 복수 균형 | 조정 지점이 여러 개 |
+| 핵심 문제 | 정보 없이 같은 선택을 하기 |
+
+### 셸링의 초점 (Focal Point)
+
+토마스 셸링은 순수 논리로는 구별할 수 없는 균형들 사이에서, **문화적 맥락, 관습, 눈에 띄는 특성**이 조정을 돕는다고 주장했다.
+
+> **실험**: "뉴욕에서 낯선 사람과 만나야 합니다. 장소와 시간을 정하세요."
+> → 많은 사람이 "정오, 그랜드 센트럴역"을 택한다.
+
+### 현실 사례
+
+- 도로 통행 방향 (좌측/우측)
+- 화폐 단위 사용
+- 회의 시간 설정 (암묵적 관행)
+
+---
+
+## 5.6 비대칭 게임의 특징
+
+### 비대칭이란
+
+플레이어들의 역할, 전략 집합, 또는 보수 구조가 **서로 다른** 게임.
+
+> **예시: 진입 게임**
+>
+> 기존 기업과 신규 기업의 선택:
+>
+> |  | 신규: 진입 | 신규: 포기 |
+> |--|:---:|:---:|
+> | **기존: 수용** | (3, 2) | (5, 0) |
+> | **기존: 공격** | (1, -1) | (5, 0) |
+>
+> - 기존 기업과 신규 기업은 완전히 다른 입장
+> - 전략 집합도 다르고, 보수 구조도 비대칭
+
+### 비대칭 게임의 분석 포인트
+
+- 각 플레이어의 **역할**을 먼저 파악한다
+- 한쪽의 지배전략이 다른 쪽에는 없을 수 있다
+- 균형이 **비대칭적** (서로 다른 전략을 택함)
+
+### 현실에서의 비대칭
+
+대부분의 현실 게임은 비대칭이다:
+- 규제자 vs 기업
+- 고용주 vs 피고용인
+- 플랫폼 vs 사용자
+- 선도 기업 vs 후발 기업
+
+---
+
+## 5.7 유형 비교를 통한 직관
+
+### 종합 비교표
+
+| 게임 유형 | 핵심 갈등 | 균형 수 | 균형의 성격 | 핵심 질문 |
+|----------|----------|:---:|-----------|----------|
+| **죄수의 딜레마** | 협력 vs 배신 | 1 | 비효율 | 어떻게 협력할까? |
+| **치킨** | 양보 vs 강경 | 2 | 비대칭 | 누가 양보할까? |
+| **사슴사냥** | 위험 vs 보상 | 2 | 하나가 파레토 우위 | 서로 신뢰할 수 있을까? |
+| **제로섬** | 완전 대립 | 혼합 1 | 예측 불가 | 어떻게 랜덤할까? |
+| **조정** | 같은 것 선택 | 2+ | 모두 효율 | 어느 쪽으로 맞출까? |
+
+### 구조를 읽는 법
+
+현실 상황을 분석할 때:
+
+1. **지배전략이 있는가?** → 있으면 죄수의 딜레마 유형
+2. **이해가 완전히 대립하는가?** → 그렇다면 제로섬 유형
+3. **조정만 하면 되는가?** → 그렇다면 조정 게임 유형
+4. **누가 양보할지가 문제인가?** → 치킨 게임 유형
+5. **협력하고 싶지만 위험한가?** → 사슴사냥 유형
+
+### 하나의 상황, 다른 모델
+
+같은 상황도 가정에 따라 다른 게임으로 모델링될 수 있다.
+
+> **예: 두 기업의 연구개발 투자**
+> - 투자가 지배전략이면 → 죄수의 딜레마
+> - 상대가 투자할 때만 의미 있으면 → 사슴사냥
+> - 한쪽만 투자해야 이득이면 → 치킨 게임
+>
+> 어떤 모델이 맞는지는 **보수 구조의 구체적 크기 관계**에 달려 있다.
+
+---
+
+## 핵심 정리
+
+| 게임 | 한 줄 요약 |
+|------|-----------|
+| 죄수의 딜레마 | 개인 합리성이 집단 비효율을 낳는다 |
+| 치킨 | 양보와 강경 사이의 긴장, 누가 물러서는가 |
+| 사슴사냥 | 더 좋은 균형이 있지만 신뢰가 없으면 못 간다 |
+| 제로섬 | 완전 대립, 예측 불가능이 무기 |
+| 조정 | 같은 곳에 모이기만 하면 된다, 문제는 어디로? |
+
+> **다음 챕터 예고**: 6장에서는 동시 게임이 아닌 **순서가 있는 게임**을 다룬다. 게임트리, 역진귀납법, 부분게임완전균형을 통해 "먼저 움직이는 것"이 유리한지 불리한지를 분석한다.
+
+---
+
+*[인터랙티브 예시 후보]*
+- 5가지 게임 유형을 직접 플레이하며 구조 체감
+- 보수 슬라이더로 게임 유형이 전환되는 모습 시각화
+- "이 상황은 어떤 게임?" 퀴즈 (현실 사례 → 게임 유형 매칭)
+- 각 게임의 균형 궤적 비교 시각화
+`;
+document.getElementById("content").innerHTML = marked.parse(md);
+</script>
+</body>
+</html>

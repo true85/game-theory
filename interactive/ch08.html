@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 8: 반복게임과 지속적 상호작용</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow-x:hidden;background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px}
+a{color:#fb923c;text-decoration:none}
+a:hover{color:#f97316;text-decoration:underline}
+.back-link{display:inline-block;margin-bottom:18px;font-size:1.05rem}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#fb923c,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.card{background:#1e1e3a;border-radius:12px;padding:20px;margin-bottom:20px;border:1px solid #2a2a4a}
+.card h2{color:#fb923c;font-size:1.2rem;margin-bottom:14px}
+.card h3{color:#f97316;font-size:1.05rem;margin-bottom:10px}
+
+/* Payoff Matrix */
+.matrix-table{border-collapse:collapse;margin:0 auto}
+.matrix-table th,.matrix-table td{border:1px solid #3a3a5a;padding:8px 14px;text-align:center;font-size:.9rem}
+.matrix-table th{background:#2a2a4a;color:#fb923c}
+.matrix-table td{background:#16162e}
+.matrix-table .cc{color:#4ade80}.matrix-table .dd{color:#f87171}
+.matrix-table .cd{color:#facc15}.matrix-table .dc{color:#facc15}
+
+/* Controls */
+.controls-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:16px}
+label{font-size:.95rem;color:#c0c0d0}
+select{background:#16162e;color:#e0e0e0;border:1px solid #3a3a5a;border-radius:6px;padding:6px 10px;font-size:.95rem;cursor:pointer}
+select:focus{outline:none;border-color:#fb923c}
+
+/* Buttons */
+.btn{border:none;border-radius:8px;padding:12px 28px;font-size:1.1rem;font-weight:bold;cursor:pointer;transition:all .15s}
+.btn:active{transform:scale(.96)}
+.btn-coop{background:#166534;color:#4ade80;border:2px solid #22c55e}
+.btn-coop:hover{background:#15803d}
+.btn-defect{background:#7f1d1d;color:#f87171;border:2px solid #ef4444}
+.btn-defect:hover{background:#991b1b}
+.btn-orange{background:#f97316;color:#0a0a1a;border:2px solid #fb923c}
+.btn-orange:hover{background:#fb923c}
+.btn-sm{padding:8px 18px;font-size:.95rem}
+.btn-reset{background:#333;color:#ccc;border:2px solid #555}
+.btn-reset:hover{background:#444}
+.action-btns{display:flex;gap:16px;justify-content:center;margin:16px 0}
+
+/* Result Flash */
+.result-area{text-align:center;min-height:60px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;border-radius:8px;margin-bottom:12px;transition:background .3s}
+.result-area.flash{animation:flashBg .6s}
+@keyframes flashBg{0%{background:#fb923c33}100%{background:transparent}}
+
+/* Scores */
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.score-box{background:#16162e;border-radius:8px;padding:10px;text-align:center}
+.score-box .val{font-size:1.4rem;font-weight:bold;color:#fb923c}
+.score-box .lbl{font-size:.8rem;color:#888}
+
+/* History */
+.history-wrap{max-height:260px;overflow-y:auto;border-radius:8px;border:1px solid #2a2a4a}
+.history-wrap::-webkit-scrollbar{width:6px}
+.history-wrap::-webkit-scrollbar-thumb{background:#3a3a5a;border-radius:3px}
+.hist-table{width:100%;border-collapse:collapse;font-size:.9rem}
+.hist-table th{background:#2a2a4a;color:#fb923c;padding:8px;position:sticky;top:0;z-index:1}
+.hist-table td{padding:6px 8px;text-align:center;border-bottom:1px solid #1a1a30}
+.hist-table tr:hover td{background:#25254a}
+.coop-cell{color:#4ade80}.defect-cell{color:#f87171}
+
+/* Bar Chart */
+.bar-chart{display:flex;gap:30px;align-items:flex-end;justify-content:center;height:180px;padding:10px 0;margin-top:10px}
+.bar-col{display:flex;flex-direction:column;align-items:center;width:80px}
+.bar{width:60px;border-radius:6px 6px 0 0;transition:height .3s;min-height:2px}
+.bar-my{background:linear-gradient(180deg,#fb923c,#f97316)}
+.bar-opp{background:linear-gradient(180deg,#38bdf8,#0ea5e9)}
+.bar-label{margin-top:6px;font-size:.8rem;color:#aaa}
+.bar-val{font-size:.85rem;font-weight:bold;margin-bottom:4px}
+
+/* Auto section */
+.auto-section{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+
+/* Discount factor */
+.delta-section{margin-top:10px}
+.slider-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0}
+input[type=range]{flex:1;min-width:180px;accent-color:#fb923c}
+.delta-val{font-size:1.2rem;font-weight:bold;color:#fb923c;min-width:50px}
+.delta-result{font-size:1.1rem;font-weight:bold;padding:10px;border-radius:8px;text-align:center;margin-top:8px}
+.delta-ok{background:#16332a;color:#4ade80;border:1px solid #22c55e}
+.delta-fail{background:#331616;color:#f87171;border:1px solid #ef4444}
+.formula{color:#c0c0d0;font-size:.95rem;margin:6px 0;font-family:'Courier New',monospace}
+
+/* Responsive */
+@media(max-width:600px){
+  body{overflow-x:hidden;padding:12px}
+  .btn{padding:10px 18px;font-size:1rem}
+  .scores{grid-template-columns:repeat(2,1fr)}
+  .bar-chart{height:140px}
+}
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="ch07.html">&larr; 이전</a>
+    <a href="ch09.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1>Ch.08 반복게임과 지속적 상호작용</h1>
+<p class="subtitle">반복 죄수의 딜레마 대전</p>
+
+<!-- Payoff Matrix -->
+<div class="card">
+  <h2>보수 행렬</h2>
+  <table class="matrix-table">
+    <tr><th></th><th>상대: 협력(C)</th><th>상대: 배신(D)</th></tr>
+    <tr><th>나: 협력(C)</th><td class="cc">(3, 3)</td><td class="cd">(0, 5)</td></tr>
+    <tr><th>나: 배신(D)</th><td class="dc">(5, 0)</td><td class="dd">(1, 1)</td></tr>
+  </table>
+</div>
+
+<!-- Game Controls -->
+<div class="card">
+  <h2>수동 대전</h2>
+  <div class="controls-row">
+    <label>상대 전략:</label>
+    <select id="stratSelect">
+      <option value="alwaysD">항상배신</option>
+      <option value="alwaysC">항상협력</option>
+      <option value="tft" selected>Tit-for-Tat</option>
+      <option value="grim">Grim Trigger</option>
+      <option value="random">랜덤</option>
+      <option value="tf2t">Tit-for-Two-Tats</option>
+    </select>
+    <button class="btn btn-reset btn-sm" onclick="resetGame()">초기화</button>
+  </div>
+
+  <div class="action-btns">
+    <button class="btn btn-coop" onclick="playRound('C')">협력</button>
+    <button class="btn btn-defect" onclick="playRound('D')">배신</button>
+  </div>
+
+  <div class="result-area" id="resultArea">행동을 선택하세요</div>
+
+  <!-- Scores -->
+  <div class="scores">
+    <div class="score-box"><div class="lbl">라운드</div><div class="val" id="sRound">0</div></div>
+    <div class="score-box"><div class="lbl">내 총점</div><div class="val" id="sMyTotal">0</div></div>
+    <div class="score-box"><div class="lbl">상대 총점</div><div class="val" id="sOppTotal">0</div></div>
+    <div class="score-box"><div class="lbl">내 평균</div><div class="val" id="sMyAvg">-</div></div>
+    <div class="score-box"><div class="lbl">상대 평균</div><div class="val" id="sOppAvg">-</div></div>
+  </div>
+
+  <!-- Bar Chart -->
+  <h3>누적 점수</h3>
+  <div class="bar-chart" id="barChart">
+    <div class="bar-col">
+      <div class="bar-val" id="barMyVal">0</div>
+      <div class="bar bar-my" id="barMy" style="height:2px"></div>
+      <div class="bar-label">나</div>
+    </div>
+    <div class="bar-col">
+      <div class="bar-val" id="barOppVal">0</div>
+      <div class="bar bar-opp" id="barOpp" style="height:2px"></div>
+      <div class="bar-label">상대</div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <h3>대전 기록</h3>
+  <div class="history-wrap">
+    <table class="hist-table">
+      <thead><tr><th>라운드</th><th>나</th><th>상대</th><th>내 보수</th><th>상대 보수</th></tr></thead>
+      <tbody id="histBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Auto Battle -->
+<div class="card">
+  <h2>자동 대전</h2>
+  <div class="auto-section">
+    <label>내 전략:</label>
+    <select id="autoMyStrat">
+      <option value="alwaysD">항상배신</option>
+      <option value="alwaysC">항상협력</option>
+      <option value="tft" selected>Tit-for-Tat</option>
+      <option value="grim">Grim Trigger</option>
+      <option value="random">랜덤</option>
+      <option value="tf2t">Tit-for-Two-Tats</option>
+    </select>
+    <label>상대 전략:</label>
+    <select id="autoOppStrat">
+      <option value="alwaysD">항상배신</option>
+      <option value="alwaysC">항상협력</option>
+      <option value="tft" selected>Tit-for-Tat</option>
+      <option value="grim">Grim Trigger</option>
+      <option value="random">랜덤</option>
+      <option value="tf2t">Tit-for-Two-Tats</option>
+    </select>
+    <button class="btn btn-orange btn-sm" onclick="autoBattle()">100라운드 자동 대전</button>
+  </div>
+  <div id="autoResult" style="margin-top:14px"></div>
+</div>
+
+<!-- Discount Factor -->
+<div class="card">
+  <h2>할인인자 분석</h2>
+  <div class="delta-section">
+    <p class="formula">협력 유지 조건: &delta; &ge; (T - R) / (T - P) = (5 - 3) / (5 - 1) = <strong>0.50</strong></p>
+    <div class="slider-row">
+      <label>&delta; =</label>
+      <input type="range" id="deltaSlider" min="0.10" max="0.99" step="0.01" value="0.50" oninput="updateDelta()">
+      <span class="delta-val" id="deltaVal">0.50</span>
+    </div>
+    <div class="delta-result" id="deltaResult"></div>
+  </div>
+</div>
+
+<script>
+// Game state
+let history = []; // {myMove, oppMove, myPay, oppPay}
+let myTotal = 0, oppTotal = 0;
+let grimTriggered = false;
+
+const PAYOFFS = {
+  CC: [3,3], CD: [0,5], DC: [5,0], DD: [1,1]
+};
+
+function getPayoff(my, opp) {
+  return PAYOFFS[my + opp];
+}
+
+// Strategy implementations
+function getStrategyMove(stratId, myHist, oppHist) {
+  switch(stratId) {
+    case 'alwaysD': return 'D';
+    case 'alwaysC': return 'C';
+    case 'tft':
+      return oppHist.length === 0 ? 'C' : oppHist[oppHist.length - 1];
+    case 'grim': {
+      if (oppHist.includes('D')) return 'D';
+      return 'C';
+    }
+    case 'random':
+      return Math.random() < 0.5 ? 'C' : 'D';
+    case 'tf2t': {
+      const n = oppHist.length;
+      if (n < 2) return 'C';
+      return (oppHist[n-1] === 'D' && oppHist[n-2] === 'D') ? 'D' : 'C';
+    }
+    default: return 'C';
+  }
+}
+
+function playRound(myMove) {
+  const strat = document.getElementById('stratSelect').value;
+  // Computer sees player's history as "opponent"
+  const playerHist = history.map(h => h.myMove);
+  const compHist = history.map(h => h.oppMove);
+  const oppMove = getStrategyMove(strat, compHist, playerHist);
+
+  const [myPay, oppPay] = getPayoff(myMove, oppMove);
+  myTotal += myPay;
+  oppTotal += oppPay;
+  history.push({myMove, oppMove, myPay, oppPay});
+
+  updateUI(myMove, oppMove, myPay, oppPay);
+}
+
+function updateUI(myMove, oppMove, myPay, oppPay) {
+  const round = history.length;
+  const mLabel = m => m === 'C' ? '협력' : '배신';
+
+  // Result flash
+  const ra = document.getElementById('resultArea');
+  ra.innerHTML = `라운드 ${round}: 나 <span style="color:${myMove==='C'?'#4ade80':'#f87171'}">${mLabel(myMove)}</span> vs 상대 <span style="color:${oppMove==='C'?'#4ade80':'#f87171'}">${mLabel(oppMove)}</span> &rarr; 내 보수: <strong>${myPay}</strong>, 상대 보수: <strong>${oppPay}</strong>`;
+  ra.classList.remove('flash');
+  void ra.offsetWidth;
+  ra.classList.add('flash');
+
+  // Scores
+  document.getElementById('sRound').textContent = round;
+  document.getElementById('sMyTotal').textContent = myTotal;
+  document.getElementById('sOppTotal').textContent = oppTotal;
+  document.getElementById('sMyAvg').textContent = (myTotal / round).toFixed(2);
+  document.getElementById('sOppAvg').textContent = (oppTotal / round).toFixed(2);
+
+  // History table
+  const cls = m => m === 'C' ? 'coop-cell' : 'defect-cell';
+  const row = `<tr><td>${round}</td><td class="${cls(myMove)}">${mLabel(myMove)}</td><td class="${cls(oppMove)}">${mLabel(oppMove)}</td><td>${myPay}</td><td>${oppPay}</td></tr>`;
+  document.getElementById('histBody').insertAdjacentHTML('afterbegin', row);
+
+  // Bar chart
+  updateBars();
+}
+
+function updateBars() {
+  const maxVal = Math.max(myTotal, oppTotal, 1);
+  const maxH = 150;
+  document.getElementById('barMy').style.height = Math.max(2, (myTotal / maxVal) * maxH) + 'px';
+  document.getElementById('barOpp').style.height = Math.max(2, (oppTotal / maxVal) * maxH) + 'px';
+  document.getElementById('barMyVal').textContent = myTotal;
+  document.getElementById('barOppVal').textContent = oppTotal;
+}
+
+function resetGame() {
+  history = [];
+  myTotal = 0;
+  oppTotal = 0;
+  document.getElementById('sRound').textContent = '0';
+  document.getElementById('sMyTotal').textContent = '0';
+  document.getElementById('sOppTotal').textContent = '0';
+  document.getElementById('sMyAvg').textContent = '-';
+  document.getElementById('sOppAvg').textContent = '-';
+  document.getElementById('resultArea').textContent = '행동을 선택하세요';
+  document.getElementById('resultArea').classList.remove('flash');
+  document.getElementById('histBody').innerHTML = '';
+  document.getElementById('barMy').style.height = '2px';
+  document.getElementById('barOpp').style.height = '2px';
+  document.getElementById('barMyVal').textContent = '0';
+  document.getElementById('barOppVal').textContent = '0';
+}
+
+// Auto Battle
+function autoBattle() {
+  const myStrat = document.getElementById('autoMyStrat').value;
+  const oppStrat = document.getElementById('autoOppStrat').value;
+  let mHist = [], oHist = [];
+  let mTotal = 0, oTotal = 0;
+  const rounds = 100;
+
+  for (let i = 0; i < rounds; i++) {
+    const myMove = getStrategyMove(myStrat, mHist, oHist);
+    const oppMove = getStrategyMove(oppStrat, oHist, mHist);
+    const [mp, op] = getPayoff(myMove, oppMove);
+    mTotal += mp;
+    oTotal += op;
+    mHist.push(myMove);
+    oHist.push(oppMove);
+  }
+
+  const stratName = id => ({
+    alwaysD:'항상배신', alwaysC:'항상협력', tft:'Tit-for-Tat',
+    grim:'Grim Trigger', random:'랜덤', tf2t:'Tit-for-Two-Tats'
+  }[id]);
+
+  const coopRate = (hist) => ((hist.filter(m=>m==='C').length / hist.length) * 100).toFixed(1);
+  const winner = mTotal > oTotal ? '내 전략 승리' : mTotal < oTotal ? '상대 전략 승리' : '무승부';
+  const wColor = mTotal > oTotal ? '#4ade80' : mTotal < oTotal ? '#f87171' : '#facc15';
+
+  document.getElementById('autoResult').innerHTML = `
+    <div class="card" style="margin:0;background:#16162e">
+      <p style="font-size:1.1rem;margin-bottom:8px"><strong style="color:${wColor}">${winner}</strong></p>
+      <p><strong>${stratName(myStrat)}</strong> vs <strong>${stratName(oppStrat)}</strong> (${rounds}라운드)</p>
+      <div class="scores" style="margin-top:10px">
+        <div class="score-box"><div class="lbl">내 총점</div><div class="val">${mTotal}</div></div>
+        <div class="score-box"><div class="lbl">상대 총점</div><div class="val">${oTotal}</div></div>
+        <div class="score-box"><div class="lbl">내 평균</div><div class="val">${(mTotal/rounds).toFixed(2)}</div></div>
+        <div class="score-box"><div class="lbl">상대 평균</div><div class="val">${(oTotal/rounds).toFixed(2)}</div></div>
+        <div class="score-box"><div class="lbl">내 협력률</div><div class="val">${coopRate(mHist)}%</div></div>
+        <div class="score-box"><div class="lbl">상대 협력률</div><div class="val">${coopRate(oHist)}%</div></div>
+      </div>
+    </div>`;
+}
+
+// Discount Factor
+function updateDelta() {
+  const d = parseFloat(document.getElementById('deltaSlider').value);
+  document.getElementById('deltaVal').textContent = d.toFixed(2);
+  const threshold = 0.5; // (5-3)/(5-1)
+  const el = document.getElementById('deltaResult');
+  if (d >= threshold) {
+    el.className = 'delta-result delta-ok';
+    el.innerHTML = `&delta; = ${d.toFixed(2)} &ge; ${threshold.toFixed(2)} &rarr; 협력 유지 가능!<br><small>트리거 전략으로 (C,C) 균형을 지탱할 수 있습니다.</small>`;
+  } else {
+    el.className = 'delta-result delta-fail';
+    el.innerHTML = `&delta; = ${d.toFixed(2)} &lt; ${threshold.toFixed(2)} &rarr; 협력 유지 불가<br><small>미래 보수의 가치가 낮아 배신 유인을 억제할 수 없습니다.</small>`;
+  }
+}
+
+// Init
+updateDelta();
+</script>
+</body>
+</html>

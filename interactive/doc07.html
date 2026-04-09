@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>교재 07: 정보의 비대칭과 신호</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px;line-height:1.8}
+a{color:#94a3b8;text-decoration:none}a:hover{text-decoration:underline}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1.page-title{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#94a3b8,#64748b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.md-content{max-width:900px;margin:0 auto;padding:0 10px}
+.md-content h1{font-size:1.8rem;color:#f1f5f9;margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid #2a2a4a}
+.md-content h2{font-size:1.4rem;color:#cbd5e1;margin:32px 0 12px}
+.md-content h3{font-size:1.15rem;color:#94a3b8;margin:24px 0 8px}
+.md-content p{margin-bottom:14px;color:#d1d5db}
+.md-content strong{color:#f1f5f9}
+.md-content em{color:#a5b4fc}
+.md-content ul,.md-content ol{margin:12px 0 12px 24px;color:#d1d5db}
+.md-content li{margin-bottom:6px}
+.md-content blockquote{border-left:3px solid #6366f1;background:#1e1e3a;padding:12px 16px;margin:16px 0;border-radius:0 8px 8px 0;color:#a5b4fc}
+.md-content blockquote p{margin-bottom:4px}
+.md-content table{width:100%;border-collapse:collapse;margin:16px 0;font-size:0.9rem}
+.md-content th{background:#2a2a5a;color:#cbd5e1;padding:10px 14px;text-align:left;border:1px solid #3a3a6a;font-weight:600}
+.md-content td{background:#12122a;color:#d1d5db;padding:10px 14px;border:1px solid #3a3a6a}
+.md-content tr:hover td{background:#1e1e3a}
+.md-content code{background:#1e1e3a;color:#a5b4fc;padding:2px 6px;border-radius:4px;font-size:0.9em;font-family:'Cascadia Code',Consolas,monospace}
+.md-content pre{background:#12122a;border:1px solid #2a2a4a;border-radius:8px;padding:16px;margin:16px 0;overflow-x:auto}
+.md-content pre code{background:none;padding:0;font-size:0.88rem;line-height:1.6}
+.md-content hr{border:none;border-top:1px solid #2a2a4a;margin:32px 0}
+@media(max-width:640px){
+  body{padding:12px;line-height:1.7}
+  .md-content h1{font-size:1.4rem}
+  .md-content h2{font-size:1.2rem}
+  .md-content table{font-size:0.8rem}
+  .md-content th,.md-content td{padding:7px 10px}
+}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="doc06.html">&larr; 이전</a>
+    <a href="doc08.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1 class="page-title">교재 07: 정보의 비대칭과 신호</h1>
+<p class="subtitle">챕터 7 이론 교재</p>
+<div class="md-content" id="content"></div>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+var md = `# 챕터 7: 정보의 비대칭과 신호
+
+> "상대의 속내를 모를 때, 행동이 곧 메시지가 된다."
+
+지금까지는 게임의 구조를 모든 플레이어가 알고 있다고 가정했다. 하지만 현실에서는 **상대의 진짜 보수, 능력, 의도를 모르는** 경우가 흔하다. 이 장에서는 정보 비대칭 하에서의 전략적 상호작용을 다룬다.
+
+---
+
+## 7.1 불완전정보의 설정 방식
+
+### 완비정보 vs 불완비정보 (복습)
+
+| 구분 | 완비정보 | 불완비정보 |
+|------|---------|-----------|
+| 상대의 보수 | 알고 있다 | 모를 수 있다 |
+| 게임 구조 | 모두 공통 지식 | 일부가 사적 정보 |
+
+### 하사니 변환 (Harsanyi Transformation)
+
+존 하사니는 불완비정보를 **불완전정보로 변환**하는 방법을 제안했다:
+
+1. 게임 시작 전에 **자연(Nature)**이 각 플레이어의 **타입**을 무작위로 결정한다
+2. 각 플레이어는 자신의 타입은 알지만, 상대의 타입은 모른다
+3. 타입의 확률 분포는 공통 지식이다
+
+\`\`\`
+        자연
+       /    \\
+    p=0.7   p=0.3
+     /        \\
+  타입H      타입L
+  (강한)     (약한)
+    |          |
+  플레이어의 행동 선택
+\`\`\`
+
+이렇게 하면 불완비정보 문제를 **불완전정보 게임**으로 분석할 수 있다.
+
+---
+
+## 7.2 타입과 믿음의 표현
+
+### 타입 (Type)
+
+플레이어의 **사적 정보를 요약**한 것이다.
+
+- 자신의 비용 구조, 품질, 능력, 위험 선호 등
+- 상대가 관찰할 수 없는 특성
+
+> **예시: 중고차 판매**
+> - 판매자의 타입: 좋은 차(H) 또는 나쁜 차(L)
+> - 판매자는 자기 차의 타입을 안다
+> - 구매자는 모른다
+
+### 믿음 (Belief)
+
+상대의 타입에 대한 **확률적 추정**이다.
+
+\`\`\`
+사전 믿음 (prior): P(H) = 0.7, P(L) = 0.3
+→ 상대의 행동을 관찰한 뒤
+사후 믿음 (posterior): 베이즈 규칙으로 업데이트
+\`\`\`
+
+### 베이즈 규칙
+
+상대의 행동 a를 관찰한 뒤 타입이 θ일 확률:
+
+\`\`\`
+P(θ | a) = P(a | θ) × P(θ) / P(a)
+\`\`\`
+
+쉽게 말하면: "이 행동을 할 가능성이 높은 타입일수록, 관찰 후 그 타입일 확률이 올라간다."
+
+> **예시:**
+> - 사전 믿음: 좋은 차 70%, 나쁜 차 30%
+> - 관찰: 판매자가 1년 보증을 제안
+> - 좋은 차 판매자가 보증 제안할 확률: 90%
+> - 나쁜 차 판매자가 보증 제안할 확률: 20%
+> 
+> \`\`\`
+> P(H|보증) = 0.9 × 0.7 / (0.9×0.7 + 0.2×0.3) = 0.63/0.69 ≈ 0.91
+> \`\`\`
+> 
+> 보증 제안을 관찰하면 좋은 차일 확률이 70% → 91%로 상승
+
+---
+
+## 7.3 베이지안 내시균형의 개념
+
+### 정의
+
+불완비정보 게임에서의 균형 개념:
+
+> **모든 타입의 모든 플레이어**가, 상대 타입에 대한 **믿음에 기반하여** 기대보수를 최대화하는 전략을 선택하며, 그 **믿음이 베이즈 규칙과 일관적**인 상태
+
+### 핵심 요소
+
+1. **전략**: 각 타입이 어떤 행동을 선택하는가 (타입별 전략)
+2. **믿음**: 상대 행동을 관찰하고 타입을 추론하는 방법
+3. **일관성**: 믿음이 실제 전략과 베이즈 규칙에 의해 도출 가능
+
+### 간단한 예시
+
+> **시장 진입 게임 (불완비정보 버전)**
+>
+> - 기존 기업(B)의 타입: 강경(H) 또는 온건(L)
+> - 신규 기업(A)는 B의 타입을 모름, P(H) = 0.5로 믿음
+> - 강경 타입은 싸움의 비용이 낮아 공격이 최적
+> - 온건 타입은 싸움의 비용이 높아 수용이 최적
+>
+> 균형에서:
+> - H 타입: 공격 선택 (자신에게 최적)
+> - L 타입: 수용 선택 (자신에게 최적)
+> - A: 진입 시 50% 확률로 공격당함을 고려하여 기대보수 계산
+
+---
+
+## 7.4 신호 보내기와 분리 구조
+
+### 신호 보내기 (Signaling)
+
+사적 정보를 가진 쪽이 **행동을 통해** 자신의 타입을 전달하려는 시도.
+
+> **예시: 교육의 신호 효과 (스펜스 모델)**
+>
+> - 높은 능력(H)과 낮은 능력(L)의 두 타입 구직자
+> - 고용주는 능력을 직접 관찰할 수 없다
+> - 구직자는 교육 수준(학위)을 선택할 수 있다
+> - **핵심 가정**: H 타입은 교육 비용이 낮고, L 타입은 높다
+
+### 분리 균형 (Separating Equilibrium)
+
+서로 다른 타입이 **서로 다른 행동**을 선택 → 행동을 보면 타입을 알 수 있다.
+
+\`\`\`
+분리 균형의 구조:
+
+H 타입 → 학위 취득 → 고용주: "학위 있으면 H 타입" → 높은 임금
+L 타입 → 학위 미취득 → 고용주: "학위 없으면 L 타입" → 낮은 임금
+\`\`\`
+
+**분리 균형이 성립하려면:**
+- H 타입: 학위 비용 < 임금 차이 (학위를 딸 유인)
+- L 타입: 학위 비용 > 임금 차이 (학위를 안 딸 유인)
+- 두 타입의 비용 차이가 행동의 차이를 만든다
+
+### 왜 신호가 작동하는가?
+
+신호가 의미를 가지려면 **타입별로 비용이 달라야** 한다.
+
+- 비용이 같다면 L 타입도 H 타입을 흉내 낼 수 있어 신호가 무력해진다
+- 이것을 **단일교차조건(single-crossing condition)**이라 한다
+
+---
+
+## 7.5 풀링 구조의 의미
+
+### 풀링 균형 (Pooling Equilibrium)
+
+모든 타입이 **같은 행동**을 선택 → 행동을 봐도 타입을 구분할 수 없다.
+
+\`\`\`
+풀링 균형의 구조:
+
+H 타입 → 학위 취득 → 고용주: "학위가 있지만 타입 불확실" → 평균 임금
+L 타입 → 학위 취득 → 고용주: "학위가 있지만 타입 불확실" → 평균 임금
+\`\`\`
+
+### 분리 vs 풀링 비교
+
+| 특성 | 분리 균형 | 풀링 균형 |
+|------|----------|----------|
+| 타입 구분 | 가능 | 불가능 |
+| 정보 전달 | 완전 | 없음 |
+| 비효율 | 신호 비용 발생 | 타입에 맞지 않는 대우 |
+| 존재 조건 | 비용 차이가 충분히 클 때 | 비용 차이가 작을 때 |
+
+### 반분리 균형
+
+현실에서는 분리와 풀링의 중간인 **반분리(semi-separating)** 균형도 가능하다:
+- H 타입은 항상 학위를 딴다
+- L 타입은 일정 확률로 학위를 딴다
+- → 학위가 있어도 타입 확신 불가, 그러나 확률은 업데이트
+
+---
+
+## 7.6 선별과 유인 제약
+
+### 선별 (Screening)
+
+정보가 **없는 쪽**이 메뉴를 설계하여 상대가 **스스로 타입을 드러나게** 하는 것.
+
+신호(signaling)와의 차이:
+- **신호**: 정보를 가진 쪽이 먼저 행동
+- **선별**: 정보가 없는 쪽이 먼저 계약/메뉴를 제시
+
+> **예시: 보험 회사의 선별**
+>
+> 보험 회사는 고객의 위험도를 모른다.
+> 
+> 메뉴 설계:
+> - **옵션 A**: 높은 보험료, 낮은 본인부담금 (고위험자에게 매력적)
+> - **옵션 B**: 낮은 보험료, 높은 본인부담금 (저위험자에게 매력적)
+>
+> 고객이 스스로 자신의 타입에 맞는 옵션을 선택 → 정보 공개
+
+### 유인양립 제약 (Incentive Compatibility)
+
+메뉴가 제대로 작동하려면:
+
+> **각 타입이 자신을 위한 옵션을 선택하는 것이 최적이어야 한다.**
+
+\`\`\`
+고위험자: 옵션 A의 기대보수 ≥ 옵션 B의 기대보수
+저위험자: 옵션 B의 기대보수 ≥ 옵션 A의 기대보수
+\`\`\`
+
+이 조건이 충족되어야 선별이 성공한다.
+
+### 참여 제약 (Participation Constraint)
+
+추가로, 각 타입이 아예 **참여하지 않는 것보다는** 옵션을 선택하는 것이 나아야 한다.
+
+---
+
+## 7.7 정보 비대칭의 결과 해석
+
+### 역선택 (Adverse Selection)
+
+정보 비대칭으로 인해 **나쁜 타입이 시장에 남고 좋은 타입이 빠지는** 현상.
+
+> **예시: 레몬 시장 (애커로프)**
+> - 구매자가 품질을 모르면 평균 가격만 제시
+> - 좋은 차 판매자는 그 가격이 불만 → 시장 이탈
+> - 남은 차는 대부분 나쁜 차 → 가격 더 하락 → 악순환
+> - **시장 자체가 붕괴**할 수 있다
+
+### 도덕적 해이 (Moral Hazard)
+
+계약 **이후에** 관찰할 수 없는 행동이 바뀌는 문제.
+
+> **예시:**
+> - 보험 가입 후 주의를 덜 기울임
+> - 고용 후 노력을 줄임
+
+(역선택은 계약 **전** 타입 문제, 도덕적 해이는 계약 **후** 행동 문제)
+
+### 정보 비대칭의 대응 방법들
+
+| 방법 | 주체 | 예시 |
+|------|------|------|
+| 신호 보내기 | 정보 보유자 | 학위, 보증, 인증 |
+| 선별 | 정보 미보유자 | 보험 메뉴, 근로계약 설계 |
+| 평판 | 시장 | 리뷰, 브랜드 |
+| 규제 | 정부 | 의무 공시, 품질 기준 |
+| 모니터링 | 계약자 | 성과 측정, 감사 |
+
+### 정보의 가치
+
+- 정보가 완전하면 거래가 효율적으로 이루어진다
+- 정보 비대칭은 **거래 비용을 올리고, 시장을 왜곡하며, 때로는 시장을 붕괴**시킨다
+- 따라서 정보를 전달하는 **제도적 장치**(인증, 공시, 평판 시스템)가 중요하다
+
+---
+
+## 핵심 정리
+
+| 개념 | 한 줄 요약 |
+|------|-----------|
+| 타입 | 플레이어의 사적 정보를 요약한 것 |
+| 믿음 | 상대 타입에 대한 확률적 추정 |
+| 베이지안 균형 | 믿음이 베이즈 규칙과 일관적인 내시균형 |
+| 분리 균형 | 타입별로 다른 행동 → 타입 식별 가능 |
+| 풀링 균형 | 모든 타입이 같은 행동 → 타입 식별 불가 |
+| 선별 | 정보 미보유자가 메뉴를 설계하여 타입을 드러나게 함 |
+| 역선택 | 정보 비대칭으로 나쁜 타입만 남는 현상 |
+
+> **다음 챕터 예고**: 8장에서는 같은 게임이 **반복**될 때 어떤 일이 벌어지는지를 다룬다. 반복이 협력을 가능하게 하는 메커니즘과 보복 전략의 논리를 배운다.
+
+---
+
+*[인터랙티브 예시 후보]*
+- 베이즈 업데이트 계산기: 사전 믿음과 관찰을 입력하면 사후 믿음 시각화
+- 레몬 시장 시뮬레이션: 정보 비대칭에 따른 시장 붕괴 과정
+- 신호 게임: 교육 비용과 임금을 조절하며 분리/풀링 균형 전환 관찰
+- 보험 선별 메뉴 설계: 유인양립 조건을 만족하는 메뉴 만들기
+`;
+document.getElementById("content").innerHTML = marked.parse(md);
+</script>
+</body>
+</html>

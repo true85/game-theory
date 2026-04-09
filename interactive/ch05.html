@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch5. 대표적인 2인 게임 유형</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow-x:hidden;background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px;line-height:1.6}
+a{color:#ff6b6b;text-decoration:none}
+a:hover{text-decoration:underline}
+.back-link{display:inline-block;margin-bottom:20px;font-size:1.1rem}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#f87171,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+
+/* Tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:24px}
+.tab-btn{background:#1e1e3a;border:2px solid #2a2a5a;color:#ccc;padding:10px 18px;border-radius:8px;cursor:pointer;font-size:0.95rem;transition:all .2s}
+.tab-btn:hover{border-color:#ff6b6b;color:#fff}
+.tab-btn.active{background:#ff6b6b;border-color:#ff6b6b;color:#fff;font-weight:700}
+
+/* Game Panel */
+.game-panel{display:none}
+.game-panel.active{display:block}
+.game-card{background:#1e1e3a;border-radius:12px;padding:24px;max-width:720px;margin:0 auto 30px}
+.game-title{font-size:1.4rem;color:#ff6b6b;margin-bottom:6px;font-weight:700}
+.game-insight{color:#aaa;font-size:0.92rem;margin-bottom:18px;font-style:italic;border-left:3px solid #ff6b6b;padding-left:10px}
+
+/* Payoff Matrix */
+.matrix-wrap{overflow-x:auto;margin-bottom:20px}
+.matrix{border-collapse:collapse;margin:0 auto;font-size:0.95rem}
+.matrix th,.matrix td{border:1px solid #3a3a6a;padding:10px 16px;text-align:center;min-width:90px}
+.matrix th{background:#2a2a5a;color:#ccc;font-weight:600}
+.matrix td{background:#12122a;transition:background .3s,transform .3s}
+.matrix td.highlight{background:#ff6b6b33;outline:2px solid #ff6b6b;transform:scale(1.05);z-index:1;position:relative}
+.matrix .corner{background:#1e1e3a}
+.matrix .row-head{background:#2a2a5a;color:#ccc;font-weight:600}
+
+/* Buttons */
+.choice-area{display:flex;gap:16px;justify-content:center;margin:20px 0}
+.choice-btn{flex:1;max-width:220px;padding:16px 10px;font-size:1.15rem;font-weight:700;border:2px solid #ff6b6b;background:transparent;color:#ff6b6b;border-radius:10px;cursor:pointer;transition:all .2s}
+.choice-btn:hover:not(:disabled){background:#ff6b6b;color:#fff;transform:translateY(-2px)}
+.choice-btn:disabled{opacity:.4;cursor:default}
+
+/* Result */
+.result-area{text-align:center;min-height:80px;margin:16px 0}
+.result-text{font-size:1.1rem;opacity:0;transition:opacity .5s}
+.result-text.show{opacity:1}
+.result-text .my-score{color:#6bffb8}
+.result-text .opp-score{color:#ff6b6b}
+
+/* Score */
+.score-bar{display:flex;justify-content:center;gap:30px;margin:12px 0;font-size:1rem}
+.score-bar span{padding:6px 14px;background:#12122a;border-radius:6px}
+.score-bar .label{color:#aaa}
+.reset-btn{display:block;margin:10px auto 0;background:transparent;border:1px solid #555;color:#999;padding:6px 18px;border-radius:6px;cursor:pointer;font-size:0.85rem}
+.reset-btn:hover{border-color:#ff6b6b;color:#ff6b6b}
+
+/* Comparison Table */
+.compare-section{max-width:900px;margin:40px auto 20px}
+.compare-section h2{text-align:center;color:#ff6b6b;margin-bottom:16px;font-size:1.3rem}
+.compare-table{width:100%;border-collapse:collapse;font-size:0.9rem}
+.compare-table th,.compare-table td{border:1px solid #3a3a6a;padding:10px 12px;text-align:center}
+.compare-table th{background:#2a2a5a;color:#ccc;font-weight:600}
+.compare-table td{background:#12122a}
+.compare-table tr:hover td{background:#1e1e3a}
+.compare-table td:first-child{color:#ff6b6b;font-weight:600;text-align:left}
+
+@media(max-width:600px){
+  body{overflow-x:hidden;padding:12px}
+  .tab-btn{padding:8px 12px;font-size:0.85rem}
+  .game-card{padding:16px}
+  .choice-btn{padding:12px 8px;font-size:1rem}
+  .matrix th,.matrix td{padding:7px 10px;min-width:70px;font-size:0.85rem}
+}
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="ch04.html">&larr; 이전</a>
+    <a href="ch06.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1>Ch.05 대표적인 2인 게임 유형</h1>
+<p class="subtitle">5가지 고전 게임을 직접 플레이하며 전략적 차이를 비교합니다</p>
+
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+
+<div class="compare-section">
+  <h2>5가지 게임 비교</h2>
+  <table class="compare-table">
+    <thead>
+      <tr><th>게임</th><th>지배전략 여부</th><th>내쉬균형 수</th><th>핵심 갈등</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>죄수의 딜레마</td><td>있음 (배신)</td><td>1개</td><td>개인 합리성 vs 집단 최적</td></tr>
+      <tr><td>치킨 게임</td><td>없음</td><td>2개 (비대칭)</td><td>양보 vs 벼랑끝 전술</td></tr>
+      <tr><td>사슴사냥</td><td>없음</td><td>2개 (대칭)</td><td>고위험 협력 vs 안전한 독자행동</td></tr>
+      <tr><td>동전 맞추기</td><td>없음</td><td>혼합전략 1개</td><td>순수 경쟁 (제로섬)</td></tr>
+      <tr><td>조정 게임</td><td>없음</td><td>2개 (대칭)</td><td>상대와 같은 선택 조정</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+const GAMES = [
+  {
+    id:'pd', name:'죄수의 딜레마',
+    insight:'개인의 합리적 선택(배신)이 집단 최적(협력)을 방해하는 사회적 딜레마의 원형입니다.',
+    labels:['협력','배신'], oppLabels:['협력','배신'],
+    payoffs:[[[3,3],[0,5]],[[5,0],[1,1]]],
+    ai:function(){ return 1; } // always defect
+  },
+  {
+    id:'chicken', name:'치킨 게임',
+    insight:'둘 다 강경하면 최악의 결과 — 벼랑끝 전술의 위험성을 보여줍니다.',
+    labels:['양보','강경'], oppLabels:['양보','강경'],
+    payoffs:[[[3,3],[2,4]],[[4,2],[0,0]]],
+    ai:function(){ return Math.random()<0.5?0:1; }
+  },
+  {
+    id:'stag', name:'사슴사냥',
+    insight:'신뢰가 있으면 큰 보상, 신뢰가 없으면 안전한 선택 — 협력의 조건을 묻는 게임입니다.',
+    labels:['사슴','토끼'], oppLabels:['사슴','토끼'],
+    payoffs:[[[4,4],[0,3]],[[3,0],[3,3]]],
+    ai:function(){ return Math.random()<0.5?0:1; }
+  },
+  {
+    id:'mp', name:'동전 맞추기',
+    insight:'한 쪽의 이득이 곧 상대의 손해 — 순수 경쟁의 제로섬 구조입니다.',
+    labels:['앞','뒤'], oppLabels:['앞','뒤'],
+    payoffs:[[[1,-1],[-1,1]],[[-1,1],[1,-1]]],
+    ai:function(){ return Math.random()<0.5?0:1; }
+  },
+  {
+    id:'coord', name:'조정 게임',
+    insight:'같은 선택을 해야 이득 — 소통 없이 어떻게 조정할 것인가가 핵심입니다.',
+    labels:['A','B'], oppLabels:['A','B'],
+    payoffs:[[[2,2],[0,0]],[[0,0],[2,2]]],
+    ai:function(hist){
+      // tries to match player's most frequent choice
+      if(!hist||hist.length===0) return Math.random()<0.5?0:1;
+      let c=hist.reduce((a,v)=>a+v,0);
+      return c>hist.length/2?1:0; // match majority
+    }
+  }
+];
+
+const state = GAMES.map(()=>({rounds:0,myTotal:0,oppTotal:0,history:[]}));
+
+function buildTabs(){
+  const t=document.getElementById('tabs');
+  GAMES.forEach((g,i)=>{
+    const btn=document.createElement('button');
+    btn.className='tab-btn'+(i===0?' active':'');
+    btn.textContent=g.name;
+    btn.onclick=()=>switchTab(i);
+    t.appendChild(btn);
+  });
+}
+
+function buildPanels(){
+  const p=document.getElementById('panels');
+  GAMES.forEach((g,i)=>{
+    const div=document.createElement('div');
+    div.className='game-panel'+(i===0?' active':'');
+    div.id='panel-'+i;
+    div.innerHTML=`
+      <div class="game-card">
+        <div class="game-title">${g.name}</div>
+        <div class="game-insight">${g.insight}</div>
+        <div class="matrix-wrap">
+          <table class="matrix" id="matrix-${i}">
+            <tr><th class="corner">나 \\ 상대</th><th>${g.oppLabels[0]}</th><th>${g.oppLabels[1]}</th></tr>
+            <tr><th class="row-head">${g.labels[0]}</th>
+              <td id="cell-${i}-0-0">${fmt(g.payoffs[0][0])}</td>
+              <td id="cell-${i}-0-1">${fmt(g.payoffs[0][1])}</td></tr>
+            <tr><th class="row-head">${g.labels[1]}</th>
+              <td id="cell-${i}-1-0">${fmt(g.payoffs[1][0])}</td>
+              <td id="cell-${i}-1-1">${fmt(g.payoffs[1][1])}</td></tr>
+          </table>
+        </div>
+        <div class="choice-area">
+          <button class="choice-btn" id="btn-${i}-0" onclick="play(${i},0)">${g.labels[0]}</button>
+          <button class="choice-btn" id="btn-${i}-1" onclick="play(${i},1)">${g.labels[1]}</button>
+        </div>
+        <div class="result-area" id="result-${i}">
+          <div class="result-text" id="rtext-${i}">선택지를 클릭하세요</div>
+        </div>
+        <div class="score-bar" id="score-${i}">
+          <span><span class="label">라운드</span> <strong id="sr-${i}">0</strong></span>
+          <span><span class="label">내 점수</span> <strong class="my-score" id="sm-${i}">0</strong></span>
+          <span><span class="label">상대 점수</span> <strong class="opp-score" id="so-${i}">0</strong></span>
+        </div>
+        <button class="reset-btn" onclick="resetGame(${i})">점수 초기화</button>
+      </div>`;
+    p.appendChild(div);
+  });
+}
+
+function fmt(pair){ return `(${pair[0]}, ${pair[1]})`; }
+
+function switchTab(idx){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  document.querySelectorAll('.game-panel').forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+
+function play(gi, choice){
+  const g=GAMES[gi], s=state[gi];
+  // disable buttons briefly
+  const b0=document.getElementById(`btn-${gi}-0`), b1=document.getElementById(`btn-${gi}-1`);
+  b0.disabled=b1.disabled=true;
+
+  // clear prev highlight
+  for(let r=0;r<2;r++) for(let c=0;c<2;c++)
+    document.getElementById(`cell-${gi}-${r}-${c}`).classList.remove('highlight');
+
+  const oppChoice = g.ai(s.history);
+  s.history.push(choice);
+  const pay = g.payoffs[choice][oppChoice];
+  s.rounds++; s.myTotal+=pay[0]; s.oppTotal+=pay[1];
+
+  // animate result
+  const rt=document.getElementById(`rtext-${gi}`);
+  rt.classList.remove('show');
+
+  setTimeout(()=>{
+    // highlight cell
+    document.getElementById(`cell-${gi}-${choice}-${oppChoice}`).classList.add('highlight');
+    rt.innerHTML=`나: <strong>${g.labels[choice]}</strong> vs 상대: <strong>${g.oppLabels[oppChoice]}</strong> &nbsp;→&nbsp; 보수 <span class="my-score">${pay[0]}</span> : <span class="opp-score">${pay[1]}</span>`;
+    rt.classList.add('show');
+    document.getElementById(`sr-${gi}`).textContent=s.rounds;
+    document.getElementById(`sm-${gi}`).textContent=s.myTotal;
+    document.getElementById(`so-${gi}`).textContent=s.oppTotal;
+    b0.disabled=b1.disabled=false;
+  }, 350);
+}
+
+function resetGame(gi){
+  const s=state[gi];
+  s.rounds=s.myTotal=s.oppTotal=0;s.history=[];
+  document.getElementById(`sr-${gi}`).textContent='0';
+  document.getElementById(`sm-${gi}`).textContent='0';
+  document.getElementById(`so-${gi}`).textContent='0';
+  const rt=document.getElementById(`rtext-${gi}`);
+  rt.classList.remove('show');
+  setTimeout(()=>{rt.textContent='선택지를 클릭하세요';rt.classList.add('show');},50);
+  for(let r=0;r<2;r++) for(let c=0;c<2;c++)
+    document.getElementById(`cell-${gi}-${r}-${c}`).classList.remove('highlight');
+}
+
+buildTabs();
+buildPanels();
+</script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>교재 09: 협조게임과 연합의 형성</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px;line-height:1.8}
+a{color:#94a3b8;text-decoration:none}a:hover{text-decoration:underline}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1.page-title{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#94a3b8,#64748b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.md-content{max-width:900px;margin:0 auto;padding:0 10px}
+.md-content h1{font-size:1.8rem;color:#f1f5f9;margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid #2a2a4a}
+.md-content h2{font-size:1.4rem;color:#cbd5e1;margin:32px 0 12px}
+.md-content h3{font-size:1.15rem;color:#94a3b8;margin:24px 0 8px}
+.md-content p{margin-bottom:14px;color:#d1d5db}
+.md-content strong{color:#f1f5f9}
+.md-content em{color:#a5b4fc}
+.md-content ul,.md-content ol{margin:12px 0 12px 24px;color:#d1d5db}
+.md-content li{margin-bottom:6px}
+.md-content blockquote{border-left:3px solid #6366f1;background:#1e1e3a;padding:12px 16px;margin:16px 0;border-radius:0 8px 8px 0;color:#a5b4fc}
+.md-content blockquote p{margin-bottom:4px}
+.md-content table{width:100%;border-collapse:collapse;margin:16px 0;font-size:0.9rem}
+.md-content th{background:#2a2a5a;color:#cbd5e1;padding:10px 14px;text-align:left;border:1px solid #3a3a6a;font-weight:600}
+.md-content td{background:#12122a;color:#d1d5db;padding:10px 14px;border:1px solid #3a3a6a}
+.md-content tr:hover td{background:#1e1e3a}
+.md-content code{background:#1e1e3a;color:#a5b4fc;padding:2px 6px;border-radius:4px;font-size:0.9em;font-family:'Cascadia Code',Consolas,monospace}
+.md-content pre{background:#12122a;border:1px solid #2a2a4a;border-radius:8px;padding:16px;margin:16px 0;overflow-x:auto}
+.md-content pre code{background:none;padding:0;font-size:0.88rem;line-height:1.6}
+.md-content hr{border:none;border-top:1px solid #2a2a4a;margin:32px 0}
+@media(max-width:640px){
+  body{padding:12px;line-height:1.7}
+  .md-content h1{font-size:1.4rem}
+  .md-content h2{font-size:1.2rem}
+  .md-content table{font-size:0.8rem}
+  .md-content th,.md-content td{padding:7px 10px}
+}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="doc08.html">&larr; 이전</a>
+    <a href="doc10.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1 class="page-title">교재 09: 협조게임과 연합의 형성</h1>
+<p class="subtitle">챕터 9 이론 교재</p>
+<div class="md-content" id="content"></div>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+var md = `# 챕터 9: 협조게임과 연합의 형성
+
+> "함께하면 더 많이 얻는다. 문제는 어떻게 나누느냐다."
+
+지금까지의 게임(비협조게임)은 각 플레이어가 **독립적으로** 전략을 선택하는 상황을 다뤘다. 이 장에서는 플레이어들이 **구속력 있는 합의**를 할 수 있는 상황, 즉 **협조게임(cooperative game)**을 다룬다. 핵심 질문은 "함께 만든 이익을 어떻게 공정하게 나누는가?"이다.
+
+---
+
+## 9.1 협조게임의 기본 표현
+
+### 비협조게임과 협조게임의 차이
+
+| 구분 | 비협조게임 | 협조게임 |
+|------|-----------|---------|
+| 합의 | 구속력 없음 | 구속력 있는 합의 가능 |
+| 분석 초점 | 개인의 전략 선택 | 연합 형성과 이익 분배 |
+| 핵심 질문 | 어떤 전략을 택하나? | 어떻게 나누나? |
+| 균형 개념 | 내시균형 | 코어, 샤플리값 등 |
+
+### 특성함수형 (Characteristic Function Form)
+
+협조게임은 **각 연합이 만들 수 있는 가치**로 표현한다.
+
+\`\`\`
+게임 (N, v)
+
+N = {1, 2, ..., n}     : 플레이어 집합
+v : 2^N → ℝ            : 특성함수 (각 연합의 가치)
+
+v(∅) = 0               : 빈 연합의 가치는 0
+v(S)                    : 연합 S가 협력하여 얻는 총 가치
+v(N)                    : 전체 연합(대연합)의 가치
+\`\`\`
+
+### 예시: 3인 협조게임
+
+세 사람이 프로젝트를 할 수 있다:
+
+\`\`\`
+v({1}) = 0,  v({2}) = 0,  v({3}) = 0
+v({1,2}) = 6,  v({1,3}) = 7,  v({2,3}) = 5
+v({1,2,3}) = 10
+\`\`\`
+
+- 혼자서는 아무것도 못한다
+- 둘이 하면 6~7을 만든다
+- 셋이 하면 10을 만든다 (전체가 가장 크다)
+
+핵심 질문: 10을 어떻게 나누는가? (x₁, x₂, x₃) = ?
+
+---
+
+## 9.2 연합과 가치의 개념
+
+### 연합 (Coalition)
+
+플레이어의 부분집합으로, 함께 행동하기로 합의한 그룹이다.
+
+| 연합 유형 | 설명 |
+|----------|------|
+| **개인 연합** | {i} — 혼자서 얻는 가치 |
+| **부분 연합** | S ⊂ N — 일부가 협력 |
+| **대연합** | N — 전체가 협력 |
+
+### 초가법성 (Superadditivity)
+
+\`\`\`
+v(S ∪ T) ≥ v(S) + v(T)  (S ∩ T = ∅ 일 때)
+\`\`\`
+
+"합치면 **적어도** 따로 하는 것만큼은 얻는다."
+
+초가법적이면 **대연합이 가장 효율적**이므로, 분석은 "대연합의 가치를 어떻게 나누는가"에 집중할 수 있다.
+
+### 가치의 해석
+
+v(S)는 연합 S가 **다른 플레이어들과 무관하게** 스스로 보장할 수 있는 가치이다.
+
+이것은 **최악의 경우**(연합 밖의 플레이어가 비협조적)를 가정한다.
+
+---
+
+## 9.3 분배 규칙의 필요성
+
+### 배분 (Allocation)
+
+대연합의 가치 v(N)을 각 플레이어에게 나누는 벡터:
+
+\`\`\`
+x = (x₁, x₂, ..., xₙ)  여기서 Σxᵢ = v(N)
+\`\`\`
+
+### 왜 분배 규칙이 필요한가?
+
+- 합의가 가능하다고 해서 **어떤 합의**를 할지는 자명하지 않다
+- 각 플레이어는 자신의 몫을 극대화하려 한다
+- "공정한" 분배에 대한 기준이 여러 가지다
+
+### 바람직한 분배의 기본 조건
+
+| 조건 | 의미 |
+|------|------|
+| **효율성** | 전체 가치를 남김없이 분배: Σxᵢ = v(N) |
+| **개인 합리성** | 누구도 혼자 하는 것보다 적게 받지 않음: xᵢ ≥ v({i}) |
+| **집단 합리성** | 어떤 부분 연합도 이탈 유인이 없음 (아래 코어) |
+
+---
+
+## 9.4 코어의 직관과 안정성
+
+### 코어 (Core)의 정의
+
+> 어떤 부분 연합도 **이탈하여 더 나은 분배를 만들 수 없는** 배분들의 집합
+
+수식으로:
+
+\`\`\`
+코어 = { x : Σxᵢ = v(N) 이고, 모든 S ⊆ N에 대해 Σᵢ∈S xᵢ ≥ v(S) }
+\`\`\`
+
+### 직관적 의미
+
+"어떤 그룹도 '우리끼리 하면 더 낫다'고 느끼지 않는 분배"
+
+### 예시로 계산
+
+위의 3인 게임에서 코어를 구하자:
+
+\`\`\`
+v(N) = 10: x₁ + x₂ + x₃ = 10
+
+제약 조건들:
+x₁ ≥ 0, x₂ ≥ 0, x₃ ≥ 0       (개인 합리성)
+x₁ + x₂ ≥ 6                    ({1,2}가 이탈하지 않으려면)
+x₁ + x₃ ≥ 7                    ({1,3}가 이탈하지 않으려면)
+x₂ + x₃ ≥ 5                    ({2,3}가 이탈하지 않으려면)
+\`\`\`
+
+x₁ + x₂ + x₃ = 10에서:
+- x₁ + x₂ ≥ 6 → x₃ ≤ 4
+- x₁ + x₃ ≥ 7 → x₂ ≤ 3
+- x₂ + x₃ ≥ 5 → x₁ ≤ 5
+
+코어는 이 조건을 모두 만족하는 (x₁, x₂, x₃)의 집합이다.
+
+예: (5, 2, 3)은 코어에 속하는가?
+- 5+2 = 7 ≥ 6 ✓, 5+3 = 8 ≥ 7 ✓, 2+3 = 5 ≥ 5 ✓ → **코어에 속함**
+
+예: (3, 3, 4)는?
+- 3+4 = 7 ≥ 7 ✓, 3+3 = 6 ≥ 6 ✓, 3+4 = 7 ≥ 5 ✓ → **코어에 속함**
+
+### 코어의 특성
+
+- **코어가 비어있을 수 있다**: 모든 연합을 만족시키는 분배가 없는 경우
+- **코어가 넓을 수 있다**: 안정적인 분배가 많아 하나를 고르기 어려움
+- 코어는 **안정성**은 보장하지만, **유일한 답**을 주지는 않는다
+
+---
+
+## 9.5 샤플리값의 의미
+
+### 동기
+
+코어는 "안정적인 분배의 범위"를 알려주지만, **하나의 공정한 분배**를 추천하지는 않는다. 샤플리값(Shapley Value)은 **유일한 값**을 제안한다.
+
+### 직관: 한계 기여의 평균
+
+> "모든 가능한 순서로 플레이어가 합류한다고 가정했을 때, 각 플레이어의 **평균 한계 기여**"
+
+### 공식
+
+\`\`\`
+φᵢ = Σ_{S⊆N\\{i}} [|S|! × (n-|S|-1)! / n!] × [v(S ∪ {i}) - v(S)]
+\`\`\`
+
+쉽게 말하면:
+1. 모든 가능한 순서(순열)를 생각한다
+2. 각 순서에서 플레이어 i가 합류할 때의 **추가 가치** = v(앞 사람들 + i) - v(앞 사람들)
+3. 모든 순서에 대해 **평균**을 낸다
+
+### 예시 계산
+
+3인 게임에서 플레이어 1의 샤플리값:
+
+\`\`\`
+순서 (1,2,3): 1의 기여 = v({1}) - v(∅) = 0
+순서 (1,3,2): 1의 기여 = v({1}) - v(∅) = 0
+순서 (2,1,3): 1의 기여 = v({1,2}) - v({2}) = 6 - 0 = 6
+순서 (2,3,1): 1의 기여 = v({1,2,3}) - v({2,3}) = 10 - 5 = 5
+순서 (3,1,2): 1의 기여 = v({1,3}) - v({3}) = 7 - 0 = 7
+순서 (3,2,1): 1의 기여 = v({1,2,3}) - v({2,3}) = 10 - 5 = 5
+
+φ₁ = (0 + 0 + 6 + 5 + 7 + 5) / 6 = 23/6 ≈ 3.83
+\`\`\`
+
+같은 방법으로:
+\`\`\`
+φ₂ = (0 + 0 + 6 + 3 + 5 + 3) / 6 = 17/6 ≈ 2.83
+φ₃ = (0 + 0 + 7 + 4 + 5 + 5) / 6 = 20/6 ≈ 3.33
+
+확인: 23/6 + 17/6 + 20/6 = 60/6 = 10 ✓
+\`\`\`
+
+### 샤플리값의 공리적 특성
+
+샤플리값은 다음 네 조건을 **유일하게** 만족하는 분배 규칙이다:
+
+| 공리 | 의미 |
+|------|------|
+| **효율성** | 전체 가치를 남김없이 분배 |
+| **대칭성** | 동일한 기여를 하는 플레이어는 같은 몫 |
+| **더미 플레이어** | 기여가 0인 플레이어는 몫도 0 |
+| **가법성** | 두 게임의 합 = 각 게임 샤플리값의 합 |
+
+---
+
+## 9.6 협상력과 배분의 관계
+
+### 내쉬 협상 해 (Nash Bargaining Solution)
+
+두 사람이 이익을 나누는 협상 문제에서:
+
+\`\`\`
+max (u₁ - d₁)(u₂ - d₂)
+
+d = (d₁, d₂): 합의 실패 시 각자의 보수 (위협점)
+\`\`\`
+
+### 위협점의 중요성
+
+> 협상력은 **합의 실패 시 대안(BATNA)**에 의해 결정된다.
+
+- 합의가 깨져도 괜찮은 쪽이 협상에서 유리하다
+- 위협점이 높을수록 더 많은 몫을 가져간다
+
+> **예시: 노사 협상**
+> - 노동자의 위협점: 다른 일자리 시장 가치
+> - 사용자의 위협점: 대체 인력 고용 비용
+> - 대안이 좋은 쪽이 유리한 조건을 끌어낸다
+
+### 다양한 배분 원칙들
+
+| 원칙 | 기준 | 결과 |
+|------|------|------|
+| **균등 분배** | 모두 같게 | v(N)/n |
+| **비례 분배** | 개인 가치에 비례 | v({i})/Σv({j}) × v(N) |
+| **샤플리값** | 평균 한계 기여 | φᵢ |
+| **내쉬 협상해** | 위협점 기준 극대화 | 위협점에 의존 |
+| **코어** | 이탈 방지 | 범위 (유일하지 않음) |
+
+---
+
+## 9.7 협조 모델의 사용 조건
+
+### 언제 협조게임 모델을 쓰는가?
+
+| 조건 | 필요성 |
+|------|--------|
+| **구속력 있는 합의** | 계약, 법적 집행 등으로 합의를 강제할 수 있음 |
+| **이전 가능한 효용** | 보수를 자유롭게 이전(분배)할 수 있음 |
+| **대연합의 효율성** | 전체가 협력하는 것이 가장 효율적 |
+
+### 비협조게임과의 관계
+
+| 관점 | 설명 |
+|------|------|
+| **보완적** | 비협조: 전략의 선택 / 협조: 결과의 분배 |
+| **내쉬 프로그램** | 협조게임의 해를 비협조게임의 균형으로 도출 |
+| **실용적 선택** | 전략적 세부사항이 중요하면 비협조, 분배가 중요하면 협조 |
+
+### 현실 적용
+
+| 분야 | 적용 |
+|------|------|
+| 비용 분담 | 공동 시설 비용을 사용자별로 분배 |
+| 투표권 분석 | 의결권의 실질적 영향력 측정 (샤플리-슈비크 지수) |
+| 기업 합병 | 합병 시너지의 배분 |
+| 네트워크 | 네트워크 구성원의 기여도 측정 |
+| 환경 협약 | 온실가스 감축 비용의 국가별 분담 |
+
+---
+
+## 핵심 정리
+
+| 개념 | 한 줄 요약 |
+|------|-----------|
+| 협조게임 | 구속력 있는 합의가 가능한 게임 |
+| 특성함수 | 각 연합이 보장할 수 있는 가치 |
+| 코어 | 어떤 연합도 이탈 유인이 없는 분배의 집합 |
+| 샤플리값 | 평균 한계 기여에 기반한 유일한 공정 분배 |
+| 위협점 | 합의 실패 시 대안이 협상력을 결정 |
+
+> **다음 챕터 예고**: 10장에서는 게임이론의 응용으로, 원하는 결과가 나오도록 **규칙(메커니즘)을 설계**하는 방법을 다룬다. 경매, 매칭, 공공재 문제 등을 통해 제도 설계의 기초를 배운다.
+
+---
+
+*[인터랙티브 예시 후보]*
+- 샤플리값 계산기: 연합 가치를 입력하면 각 플레이어의 샤플리값 계산 및 시각화
+- 코어 시각화: 3인 게임의 코어를 삼각형 위에 표시
+- 협상 시뮬레이션: 위협점을 조절하며 내쉬 협상해 변화 관찰
+- 비용 분담 예제: 공항 활주로 비용을 항공사별로 분배
+`;
+document.getElementById("content").innerHTML = marked.parse(md);
+</script>
+</body>
+</html>

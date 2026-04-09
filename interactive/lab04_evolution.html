@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 04: 반복 게임과 진화 게임</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px;line-height:1.6}
+a{color:#22c55e;text-decoration:none}a:hover{text-decoration:underline}
+.back-link{display:inline-block;margin-bottom:20px;font-size:1.1rem}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#22c55e,#16a34a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:24px}
+.tab-btn{background:#1e1e3a;border:2px solid #2a2a5a;color:#ccc;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:0.9rem;transition:all .2s}
+.tab-btn:hover{border-color:#22c55e;color:#fff}
+.tab-btn.active{background:#22c55e;border-color:#22c55e;color:#fff;font-weight:700}
+.game-panel{display:none}.game-panel.active{display:block}
+.game-card{background:#1e1e3a;border-radius:12px;padding:24px;max-width:820px;margin:0 auto 24px}
+.game-title{font-size:1.4rem;color:#22c55e;margin-bottom:4px;font-weight:700}
+.eng{font-size:0.85rem;color:#888;margin-bottom:10px}
+.insight{color:#bbb;font-size:0.92rem;margin-bottom:14px;font-style:italic;border-left:3px solid #22c55e;padding-left:10px}
+.desc-section{background:#12122a;border-radius:8px;padding:16px;margin-bottom:18px;font-size:0.92rem;color:#ccc;line-height:1.7}
+.desc-section h3{color:#22c55e;font-size:1rem;margin-bottom:8px}
+.desc-section ul{margin-left:18px;margin-top:6px}
+.desc-section li{margin-bottom:4px}
+.key-point{background:#22c55e15;border:1px solid #22c55e40;border-radius:6px;padding:10px 12px;margin-top:10px;color:#86efac}
+.ctrl{background:#12122a;border-radius:8px;padding:16px;margin-bottom:18px}
+.ctrl h3{color:#22c55e;font-size:1rem;margin-bottom:10px}
+.ctrl label{display:inline-flex;align-items:center;gap:6px;margin:4px 10px 4px 0;font-size:0.9rem;color:#ccc;cursor:pointer}
+.ctrl input[type=checkbox]{accent-color:#22c55e;width:16px;height:16px}
+.ctrl input[type=range]{accent-color:#22c55e;width:200px;vertical-align:middle}
+.ctrl select{background:#1e1e3a;color:#e0e0e0;border:1px solid #3a3a6a;padding:6px 10px;border-radius:6px;font-size:0.9rem}
+.run-btn{background:#22c55e;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;margin:6px 4px}
+.run-btn:hover{background:#16a34a;transform:translateY(-1px)}
+.run-btn:disabled{opacity:.4;cursor:default;transform:none}
+.run-btn.secondary{background:transparent;border:2px solid #22c55e;color:#22c55e}
+.run-btn.secondary:hover{background:#22c55e22}
+.result-box{background:#12122a;border:1px solid #3a3a6a;border-radius:8px;padding:16px;margin-top:16px;min-height:60px}
+.result-box .big{font-size:1.3rem;font-weight:700;color:#22c55e;margin-bottom:6px}
+.result-box .detail{font-size:0.9rem;color:#bbb;line-height:1.7}
+.stat-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.stat{flex:1;min-width:120px;background:#1a1a35;border-radius:8px;padding:12px;text-align:center}
+.stat .sv{font-size:1.4rem;font-weight:700;color:#22c55e}
+.stat .sl{font-size:0.8rem;color:#999;margin-top:2px}
+.leaderboard{margin-top:12px}
+.lb-row{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:0.9rem}
+.lb-rank{width:28px;text-align:center;font-weight:700;color:#22c55e}
+.lb-name{width:140px;color:#e0e0e0}
+.lb-bar-wrap{flex:1;background:#12122a;border-radius:4px;height:22px;overflow:hidden;position:relative}
+.lb-bar{height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:4px;transition:width .5s}
+.lb-score{width:60px;text-align:right;color:#aaa;font-size:0.85rem}
+canvas{width:100%;height:280px;border-radius:8px;background:#0d0d20;display:block;margin-top:10px}
+.chart-legend{display:flex;gap:16px;justify-content:center;margin-top:8px;font-size:0.85rem}
+.chart-legend span{display:flex;align-items:center;gap:5px}
+.chart-legend .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.slider-row{display:flex;align-items:center;gap:12px;margin:8px 0;flex-wrap:wrap}
+.slider-row label{color:#ccc;font-size:0.9rem;min-width:100px}
+.slider-val{color:#22c55e;font-weight:700;min-width:40px}
+.agent-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.agent-cell{background:#1a1a35;border-radius:6px;padding:8px;text-align:center;font-size:0.8rem;border:1px solid #3a3a6a}
+.agent-cell .a-name{color:#22c55e;font-weight:600;font-size:0.75rem}
+.agent-cell .a-rep{font-size:1.1rem;font-weight:700;color:#fbbf24}
+.resource-bar{width:100%;height:30px;background:#12122a;border-radius:6px;overflow:hidden;margin:10px 0;position:relative}
+.resource-fill{height:100%;transition:width .4s;border-radius:6px}
+.resource-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:0.85rem;font-weight:700;color:#fff;text-shadow:0 0 4px rgba(0,0,0,.8)}
+.herder-row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:0.9rem;flex-wrap:wrap}
+.herder-row label{min-width:70px;color:#ccc}
+.herder-row .profit{color:#22c55e;font-weight:600;min-width:80px}
+@media(max-width:640px){
+  body{padding:12px}
+  .tab-btn{padding:7px 10px;font-size:0.78rem}
+  .game-card{padding:16px}
+  canvas{height:220px}
+  .agent-grid{grid-template-columns:repeat(2,1fr)}
+  .stat{min-width:90px;padding:8px}
+  .stat .sv{font-size:1.1rem}
+  .lb-name{width:100px;font-size:0.8rem}
+  .slider-row{flex-direction:column;align-items:flex-start;gap:4px}
+  .ctrl input[type=range]{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="lab03_info.html">&larr; 이전</a>
+    <a href="lab05_multi.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1>Lab 04: 반복 게임과 진화 게임</h1>
+<p class="subtitle">반복적 상호작용과 진화적 역학에서 전략이 어떻게 선택되고 변화하는지 실험합니다</p>
+
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+
+<script>
+// === Shared chart drawing ===
+function drawLineChart(canvasId, data, labels, colors, yLabel) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const W = rect.width, H = rect.height;
+  const pad = {top:20, right:20, bottom:32, left:48};
+  const gW = W - pad.left - pad.right;
+  const gH = H - pad.top - pad.bottom;
+
+  ctx.clearRect(0, 0, W, H);
+
+  if (data.length < 2) {
+    ctx.fillStyle = '#666';
+    ctx.font = '14px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.fillText('시뮬레이션을 실행하세요', W/2, H/2);
+    return;
+  }
+
+  const numSeries = data[0].values.length;
+  let yMin = 0, yMax = 1;
+  for (const d of data) for (const v of d.values) { if (v > yMax) yMax = v; if (v < yMin) yMin = v; }
+  if (yMax === yMin) yMax = yMin + 1;
+  const yRange = yMax - yMin;
+  yMax += yRange * 0.05;
+  yMin -= yRange * 0.05;
+
+  // Grid
+  ctx.strokeStyle = '#2a2a4a';
+  ctx.lineWidth = 0.5;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.top + gH * (1 - i/4);
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + gW, y); ctx.stroke();
+    ctx.fillStyle = '#777';
+    ctx.font = '11px Segoe UI';
+    ctx.textAlign = 'right';
+    ctx.fillText((yMin + (yMax - yMin) * i/4).toFixed(2), pad.left - 5, y + 4);
+  }
+
+  // X axis labels
+  ctx.fillStyle = '#777';
+  ctx.textAlign = 'center';
+  ctx.font = '11px Segoe UI';
+  const xStep = Math.max(1, Math.floor(data.length / 6));
+  for (let i = 0; i < data.length; i += xStep) {
+    const x = pad.left + (i / (data.length - 1)) * gW;
+    ctx.fillText(data[i].gen, x, H - pad.bottom + 18);
+  }
+
+  // Lines
+  for (let s = 0; s < numSeries; s++) {
+    ctx.strokeStyle = colors[s % colors.length];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < data.length; i++) {
+      const x = pad.left + (i / (data.length - 1)) * gW;
+      const y = pad.top + gH * (1 - (data[i].values[s] - yMin) / (yMax - yMin));
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // Y label
+  if (yLabel) {
+    ctx.save();
+    ctx.fillStyle = '#888';
+    ctx.font = '11px Segoe UI';
+    ctx.translate(12, pad.top + gH/2);
+    ctx.rotate(-Math.PI/2);
+    ctx.textAlign = 'center';
+    ctx.fillText(yLabel, 0, 0);
+    ctx.restore();
+  }
+}
+
+// === TAB DEFINITIONS ===
+const TABS = [
+  {id:'axelrod', name:'악셀로드 토너먼트'},
+  {id:'stag', name:'진화적 사슴사냥'},
+  {id:'hawkdove', name:'진화적 매-비둘기'},
+  {id:'indirect', name:'간접 호혜'},
+  {id:'commons', name:'공유지의 비극'},
+  {id:'snowdrift', name:'눈덩이 게임'}
+];
+
+let currentTab = 0;
+
+function buildTabs() {
+  const t = document.getElementById('tabs');
+  TABS.forEach((tab, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = tab.name;
+    btn.onclick = () => switchTab(i);
+    t.appendChild(btn);
+  });
+}
+
+function switchTab(idx) {
+  currentTab = idx;
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.game-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function buildPanels() {
+  const p = document.getElementById('panels');
+  const builders = [buildAxelrod, buildStagHunt, buildHawkDove, buildIndirect, buildCommons, buildSnowdrift];
+  builders.forEach((fn, i) => {
+    const div = document.createElement('div');
+    div.className = 'game-panel' + (i === 0 ? ' active' : '');
+    div.id = 'panel-' + TABS[i].id;
+    div.innerHTML = fn();
+    p.appendChild(div);
+  });
+}
+
+// ================================================================
+// 1. AXELROD TOURNAMENT
+// ================================================================
+const STRATEGIES = [
+  {id:'tft', name:'Tit for Tat', nameKo:'팃포탯', desc:'첫 수 협력, 이후 상대 모방'},
+  {id:'allc', name:'All C', nameKo:'항상 협력', desc:'무조건 협력'},
+  {id:'alld', name:'All D', nameKo:'항상 배신', desc:'무조건 배신'},
+  {id:'grim', name:'Grim Trigger', nameKo:'그림 트리거', desc:'상대가 한 번이라도 배신하면 영원히 배신'},
+  {id:'rand', name:'Random', nameKo:'랜덤', desc:'50% 확률로 협력/배신'},
+  {id:'pavlov', name:'Pavlov', nameKo:'파블로프', desc:'지난 라운드 결과가 좋으면 반복, 나쁘면 변경'},
+  {id:'tf2t', name:'Tit for Two Tats', nameKo:'팃포투탯', desc:'상대가 2번 연속 배신해야 배신'},
+  {id:'stft', name:'Suspicious TFT', nameKo:'의심 TFT', desc:'첫 수 배신, 이후 상대 모방'},
+  {id:'gtft', name:'Generous TFT', nameKo:'관대한 TFT', desc:'상대 배신 후에도 10% 확률로 협력'}
+];
+
+function strategyPlay(id, myHistory, oppHistory) {
+  const n = myHistory.length;
+  switch(id) {
+    case 'tft': return n === 0 ? 0 : oppHistory[n-1];
+    case 'allc': return 0;
+    case 'alld': return 1;
+    case 'grim': return oppHistory.includes(1) ? 1 : 0;
+    case 'rand': return Math.random() < 0.5 ? 0 : 1;
+    case 'pavlov':
+      if (n === 0) return 0;
+      const lastPayoff = (myHistory[n-1] === 0 && oppHistory[n-1] === 0) || (myHistory[n-1] === 1 && oppHistory[n-1] === 0);
+      return lastPayoff ? myHistory[n-1] : (1 - myHistory[n-1]);
+    case 'tf2t':
+      if (n < 2) return 0;
+      return (oppHistory[n-1] === 1 && oppHistory[n-2] === 1) ? 1 : 0;
+    case 'stft': return n === 0 ? 1 : oppHistory[n-1];
+    case 'gtft':
+      if (n === 0) return 0;
+      if (oppHistory[n-1] === 1) return Math.random() < 0.1 ? 0 : 1;
+      return 0;
+  }
+  return 0;
+}
+
+// PD payoffs: CC=3,3 CD=0,5 DC=5,0 DD=1,1
+const PD_PAY = [[3,3],[0,5],[5,0],[1,1]];
+function pdPayoff(a, b) { return PD_PAY[a*2+b]; }
+
+function runAxelrod() {
+  const selected = [];
+  STRATEGIES.forEach(s => {
+    if (document.getElementById('ax-cb-'+s.id).checked) selected.push(s);
+  });
+  if (selected.length < 2) {
+    document.getElementById('ax-result').innerHTML = '<div class="big">2개 이상의 전략을 선택하세요</div>';
+    return;
+  }
+  const ROUNDS = 200;
+  const scores = {};
+  selected.forEach(s => scores[s.id] = 0);
+
+  for (let i = 0; i < selected.length; i++) {
+    for (let j = i+1; j < selected.length; j++) {
+      const a = selected[i], b = selected[j];
+      let hA = [], hB = [];
+      for (let r = 0; r < ROUNDS; r++) {
+        const mA = strategyPlay(a.id, hA, hB);
+        const mB = strategyPlay(b.id, hB, hA);
+        const pay = pdPayoff(mA, mB);
+        scores[a.id] += pay[0];
+        scores[b.id] += pay[1];
+        hA.push(mA);
+        hB.push(mB);
+      }
+    }
+  }
+
+  const ranked = selected.map(s => ({...s, score: scores[s.id]})).sort((a,b) => b.score - a.score);
+  const maxScore = ranked[0].score;
+
+  let html = '<div class="big">토너먼트 결과 (각 쌍 ' + ROUNDS + '라운드)</div>';
+  html += '<div class="leaderboard">';
+  ranked.forEach((s, i) => {
+    const pct = maxScore > 0 ? (s.score / maxScore * 100) : 0;
+    html += `<div class="lb-row">
+      <div class="lb-rank">${i+1}</div>
+      <div class="lb-name">${s.nameKo}</div>
+      <div class="lb-bar-wrap"><div class="lb-bar" style="width:${pct}%"></div></div>
+      <div class="lb-score">${s.score}</div>
+    </div>`;
+  });
+  html += '</div>';
+  html += '<div class="detail" style="margin-top:12px">참가 전략: ' + selected.length + '개, 총 대전 수: ' + (selected.length*(selected.length-1)/2) + '쌍</div>';
+  document.getElementById('ax-result').innerHTML = html;
+}
+
+function buildAxelrod() {
+  let checks = STRATEGIES.map(s =>
+    `<label><input type="checkbox" id="ax-cb-${s.id}" checked> ${s.nameKo} <span style="color:#888;font-size:0.8rem">(${s.desc})</span></label>`
+  ).join('<br>');
+
+  return `<div class="game-card">
+    <h2 class="game-title">악셀로드 토너먼트</h2>
+    <div class="eng">Axelrod's Tournament</div>
+    <div class="insight">로버트 악셀로드는 반복 죄수의 딜레마 토너먼트에서 "착하고, 보복하고, 용서하고, 명확한" 전략이 이긴다는 것을 발견했다.</div>
+    <div class="desc-section">
+      <h3>실험 설명</h3>
+      <p>다양한 전략이 라운드 로빈 방식으로 반복 죄수의 딜레마를 벌입니다. 각 쌍은 200라운드를 플레이합니다.</p>
+      <ul>
+        <li>CC = (3,3), CD = (0,5), DC = (5,0), DD = (1,1)</li>
+        <li>총점이 가장 높은 전략이 우승합니다</li>
+      </ul>
+      <div class="key-point">Nice(먼저 배신 안 함), Retaliatory(배신에 보복), Forgiving(용서), Clear(단순한) 전략이 승리합니다.</div>
+    </div>
+    <div class="ctrl">
+      <h3>참가 전략 선택</h3>
+      ${checks}
+      <div style="margin-top:12px">
+        <button class="run-btn" onclick="runAxelrod()">토너먼트 실행</button>
+        <button class="run-btn secondary" onclick="STRATEGIES.forEach(s=>document.getElementById('ax-cb-'+s.id).checked=true)">전체 선택</button>
+        <button class="run-btn secondary" onclick="STRATEGIES.forEach(s=>document.getElementById('ax-cb-'+s.id).checked=false)">전체 해제</button>
+      </div>
+    </div>
+    <div class="result-box" id="ax-result">
+      <div style="color:#888;text-align:center">전략을 선택하고 토너먼트를 실행하세요</div>
+    </div>
+  </div>`;
+}
+
+// ================================================================
+// 2. EVOLUTIONARY STAG HUNT
+// ================================================================
+let stagData = [];
+let stagRunning = false;
+let stagInterval = null;
+let stagPop = 0.5; // stag ratio
+
+function stagStep() {
+  const p = stagData.length > 0 ? stagData[stagData.length-1].values[0] : stagPop;
+  // Replicator: fitness_stag = p*4 + (1-p)*0 = 4p; fitness_hare = p*3 + (1-p)*3 = 3
+  const fS = p * 4 + (1-p) * 0;
+  const fH = p * 3 + (1-p) * 3;
+  const fAvg = p * fS + (1-p) * fH;
+  const dt = 0.05;
+  let pNew = p + dt * p * (fS - fAvg);
+  pNew = Math.max(0, Math.min(1, pNew));
+  stagData.push({gen: stagData.length, values: [pNew, 1 - pNew]});
+  drawLineChart('stag-canvas', stagData, ['사슴', '토끼'], ['#22c55e', '#f97316'], '비율');
+  document.getElementById('stag-sv').textContent = (pNew * 100).toFixed(1) + '%';
+  document.getElementById('stag-hv').textContent = ((1-pNew) * 100).toFixed(1) + '%';
+  document.getElementById('stag-gen').textContent = stagData.length;
+}
+
+function stagReset() {
+  if (stagInterval) { clearInterval(stagInterval); stagInterval = null; }
+  stagRunning = false;
+  stagPop = parseFloat(document.getElementById('stag-slider').value) / 100;
+  stagData = [{gen: 0, values: [stagPop, 1 - stagPop]}];
+  drawLineChart('stag-canvas', stagData, ['사슴', '토끼'], ['#22c55e', '#f97316'], '비율');
+  document.getElementById('stag-sv').textContent = (stagPop * 100).toFixed(1) + '%';
+  document.getElementById('stag-hv').textContent = ((1-stagPop) * 100).toFixed(1) + '%';
+  document.getElementById('stag-gen').textContent = '0';
+  document.getElementById('stag-auto-btn').textContent = '자동 실행';
+}
+
+function stagAuto() {
+  if (stagRunning) {
+    clearInterval(stagInterval); stagInterval = null; stagRunning = false;
+    document.getElementById('stag-auto-btn').textContent = '자동 실행';
+  } else {
+    if (stagData.length === 0) stagReset();
+    stagRunning = true;
+    document.getElementById('stag-auto-btn').textContent = '정지';
+    stagInterval = setInterval(() => {
+      stagStep();
+      if (stagData.length > 300) { clearInterval(stagInterval); stagRunning = false; document.getElementById('stag-auto-btn').textContent = '자동 실행'; }
+    }, 80);
+  }
+}
+
+function buildStagHunt() {
+  return `<div class="game-card">
+    <h2 class="game-title">진화적 사슴사냥</h2>
+    <div class="eng">Evolutionary Stag Hunt</div>
+    <div class="insight">초기 조건이 어떤 균형에 도달할지를 결정한다 -- 두 개의 끌림 영역(basin of attraction)이 존재한다.</div>
+    <div class="desc-section">
+      <h3>보수 구조</h3>
+      <ul>
+        <li>사슴 vs 사슴 = (4, 4) -- 협력 성공</li>
+        <li>사슴 vs 토끼 = (0, 3) -- 사슴꾼 실패</li>
+        <li>토끼 vs 토끼 = (3, 3) -- 안전한 선택</li>
+      </ul>
+      <h3>복제자 역학 (Replicator Dynamics)</h3>
+      <p>사슴 전략의 적합도 = 4p, 토끼 전략의 적합도 = 3. 임계점은 p = 3/4 (75%).</p>
+      <p>사슴 비율이 75% 이상이면 사슴 전략이 확산, 이하이면 토끼 전략이 확산합니다.</p>
+      <div class="key-point">초기 사슴 비율이 75% 이상이면 (사슴,사슴) 균형으로, 75% 미만이면 (토끼,토끼) 균형으로 수렴합니다.</div>
+    </div>
+    <div class="ctrl">
+      <h3>실험 설정</h3>
+      <div class="slider-row">
+        <label>초기 사슴 비율:</label>
+        <input type="range" id="stag-slider" min="0" max="100" value="50" oninput="document.getElementById('stag-sval').textContent=this.value+'%'">
+        <span class="slider-val" id="stag-sval">50%</span>
+      </div>
+      <div style="margin-top:10px">
+        <button class="run-btn" onclick="stagStep()">1세대 진행</button>
+        <button class="run-btn" id="stag-auto-btn" onclick="stagAuto()">자동 실행</button>
+        <button class="run-btn secondary" onclick="stagReset()">초기화</button>
+      </div>
+    </div>
+    <canvas id="stag-canvas"></canvas>
+    <div class="chart-legend">
+      <span><span class="dot" style="background:#22c55e"></span> 사슴 전략</span>
+      <span><span class="dot" style="background:#f97316"></span> 토끼 전략</span>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="sv" id="stag-sv">50.0%</div><div class="sl">사슴 비율</div></div>
+      <div class="stat"><div class="sv" id="stag-hv">50.0%</div><div class="sl">토끼 비율</div></div>
+      <div class="stat"><div class="sv" id="stag-gen">0</div><div class="sl">세대</div></div>
+    </div>
+  </div>`;
+}
+
+// ================================================================
+// 3. EVOLUTIONARY HAWK-DOVE
+// ================================================================
+let hdData = [];
+let hdRunning = false;
+let hdInterval = null;
+
+function getHDPayoffs() {
+  const V = parseFloat(document.getElementById('hd-v-slider').value);
+  const C = parseFloat(document.getElementById('hd-c-slider').value);
+  // Hawk vs Hawk = (V-C)/2, Hawk vs Dove = V, Dove vs Hawk = 0, Dove vs Dove = V/2
+  return {V, C, HH: (V-C)/2, HD: V, DH: 0, DD: V/2};
+}
+
+function hdStep() {
+  const pay = getHDPayoffs();
+  const p = hdData.length > 0 ? hdData[hdData.length-1].values[0] : parseFloat(document.getElementById('hd-pop-slider').value)/100;
+  // fitness: hawk = p*HH + (1-p)*HD; dove = p*DH + (1-p)*DD
+  const fH = p * pay.HH + (1-p) * pay.HD;
+  const fD = p * pay.DH + (1-p) * pay.DD;
+  const fAvg = p * fH + (1-p) * fD;
+  const dt = 0.05;
+  let pNew = p + dt * p * (fH - fAvg);
+  pNew = Math.max(0, Math.min(1, pNew));
+  hdData.push({gen: hdData.length, values: [pNew, 1 - pNew]});
+  drawLineChart('hd-canvas', hdData, ['매', '비둘기'], ['#ef4444', '#60a5fa'], '비율');
+  document.getElementById('hd-hv').textContent = (pNew * 100).toFixed(1) + '%';
+  document.getElementById('hd-dv').textContent = ((1-pNew) * 100).toFixed(1) + '%';
+  document.getElementById('hd-gen').textContent = hdData.length;
+  const ess = Math.min(1, Math.max(0, pay.V / pay.C));
+  document.getElementById('hd-ess').textContent = (ess * 100).toFixed(1) + '%';
+}
+
+function hdReset() {
+  if (hdInterval) { clearInterval(hdInterval); hdInterval = null; }
+  hdRunning = false;
+  const p0 = parseFloat(document.getElementById('hd-pop-slider').value) / 100;
+  hdData = [{gen: 0, values: [p0, 1 - p0]}];
+  drawLineChart('hd-canvas', hdData, ['매', '비둘기'], ['#ef4444', '#60a5fa'], '비율');
+  document.getElementById('hd-hv').textContent = (p0 * 100).toFixed(1) + '%';
+  document.getElementById('hd-dv').textContent = ((1-p0) * 100).toFixed(1) + '%';
+  document.getElementById('hd-gen').textContent = '0';
+  const pay = getHDPayoffs();
+  const ess = Math.min(1, Math.max(0, pay.V / pay.C));
+  document.getElementById('hd-ess').textContent = (ess * 100).toFixed(1) + '%';
+  document.getElementById('hd-auto-btn').textContent = '자동 실행';
+}
+
+function hdAuto() {
+  if (hdRunning) {
+    clearInterval(hdInterval); hdInterval = null; hdRunning = false;
+    document.getElementById('hd-auto-btn').textContent = '자동 실행';
+  } else {
+    if (hdData.length === 0) hdReset();
+    hdRunning = true;
+    document.getElementById('hd-auto-btn').textContent = '정지';
+    hdInterval = setInterval(() => {
+      hdStep();
+      if (hdData.length > 300) { clearInterval(hdInterval); hdRunning = false; document.getElementById('hd-auto-btn').textContent = '자동 실행'; }
+    }, 80);
+  }
+}
+
+function buildHawkDove() {
+  return `<div class="game-card">
+    <h2 class="game-title">진화적 매-비둘기</h2>
+    <div class="eng">Evolutionary Hawk-Dove Game</div>
+    <div class="insight">매와 비둘기가 공존하는 진화적으로 안정한 전략(ESS)이 존재하며, 매의 비율은 V/C로 결정된다.</div>
+    <div class="desc-section">
+      <h3>보수 구조</h3>
+      <ul>
+        <li>매 vs 매 = ((V-C)/2, (V-C)/2) -- C>V이면 음수</li>
+        <li>매 vs 비둘기 = (V, 0)</li>
+        <li>비둘기 vs 매 = (0, V)</li>
+        <li>비둘기 vs 비둘기 = (V/2, V/2)</li>
+      </ul>
+      <h3>ESS 분석</h3>
+      <p>V < C일 때 혼합 ESS가 존재합니다. 매의 ESS 비율 = V/C. V와 C 슬라이더를 조절해 보세요.</p>
+      <div class="key-point">ESS 매 비율 = V/C. 자원 가치가 높거나 싸움 비용이 낮으면 공격적 전략이 증가합니다.</div>
+    </div>
+    <div class="ctrl">
+      <h3>파라미터 설정</h3>
+      <div class="slider-row">
+        <label>자원 가치 V:</label>
+        <input type="range" id="hd-v-slider" min="1" max="10" step="0.5" value="4" oninput="document.getElementById('hd-vval').textContent=this.value">
+        <span class="slider-val" id="hd-vval">4</span>
+      </div>
+      <div class="slider-row">
+        <label>싸움 비용 C:</label>
+        <input type="range" id="hd-c-slider" min="1" max="20" step="0.5" value="6" oninput="document.getElementById('hd-cval').textContent=this.value">
+        <span class="slider-val" id="hd-cval">6</span>
+      </div>
+      <div class="slider-row">
+        <label>초기 매 비율:</label>
+        <input type="range" id="hd-pop-slider" min="0" max="100" value="50" oninput="document.getElementById('hd-pval').textContent=this.value+'%'">
+        <span class="slider-val" id="hd-pval">50%</span>
+      </div>
+      <div style="margin-top:10px">
+        <button class="run-btn" onclick="hdStep()">1세대 진행</button>
+        <button class="run-btn" id="hd-auto-btn" onclick="hdAuto()">자동 실행</button>
+        <button class="run-btn secondary" onclick="hdReset()">초기화</button>
+      </div>
+    </div>
+    <canvas id="hd-canvas"></canvas>
+    <div class="chart-legend">
+      <span><span class="dot" style="background:#ef4444"></span> 매 전략</span>
+      <span><span class="dot" style="background:#60a5fa"></span> 비둘기 전략</span>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="sv" id="hd-hv">50.0%</div><div class="sl">매 비율</div></div>
+      <div class="stat"><div class="sv" id="hd-dv">50.0%</div><div class="sl">비둘기 비율</div></div>
+      <div class="stat"><div class="sv" id="hd-ess">66.7%</div><div class="sl">ESS 매 비율 (V/C)</div></div>
+      <div class="stat"><div class="sv" id="hd-gen">0</div><div class="sl">세대</div></div>
+    </div>
+  </div>`;
+}
+
+// ================================================================
+// 4. INDIRECT RECIPROCITY
+// ================================================================
+let irAgents = [];
+let irRound = 0;
+let irCoopCount = 0;
+let irTotalInteractions = 0;
+
+function irInit() {
+  const strats = ['thresh', 'thresh', 'thresh', 'allgive', 'allgive', 'thresh', 'thresh', 'nogive', 'nogive', 'thresh'];
+  irAgents = strats.map((s, i) => ({
+    id: i, name: String.fromCharCode(65 + i),
+    strategy: s, reputation: 3, given: 0, received: 0
+  }));
+  irRound = 0; irCoopCount = 0; irTotalInteractions = 0;
+  irRender();
+}
+
+function irStratLabel(s) {
+  if (s === 'thresh') return '평판>=3 기부';
+  if (s === 'allgive') return '항상 기부';
+  return '기부 거부';
+}
+
+function irStep(n) {
+  n = n || 1;
+  for (let k = 0; k < n; k++) {
+    let di = Math.floor(Math.random() * 10);
+    let ri = Math.floor(Math.random() * 9);
+    if (ri >= di) ri++;
+    const donor = irAgents[di];
+    const recip = irAgents[ri];
+    let gives = false;
+    if (donor.strategy === 'allgive') gives = true;
+    else if (donor.strategy === 'nogive') gives = false;
+    else gives = recip.reputation >= 3;
+
+    irTotalInteractions++;
+    if (gives) {
+      irCoopCount++;
+      donor.given++;
+      recip.received++;
+      // Reputation update: giving increases rep, not giving decreases
+      recip.reputation = Math.min(5, recip.reputation + 0.1);
+      donor.reputation = Math.min(5, donor.reputation + 0.3);
+    } else {
+      donor.reputation = Math.max(0, donor.reputation - 0.3);
+    }
+    irRound++;
+  }
+  irRender();
+}
+
+function irRender() {
+  // Agent grid
+  let gridHtml = '';
+  irAgents.forEach(a => {
+    const repStars = Math.round(a.reputation);
+    const color = a.reputation >= 3 ? '#22c55e' : a.reputation >= 1.5 ? '#fbbf24' : '#ef4444';
+    gridHtml += `<div class="agent-cell">
+      <div class="a-name">${a.name} (${irStratLabel(a.strategy)})</div>
+      <div class="a-rep" style="color:${color}">${a.reputation.toFixed(1)}</div>
+      <div style="font-size:0.75rem;color:#888">기부 ${a.given} / 수령 ${a.received}</div>
+    </div>`;
+  });
+  document.getElementById('ir-grid').innerHTML = gridHtml;
+  document.getElementById('ir-round').textContent = irRound;
+  document.getElementById('ir-coop').textContent = irTotalInteractions > 0 ? (irCoopCount / irTotalInteractions * 100).toFixed(1) + '%' : '0%';
+  const avgRep = irAgents.reduce((s, a) => s + a.reputation, 0) / 10;
+  document.getElementById('ir-avgrep').textContent = avgRep.toFixed(2);
+}
+
+function buildIndirect() {
+  return `<div class="game-card">
+    <h2 class="game-title">간접 호혜</h2>
+    <div class="eng">Indirect Reciprocity</div>
+    <div class="insight">직접 만나지 않아도 평판을 통해 협력이 유지된다 -- "정보가 곧 화폐".</div>
+    <div class="desc-section">
+      <h3>실험 설명</h3>
+      <p>10명의 에이전트가 매 라운드 랜덤으로 기부자-수혜자 쌍을 이룹니다. 기부자는 수혜자의 평판을 보고 기부 여부를 결정합니다.</p>
+      <ul>
+        <li><b>평판>=3 기부</b>: 수혜자 평판이 3 이상이면 기부</li>
+        <li><b>항상 기부</b>: 무조건 기부</li>
+        <li><b>기부 거부</b>: 절대 기부하지 않음</li>
+      </ul>
+      <p>기부하면 기부자의 평판 +0.3, 수혜자 평판 +0.1. 기부 거부 시 기부자 평판 -0.3.</p>
+      <div class="key-point">평판 시스템이 낯선 사람 간의 협력을 가능하게 합니다. 기부 거부자는 평판이 하락하여 도움을 받지 못하게 됩니다.</div>
+    </div>
+    <div class="ctrl">
+      <h3>시뮬레이션 제어</h3>
+      <button class="run-btn" onclick="irStep(1)">1라운드</button>
+      <button class="run-btn" onclick="irStep(10)">10라운드</button>
+      <button class="run-btn" onclick="irStep(50)">50라운드</button>
+      <button class="run-btn secondary" onclick="irInit()">초기화</button>
+    </div>
+    <div class="result-box">
+      <div class="big">에이전트 현황</div>
+      <div class="agent-grid" id="ir-grid"></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="sv" id="ir-round">0</div><div class="sl">라운드</div></div>
+      <div class="stat"><div class="sv" id="ir-coop">0%</div><div class="sl">협력률</div></div>
+      <div class="stat"><div class="sv" id="ir-avgrep">3.00</div><div class="sl">평균 평판</div></div>
+    </div>
+  </div>`;
+}
+
+// ================================================================
+// 5. TRAGEDY OF THE COMMONS
+// ================================================================
+let tcRound = 0;
+let tcPastureHealth = 100;
+let tcHistory = [];
+let tcHerders = [];
+
+function tcInit() {
+  tcRound = 0;
+  tcPastureHealth = 100;
+  tcHistory = [];
+  tcHerders = [
+    {name:'나', cows:0, totalProfit:0, isPlayer:true},
+    {name:'농부B', cows:0, totalProfit:0, greed:0.3},
+    {name:'농부C', cows:0, totalProfit:0, greed:0.5},
+    {name:'농부D', cows:0, totalProfit:0, greed:0.7},
+    {name:'농부E', cows:0, totalProfit:0, greed:0.4},
+    {name:'농부F', cows:0, totalProfit:0, greed:0.6}
+  ];
+  tcRender();
+}
+
+function tcPlayRound() {
+  const myCows = parseInt(document.getElementById('tc-my-cows').value) || 0;
+  tcHerders[0].cows = myCows;
+
+  // AI decisions
+  for (let i = 1; i < tcHerders.length; i++) {
+    const h = tcHerders[i];
+    // Greedy herders add more cows based on greed and remaining capacity perception
+    const base = Math.floor(5 + h.greed * 20);
+    h.cows = Math.min(30, Math.max(1, base + Math.floor(Math.random() * 5 - 2)));
+  }
+
+  const totalCows = tcHerders.reduce((s, h) => s + h.cows, 0);
+  const quality = Math.max(0, 1 - totalCows / 100);
+  const cowProfit = quality * 10;
+
+  tcHerders.forEach(h => {
+    const profit = Math.round(h.cows * cowProfit * 10) / 10;
+    h.totalProfit += profit;
+    h.lastProfit = profit;
+  });
+
+  // Degrade pasture over time
+  tcPastureHealth = Math.max(0, tcPastureHealth - Math.max(0, totalCows - 60) * 0.5);
+  tcRound++;
+  tcHistory.push({totalCows, quality: quality * 100, round: tcRound});
+  tcRender();
+}
+
+function tcRender() {
+  // Resource bar
+  const healthPct = tcPastureHealth;
+  const healthColor = healthPct > 60 ? '#22c55e' : healthPct > 30 ? '#fbbf24' : '#ef4444';
+  document.getElementById('tc-resource-fill').style.width = healthPct + '%';
+  document.getElementById('tc-resource-fill').style.background = healthColor;
+  document.getElementById('tc-resource-label').textContent = '목초지 건강: ' + healthPct.toFixed(0) + '%';
+
+  // Herder results
+  let html = '';
+  tcHerders.forEach(h => {
+    html += `<div class="herder-row">
+      <label style="color:${h.isPlayer?'#22c55e':'#ccc'}">${h.name}</label>
+      <span style="color:#aaa">소 ${h.cows}마리</span>
+      <span class="profit">이번 수익: ${(h.lastProfit||0).toFixed(1)}</span>
+      <span style="color:#888">누적: ${h.totalProfit.toFixed(1)}</span>
+    </div>`;
+  });
+  document.getElementById('tc-herders').innerHTML = html;
+  document.getElementById('tc-round').textContent = tcRound;
+
+  const totalCows = tcHerders.reduce((s, h) => s + h.cows, 0);
+  document.getElementById('tc-total').textContent = totalCows;
+  document.getElementById('tc-quality').textContent = (Math.max(0, 1 - totalCows/100) * 100).toFixed(0) + '%';
+}
+
+function buildCommons() {
+  return `<div class="game-card">
+    <h2 class="game-title">공유지의 비극</h2>
+    <div class="eng">Tragedy of the Commons</div>
+    <div class="insight">개인의 합리적 선택이 모여 공유 자원을 고갈시킨다 -- 가렛 하딘의 고전적 딜레마.</div>
+    <div class="desc-section">
+      <h3>실험 설명</h3>
+      <p>6명의 목축업자가 수용력 100의 공유 목초지를 공유합니다. 각자 소를 몇 마리 방목할지 결정합니다.</p>
+      <ul>
+        <li>목초지 품질 = max(0, 1 - 총소수/100)</li>
+        <li>소 1마리 수익 = 품질 x 10</li>
+        <li>과도한 방목 시 목초지가 영구적으로 훼손됩니다</li>
+      </ul>
+      <div class="key-point">각 개인이 소를 한 마리 더 추가할 유인이 있지만, 모두가 그렇게 하면 목초지가 파괴됩니다. 개인 최적화가 집단적 파멸로 이어집니다.</div>
+    </div>
+    <div class="ctrl">
+      <h3>방목 결정</h3>
+      <div class="slider-row">
+        <label>내 소 마릿수:</label>
+        <input type="range" id="tc-my-cows" min="0" max="30" value="10" oninput="document.getElementById('tc-cowval').textContent=this.value+'마리'">
+        <span class="slider-val" id="tc-cowval">10마리</span>
+      </div>
+      <div style="margin-top:10px">
+        <button class="run-btn" onclick="tcPlayRound()">라운드 실행</button>
+        <button class="run-btn secondary" onclick="tcInit()">초기화</button>
+      </div>
+    </div>
+    <div class="resource-bar">
+      <div class="resource-fill" id="tc-resource-fill" style="width:100%;background:#22c55e"></div>
+      <div class="resource-label" id="tc-resource-label">목초지 건강: 100%</div>
+    </div>
+    <div class="result-box">
+      <div class="big">목축업자 현황</div>
+      <div id="tc-herders"></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="sv" id="tc-round">0</div><div class="sl">라운드</div></div>
+      <div class="stat"><div class="sv" id="tc-total">0</div><div class="sl">총 소 마릿수</div></div>
+      <div class="stat"><div class="sv" id="tc-quality">100%</div><div class="sl">목초지 품질</div></div>
+    </div>
+  </div>`;
+}
+
+// ================================================================
+// 6. SNOWDRIFT GAME
+// ================================================================
+let sdData = [];
+let sdRunning = false;
+let sdInterval = null;
+
+function sdStep() {
+  // Shovel=cooperate(0), Wait=defect(1)
+  // SS=3,3 SW=2,4 WS=4,2 WW=0,0
+  const p = sdData.length > 0 ? sdData[sdData.length-1].values[0] : parseFloat(document.getElementById('sd-slider').value)/100;
+  // p = fraction of Shovelers (cooperators)
+  // fitness_shovel = p*3 + (1-p)*2; fitness_wait = p*4 + (1-p)*0
+  const fS = p * 3 + (1-p) * 2;
+  const fW = p * 4 + (1-p) * 0;
+  const fAvg = p * fS + (1-p) * fW;
+  const dt = 0.05;
+  let pNew = p + dt * p * (fS - fAvg);
+  pNew = Math.max(0, Math.min(1, pNew));
+  sdData.push({gen: sdData.length, values: [pNew, 1 - pNew]});
+  drawLineChart('sd-canvas', sdData, ['삽질', '대기'], ['#22c55e', '#ef4444'], '비율');
+  document.getElementById('sd-sv').textContent = (pNew * 100).toFixed(1) + '%';
+  document.getElementById('sd-wv').textContent = ((1-pNew) * 100).toFixed(1) + '%';
+  document.getElementById('sd-gen').textContent = sdData.length;
+}
+
+function sdReset() {
+  if (sdInterval) { clearInterval(sdInterval); sdInterval = null; }
+  sdRunning = false;
+  const p0 = parseFloat(document.getElementById('sd-slider').value) / 100;
+  sdData = [{gen: 0, values: [p0, 1 - p0]}];
+  drawLineChart('sd-canvas', sdData, ['삽질', '대기'], ['#22c55e', '#ef4444'], '비율');
+  document.getElementById('sd-sv').textContent = (p0 * 100).toFixed(1) + '%';
+  document.getElementById('sd-wv').textContent = ((1-p0) * 100).toFixed(1) + '%';
+  document.getElementById('sd-gen').textContent = '0';
+  document.getElementById('sd-auto-btn').textContent = '자동 실행';
+}
+
+function sdAuto() {
+  if (sdRunning) {
+    clearInterval(sdInterval); sdInterval = null; sdRunning = false;
+    document.getElementById('sd-auto-btn').textContent = '자동 실행';
+  } else {
+    if (sdData.length === 0) sdReset();
+    sdRunning = true;
+    document.getElementById('sd-auto-btn').textContent = '정지';
+    sdInterval = setInterval(() => {
+      sdStep();
+      if (sdData.length > 300) { clearInterval(sdInterval); sdRunning = false; document.getElementById('sd-auto-btn').textContent = '자동 실행'; }
+    }, 80);
+  }
+}
+
+function buildSnowdrift() {
+  return `<div class="game-card">
+    <h2 class="game-title">눈덩이 게임</h2>
+    <div class="eng">Snowdrift Game (Hawk-Dove variant)</div>
+    <div class="insight">죄수의 딜레마와 달리 배신이 지배전략이 아니다 -- 일부 협력자는 항상 생존한다.</div>
+    <div class="desc-section">
+      <h3>보수 구조</h3>
+      <ul>
+        <li>삽질-삽질 = (3, 3) -- 함께 치워서 양쪽 이득</li>
+        <li>삽질-대기 = (2, 4) -- 삽질꾼도 이득이지만 대기자가 더 이득</li>
+        <li>대기-삽질 = (4, 2) -- 무임승차</li>
+        <li>대기-대기 = (0, 0) -- 둘 다 갇혀서 손해</li>
+      </ul>
+      <h3>PD와의 핵심 차이</h3>
+      <p>죄수의 딜레마에서는 상대가 협력해도 배신이 유리합니다. 하지만 눈덩이 게임에서는 상대가 대기(배신)할 때 삽질(협력)이 더 유리합니다 (2>0). 따라서 <b>배신이 지배전략이 아닙니다</b>.</p>
+      <h3>진화적 분석</h3>
+      <p>삽질 적합도 = 3p + 2(1-p) = p+2, 대기 적합도 = 4p. 균형: p+2 = 4p이면 p = 2/3.</p>
+      <div class="key-point">PD와 달리 배신이 지배전략이 아니므로, 진화적으로 협력자가 완전히 사라지지 않습니다. ESS에서 협력자 비율 = 2/3.</div>
+    </div>
+    <div class="ctrl">
+      <h3>실험 설정</h3>
+      <div class="slider-row">
+        <label>초기 삽질꾼 비율:</label>
+        <input type="range" id="sd-slider" min="0" max="100" value="50" oninput="document.getElementById('sd-sval').textContent=this.value+'%'">
+        <span class="slider-val" id="sd-sval">50%</span>
+      </div>
+      <div style="margin-top:10px">
+        <button class="run-btn" onclick="sdStep()">1세대 진행</button>
+        <button class="run-btn" id="sd-auto-btn" onclick="sdAuto()">자동 실행</button>
+        <button class="run-btn secondary" onclick="sdReset()">초기화</button>
+      </div>
+    </div>
+    <canvas id="sd-canvas"></canvas>
+    <div class="chart-legend">
+      <span><span class="dot" style="background:#22c55e"></span> 삽질 (협력)</span>
+      <span><span class="dot" style="background:#ef4444"></span> 대기 (배신)</span>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="sv" id="sd-sv">50.0%</div><div class="sl">삽질꾼 비율</div></div>
+      <div class="stat"><div class="sv" id="sd-wv">50.0%</div><div class="sl">대기자 비율</div></div>
+      <div class="stat"><div class="sv" id="sd-gen">0</div><div class="sl">세대</div></div>
+    </div>
+    <div class="desc-section" style="margin-top:18px">
+      <h3>게임 구조 비교</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:0.85rem;margin-top:8px">
+        <tr style="border-bottom:1px solid #3a3a6a"><th style="text-align:left;padding:6px;color:#22c55e">게임</th><th style="padding:6px;color:#22c55e">CC</th><th style="padding:6px;color:#22c55e">CD</th><th style="padding:6px;color:#22c55e">DC</th><th style="padding:6px;color:#22c55e">DD</th><th style="padding:6px;color:#22c55e">배신 지배?</th></tr>
+        <tr style="border-bottom:1px solid #2a2a4a"><td style="padding:6px;color:#fbbf24">죄수의 딜레마</td><td style="padding:6px">3,3</td><td style="padding:6px">0,5</td><td style="padding:6px">5,0</td><td style="padding:6px">1,1</td><td style="padding:6px;color:#ef4444">예</td></tr>
+        <tr style="border-bottom:1px solid #2a2a4a"><td style="padding:6px;color:#fbbf24">눈덩이</td><td style="padding:6px">3,3</td><td style="padding:6px">2,4</td><td style="padding:6px">4,2</td><td style="padding:6px">0,0</td><td style="padding:6px;color:#22c55e">아니오</td></tr>
+        <tr><td style="padding:6px;color:#fbbf24">치킨</td><td style="padding:6px">3,3</td><td style="padding:6px">2,4</td><td style="padding:6px">4,2</td><td style="padding:6px">0,0</td><td style="padding:6px;color:#22c55e">아니오</td></tr>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ================================================================
+// INIT
+// ================================================================
+buildTabs();
+buildPanels();
+
+// Initialize modules that need it
+setTimeout(() => {
+  stagReset();
+  hdReset();
+  irInit();
+  tcInit();
+  sdReset();
+}, 50);
+
+// Redraw charts on resize
+window.addEventListener('resize', () => {
+  if (stagData.length > 0) drawLineChart('stag-canvas', stagData, ['사슴', '토끼'], ['#22c55e', '#f97316'], '비율');
+  if (hdData.length > 0) drawLineChart('hd-canvas', hdData, ['매', '비둘기'], ['#ef4444', '#60a5fa'], '비율');
+  if (sdData.length > 0) drawLineChart('sd-canvas', sdData, ['삽질', '대기'], ['#22c55e', '#ef4444'], '비율');
+});
+</script>
+</body>
+</html>

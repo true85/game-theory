@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>교재 04: 혼합전략과 확률적 선택</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;padding:20px;line-height:1.8}
+a{color:#94a3b8;text-decoration:none}a:hover{text-decoration:underline}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;margin:0;width:100%}
+.nav-bar .arrows{display:flex;gap:8px}
+.nav-bar .arrows a{padding:6px 14px;border:1px solid #3a3a6a;border-radius:6px;font-size:0.9rem;transition:all .2s}
+.nav-bar .arrows a:hover{background:#2a2a5a}
+h1.page-title{text-align:center;font-size:2rem;margin-bottom:8px;background:linear-gradient(135deg,#94a3b8,#64748b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.md-content{max-width:900px;margin:0 auto;padding:0 10px}
+.md-content h1{font-size:1.8rem;color:#f1f5f9;margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid #2a2a4a}
+.md-content h2{font-size:1.4rem;color:#cbd5e1;margin:32px 0 12px}
+.md-content h3{font-size:1.15rem;color:#94a3b8;margin:24px 0 8px}
+.md-content p{margin-bottom:14px;color:#d1d5db}
+.md-content strong{color:#f1f5f9}
+.md-content em{color:#a5b4fc}
+.md-content ul,.md-content ol{margin:12px 0 12px 24px;color:#d1d5db}
+.md-content li{margin-bottom:6px}
+.md-content blockquote{border-left:3px solid #6366f1;background:#1e1e3a;padding:12px 16px;margin:16px 0;border-radius:0 8px 8px 0;color:#a5b4fc}
+.md-content blockquote p{margin-bottom:4px}
+.md-content table{width:100%;border-collapse:collapse;margin:16px 0;font-size:0.9rem}
+.md-content th{background:#2a2a5a;color:#cbd5e1;padding:10px 14px;text-align:left;border:1px solid #3a3a6a;font-weight:600}
+.md-content td{background:#12122a;color:#d1d5db;padding:10px 14px;border:1px solid #3a3a6a}
+.md-content tr:hover td{background:#1e1e3a}
+.md-content code{background:#1e1e3a;color:#a5b4fc;padding:2px 6px;border-radius:4px;font-size:0.9em;font-family:'Cascadia Code',Consolas,monospace}
+.md-content pre{background:#12122a;border:1px solid #2a2a4a;border-radius:8px;padding:16px;margin:16px 0;overflow-x:auto}
+.md-content pre code{background:none;padding:0;font-size:0.88rem;line-height:1.6}
+.md-content hr{border:none;border-top:1px solid #2a2a4a;margin:32px 0}
+@media(max-width:640px){
+  body{padding:12px;line-height:1.7}
+  .md-content h1{font-size:1.4rem}
+  .md-content h2{font-size:1.2rem}
+  .md-content table{font-size:0.8rem}
+  .md-content th,.md-content td{padding:7px 10px}
+}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+  <div class="arrows">
+    <a href="doc03.html">&larr; 이전</a>
+    <a href="doc05.html">다음 &rarr;</a>
+  </div>
+</div>
+<h1 class="page-title">교재 04: 혼합전략과 확률적 선택</h1>
+<p class="subtitle">챕터 4 이론 교재</p>
+<div class="md-content" id="content"></div>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+var md = `# 챕터 4: 혼합전략과 확률적 선택
+
+> "예측 불가능한 것이 오히려 합리적이다."
+
+가위바위보에서 항상 바위만 내는 사람은 쉽게 진다. 때로는 **의도적으로 랜덤하게 행동하는 것**이 최선의 전략이다. 이 장에서는 확률적으로 전략을 선택하는 **혼합전략**과 그 균형을 다룬다.
+
+---
+
+## 4.1 혼합전략의 표현 방식
+
+### 순수전략 vs 혼합전략
+
+| 구분 | 순수전략 | 혼합전략 |
+|------|---------|---------|
+| 선택 | 하나의 전략을 확정적으로 선택 | 여러 전략에 확률을 배분 |
+| 표현 | "바위를 낸다" | "바위 40%, 보 60%" |
+| 결과 | 확정적 | 확률적 |
+
+### 수학적 표현
+
+플레이어 i의 전략 집합이 Sᵢ = {s₁, s₂, ..., sₖ}일 때,
+
+혼합전략 σᵢ는 각 순수전략에 대한 확률 분포다:
+
+\`\`\`
+σᵢ = (p₁, p₂, ..., pₖ)
+
+조건: p₁ + p₂ + ... + pₖ = 1,  각 pⱼ ≥ 0
+\`\`\`
+
+> **예시: 가위바위보**
+> - 순수전략: σ = (1, 0, 0) → 항상 가위
+> - 혼합전략: σ = (1/3, 1/3, 1/3) → 각각 동일 확률
+> - 혼합전략: σ = (0.5, 0.3, 0.2) → 가위 50%, 바위 30%, 보 20%
+
+### 순수전략은 혼합전략의 특수한 경우
+
+순수전략 "바위" = 혼합전략 (0, 1, 0). 즉 확률 1로 하나만 선택하는 것도 혼합전략의 일종이다.
+
+---
+
+## 4.2 기대보수 계산의 원리
+
+### 기대보수란
+
+혼합전략을 쓰면 결과가 확률적이므로, 보수도 **기대값(평균)**으로 계산한다.
+
+### 계산 공식
+
+플레이어 1이 혼합전략 σ₁을, 플레이어 2가 혼합전략 σ₂를 쓸 때:
+
+\`\`\`
+E[u₁] = Σᵢ Σⱼ σ₁(sᵢ) × σ₂(sⱼ) × u₁(sᵢ, sⱼ)
+\`\`\`
+
+쉽게 말하면: (내가 sᵢ를 쓸 확률) × (상대가 sⱼ를 쓸 확률) × (그때 나의 보수)를 모든 경우에 대해 합산한다.
+
+### 구체적 계산 예시
+
+> **게임:**
+>
+> |  | B: 좌 | B: 우 |
+> |--|:---:|:---:|
+> | **A: 상** | (3, 1) | (0, 2) |
+> | **A: 하** | (1, 3) | (4, 0) |
+>
+> A가 σ_A = (상: 0.6, 하: 0.4), B가 σ_B = (좌: 0.5, 우: 0.5)를 쓸 때:
+>
+> **A의 기대보수:**
+> \`\`\`
+> E[u_A] = 0.6 × 0.5 × 3  +  0.6 × 0.5 × 0  +  0.4 × 0.5 × 1  +  0.4 × 0.5 × 4
+>        = 0.9 + 0 + 0.2 + 0.8
+>        = 1.9
+> \`\`\`
+>
+> **B의 기대보수:**
+> \`\`\`
+> E[u_B] = 0.6 × 0.5 × 1  +  0.6 × 0.5 × 2  +  0.4 × 0.5 × 3  +  0.4 × 0.5 × 0
+>        = 0.3 + 0.6 + 0.6 + 0
+>        = 1.5
+> \`\`\`
+
+---
+
+## 4.3 무차별 조건의 의미
+
+### 핵심 통찰
+
+혼합전략 균형에서 플레이어가 두 전략을 모두 양의 확률로 사용한다면, 그 두 전략의 **기대보수가 같아야** 한다.
+
+왜?
+
+- 만약 전략 A가 전략 B보다 기대보수가 높다면, 합리적 플레이어는 A만 쓸 것이다
+- 둘 다 쓰려면 **둘이 똑같이 좋아야** 한다
+
+### 무차별 조건
+
+> 상대가 혼합전략을 쓸 때, **나의 모든 순수전략의 기대보수가 같다** → 나는 어떤 비율로 섞어도 된다 → 혼합전략이 최적반응이 된다
+
+이것을 **무차별 조건(indifference condition)**이라 한다.
+
+### 놀라운 함의
+
+혼합전략 균형에서 **나의 혼합 비율은 상대의 보수에 의해 결정**된다.
+
+- 내가 왜 60:40으로 섞는가? → **상대를 무차별하게 만들기 위해서**
+- 상대가 왜 50:50으로 섞는가? → **나를 무차별하게 만들기 위해서**
+
+이것은 직관적이지 않지만, 논리적으로 필연적이다.
+
+---
+
+## 4.4 혼합전략 내시균형의 구조
+
+### 정의
+
+혼합전략 프로파일 (σ₁*, σ₂*)가 **내시균형**이다 ⟺
+
+각 플레이어의 혼합전략이 상대의 혼합전략에 대한 **최적반응**이다.
+
+### 2×2 게임에서의 균형 풀이
+
+> **게임:**
+>
+> |  | B: 좌 | B: 우 |
+> |--|:---:|:---:|
+> | **A: 상** | (2, 1) | (0, 3) |
+> | **A: 하** | (1, 2) | (3, 0) |
+>
+> **순수전략 균형 확인:**
+> - (상, 좌): A→하(1)? 아니, 상(2)이 더 좋다 ✓. B→우(3)? 3 > 1 이탈! ✗
+> - (상, 우): A→하(3)? 3 > 0 이탈! ✗
+> - (하, 좌): A→상(2)? 2 > 1 이탈! ✗
+> - (하, 우): B→좌(2)? 2 > 0 이탈! ✗
+> - → **순수전략 균형이 없다!**
+>
+> **혼합전략 균형 풀이:**
+>
+> A가 상을 확률 p, 하를 확률 (1-p)로 플레이한다고 하자.
+>
+> B가 무차별하려면:
+> \`\`\`
+> B가 좌를 택할 때 기대보수 = B가 우를 택할 때 기대보수
+> p × 1 + (1-p) × 2 = p × 3 + (1-p) × 0
+> p + 2 - 2p = 3p
+> 2 - p = 3p
+> 2 = 4p
+> p = 1/2
+> \`\`\`
+>
+> B가 좌를 확률 q, 우를 확률 (1-q)로 플레이한다고 하자.
+>
+> A가 무차별하려면:
+> \`\`\`
+> A가 상을 택할 때 기대보수 = A가 하를 택할 때 기대보수
+> q × 2 + (1-q) × 0 = q × 1 + (1-q) × 3
+> 2q = q + 3 - 3q
+> 2q = 3 - 2q
+> 4q = 3
+> q = 3/4
+> \`\`\`
+>
+> **혼합전략 내시균형:** A는 (상: 1/2, 하: 1/2), B는 (좌: 3/4, 우: 1/4)
+
+---
+
+## 4.5 혼합과 순수의 비교
+
+### 순수전략 균형이 있으면 혼합은 필요 없는가?
+
+아니다. 순수전략 균형이 있더라도 혼합전략 균형이 **추가로** 존재할 수 있다.
+
+> **예시: 성 대결 게임 (Battle of the Sexes)**
+>
+> |  | B: 축구 | B: 영화 |
+> |--|:---:|:---:|
+> | **A: 축구** | **(3, 2)** ← NE | (0, 0) |
+> | **A: 영화** | (0, 0) | **(2, 3)** ← NE |
+>
+> 순수전략 균형 2개 + 혼합전략 균형 1개 = 총 3개의 균형
+>
+> 혼합전략 균형: A는 축구를 3/5 확률로, B는 축구를 2/5 확률로
+
+### 기대보수 비교
+
+흥미롭게도, 혼합전략 균형에서의 기대보수는 보통 순수전략 균형보다 **낮다**.
+
+위 예시에서:
+- 순수전략 균형: (3,2) 또는 (2,3)
+- 혼합전략 균형: 기대보수 약 (1.2, 1.2)
+
+이유: 혼합하면 "못 만나는" 경우가 확률적으로 발생하기 때문.
+
+### 왜 그래도 혼합 균형이 의미 있는가?
+
+- 조정에 실패할 가능성을 반영한다
+- 순수전략 균형이 없는 게임에서 유일한 균형 개념이다
+- 실험에서 관찰되는 행동의 집계적 패턴을 설명할 수 있다
+
+---
+
+## 4.6 확률 선택의 해석 주의점
+
+### 해석 1: 실제 랜덤화
+
+플레이어가 정말로 동전을 던지거나 주사위를 굴려서 결정한다.
+
+- 스포츠에서의 서브 방향, 군사 작전의 불규칙성
+
+### 해석 2: 집단 해석
+
+개인이 아니라 **집단 내 비율**을 나타낸다.
+
+- "70%의 운전자가 경로 A를 택하고, 30%가 경로 B를 택한다"
+- 각 개인은 확정적 선택을 하지만, 전체로 보면 혼합
+
+### 해석 3: 믿음 해석
+
+혼합전략은 **상대가 나의 행동에 대해 가지는 믿음**을 나타낸다.
+
+- "상대는 내가 60% 확률로 상을 택할 것이라 믿는다"
+- 실제로 랜덤화할 필요 없이, 상대의 불확실성 자체가 의미
+
+### 주의할 점
+
+- 혼합전략 균형에서 플레이어는 혼합에 대해 **무차별**하다 → 혼합할 **적극적 동기**가 약하다
+- 현실에서 사람들이 정확한 균형 확률로 혼합하지는 않는다
+- 하지만 집계적/반복적 상황에서는 균형 확률에 **수렴하는 경향**이 관찰된다
+
+---
+
+## 4.7 간단한 균형 계산 흐름
+
+### 2×2 게임의 혼합전략 균형 풀이 단계
+
+\`\`\`
+1단계: 순수전략 균형이 있는지 먼저 확인
+       (최적반응 표시법으로)
+
+2단계: 혼합전략 균형 풀이
+   a) A의 혼합 비율 p를 미지수로 놓는다
+   b) B의 무차별 조건을 세운다: B의 각 순수전략 기대보수를 같게
+   c) p에 대해 풀어 A의 균형 혼합 비율을 구한다
+
+   d) B의 혼합 비율 q를 미지수로 놓는다
+   e) A의 무차별 조건을 세운다
+   f) q에 대해 풀어 B의 균형 혼합 비율을 구한다
+
+3단계: 기대보수 계산 (검증용)
+\`\`\`
+
+### 연습 예시
+
+> |  | B: L | B: R |
+> |--|:---:|:---:|
+> | **A: U** | (4, 2) | (1, 4) |
+> | **A: D** | (2, 3) | (5, 1) |
+>
+> **1단계 — 순수전략 균형 확인:**
+> - (U, L): A→D? 2 < 4 ✓. B→R? 4 > 2 이탈 ✗
+> - (U, R): A→D? 5 > 1 이탈 ✗
+> - (D, L): A→U? 4 > 2 이탈 ✗
+> - (D, R): B→L? 3 > 1 이탈 ✗
+> - → 순수전략 균형 없음
+>
+> **2단계 — 혼합전략:**
+>
+> A가 U를 p로 플레이. B의 무차별 조건:
+> \`\`\`
+> B가 L: p×2 + (1-p)×3 = B가 R: p×4 + (1-p)×1
+> 2p + 3 - 3p = 4p + 1 - p
+> 3 - p = 3p + 1
+> 2 = 4p → p = 1/2
+> \`\`\`
+>
+> B가 L을 q로 플레이. A의 무차별 조건:
+> \`\`\`
+> A가 U: q×4 + (1-q)×1 = A가 D: q×2 + (1-q)×5
+> 4q + 1 - q = 2q + 5 - 5q
+> 3q + 1 = 5 - 3q
+> 6q = 4 → q = 2/3
+> \`\`\`
+>
+> **균형:** A는 (U: 1/2, D: 1/2), B는 (L: 2/3, R: 1/3)
+>
+> **기대보수:** A: 2/3×4 + 1/3×1 = 3, B: 1/2×2 + 1/2×3 = 2.5
+
+---
+
+## 핵심 정리
+
+| 개념 | 한 줄 요약 |
+|------|-----------|
+| 혼합전략 | 순수전략에 확률을 배분한 것 |
+| 기대보수 | 확률 가중 평균으로 계산한 보수 |
+| 무차별 조건 | 혼합하려면 섞는 전략들의 기대보수가 같아야 한다 |
+| 놀라운 함의 | 나의 혼합 비율은 상대의 보수에 의해 결정된다 |
+| 존재 보장 | 유한 게임에서 혼합전략 균형은 항상 존재 |
+| 해석의 다양성 | 실제 랜덤화, 집단 비율, 상대 믿음 등 여러 해석 가능 |
+
+> **다음 챕터 예고**: 5장에서는 지금까지 배운 도구를 활용해 죄수의 딜레마, 치킨 게임, 사슴사냥 등 **대표적인 2인 게임 유형**을 분석하고 비교한다.
+
+---
+
+*[인터랙티브 예시 후보]*
+- 혼합 비율 슬라이더를 조절하며 기대보수가 어떻게 변하는지 실시간 시각화
+- 무차별 조건 계산기: 보수를 입력하면 균형 확률을 자동 계산
+- 가위바위보 시뮬레이터: AI 상대와 반복 플레이하며 균형 수렴 확인
+- 혼합전략 균형의 기대보수와 순수전략 균형 보수의 비교 그래프
+`;
+document.getElementById("content").innerHTML = marked.parse(md);
+</script>
+</body>
+</html>
