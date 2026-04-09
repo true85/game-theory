@@ -211,7 +211,7 @@ BRᵢ(s₋ᵢ) = argmax uᵢ(sᵢ, s₋ᵢ)
 | **A: 고가** | (6, 6) | (1, **8★**) |
 | **A: 저가** | (**8★**, 1) | (**3★**, **3★**) |
 
-두 플레이어 모두 ★가 붙은 칸 → 상호 최적반응 → 균형 후보 (3장에서 상세히)
+두 플레이어 모두 ★가 붙은 칸 → 상호 최적반응 → 균형 후보 ([3장](doc03.html)에서 상세히)
 
 ---
 
@@ -267,7 +267,7 @@ BRᵢ(s₋ᵢ) = argmax uᵢ(sᵢ, s₋ᵢ)
 
 이런 게임에서는 **확률적으로 전략을 선택**하는 것이 합리적일 수 있다. 가위바위보에서 각각 1/3 확률로 내는 것이 직관적으로 "맞다"고 느껴지는 것처럼.
 
-혼합전략의 자세한 분석은 4장에서 다룬다.
+혼합전략의 자세한 분석은 [4장](doc04.html)에서 다룬다.
 
 ---
 
@@ -311,7 +311,7 @@ BRᵢ(s₋ᵢ) = argmax uᵢ(sᵢ, s₋ᵢ)
 | 최적반응 | 상대의 전략이 주어졌을 때 나의 최선 |
 | 상호 최적반응 | 양쪽 모두 서로에게 최적반응 → 균형 후보 |
 
-> **다음 챕터 예고**: 3장에서는 상호 최적반응의 아이디어를 공식화한 **내시균형**을 본격적으로 다루고, 균형이 가지는 의미와 한계를 살펴본다.
+> **다음 챕터 예고**: [3장](doc03.html)에서는 상호 최적반응의 아이디어를 공식화한 **내시균형**을 본격적으로 다루고, 균형이 가지는 의미와 한계를 살펴본다.
 
 ---
 
@@ -323,5 +323,15 @@ BRᵢ(s₋ᵢ) = argmax uᵢ(sᵢ, s₋ᵢ)
 `;
 document.getElementById("content").innerHTML = marked.parse(md);
 </script>
+
+<div style="max-width:900px;margin:40px auto 20px;padding:0 20px">
+  <div style="background:#1a1a3a;border:1px solid #2a2a5a;border-radius:12px;padding:20px;text-align:center">
+    <div style="color:#64748b;font-size:0.85rem;margin-bottom:12px;font-weight:600;letter-spacing:1px">관련 자료</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+    <a href="ch02.html" style="display:inline-block;padding:8px 16px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#94a3b8;font-size:0.88rem;text-decoration:none;transition:all 0.2s" onmouseover="this.style.borderColor='#6366f1';this.style.color='#e0e0f0'" onmouseout="this.style.borderColor='#3a3a6a';this.style.color='#94a3b8'">챕터 02: 인터랙티브 학습</a>
+    <a href="lab01_classic.html" style="display:inline-block;padding:8px 16px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#94a3b8;font-size:0.88rem;text-decoration:none;transition:all 0.2s" onmouseover="this.style.borderColor='#6366f1';this.style.color='#e0e0f0'" onmouseout="this.style.borderColor='#3a3a6a';this.style.color='#94a3b8'">Lab 01: 클래식 2인 게임</a>
+    </div>
+  </div>
+</div>
 </body>
 </html>

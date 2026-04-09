@@ -42,6 +42,8 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0a0a1a;
   <button class="main-tab active" onclick="switchMain(0)">챕터</button>
   <button class="main-tab" onclick="switchMain(1)">실습 Lab</button>
   <button class="main-tab" onclick="switchMain(2)">교재</button>
+  <button class="main-tab" onclick="switchMain(3)">학습 경로</button>
+  <a href="glossary.html" class="main-tab" style="text-decoration:none">용어 사전</a>
 </div>
 
 <div class="tab-content active" id="tab-chapters">
@@ -112,49 +114,49 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0a0a1a;
 <div class="tab-content" id="tab-labs">
 <div class="grid">
   <a class="card" href="lab01_classic.html" style="--accent:linear-gradient(90deg,#f97316,#ea580c)">
-    <div class="card-num">LAB 01</div>
+    <div class="card-num">LAB 01 <span class="tag" style="margin-left:8px;background:#22c55e30;color:#22c55e">★☆☆ 기초</span></div>
     <h2>클래식 2인 게임</h2>
     <p>죄수의 딜레마, 치킨, 사슴사냥 등 8가지 대표 동시 게임을 AI와 대전합니다.</p>
     <div class="tags"><span class="tag">죄수의 딜레마</span><span class="tag">치킨</span><span class="tag">사슴사냥</span></div>
   </a>
   <a class="card" href="lab02_sequential.html" style="--accent:linear-gradient(90deg,#14b8a6,#0d9488)">
-    <div class="card-num">LAB 02</div>
+    <div class="card-num">LAB 02 <span class="tag" style="margin-left:8px;background:#eab30830;color:#eab308">★★☆ 중급</span></div>
     <h2>순차/동적 게임</h2>
     <p>최후통첩, 신뢰 게임, 달러 경매 등 10가지 순차 게임을 단계별로 체험합니다.</p>
     <div class="tags"><span class="tag">최후통첩</span><span class="tag">달러경매</span><span class="tag">해적게임</span></div>
   </a>
   <a class="card" href="lab03_info.html" style="--accent:linear-gradient(90deg,#8b5cf6,#7c3aed)">
-    <div class="card-num">LAB 03</div>
+    <div class="card-num">LAB 03 <span class="tag" style="margin-left:8px;background:#eab30830;color:#eab308">★★☆ 중급</span></div>
     <h2>정보 비대칭과 신호</h2>
     <p>레몬 시장, 스펜스 신호, 블러핑 등 정보 비대칭 상황을 시뮬레이션합니다.</p>
     <div class="tags"><span class="tag">레몬시장</span><span class="tag">신호</span><span class="tag">블러핑</span></div>
   </a>
   <a class="card" href="lab04_evolution.html" style="--accent:linear-gradient(90deg,#22c55e,#16a34a)">
-    <div class="card-num">LAB 04</div>
+    <div class="card-num">LAB 04 <span class="tag" style="margin-left:8px;background:#ef444430;color:#ef4444">★★★ 심화</span></div>
     <h2>반복/진화 게임</h2>
     <p>악셀로드 토너먼트, 진화적 동학, 공유지의 비극을 시뮬레이션합니다.</p>
     <div class="tags"><span class="tag">팃포탯</span><span class="tag">ESS</span><span class="tag">공유지의 비극</span></div>
   </a>
   <a class="card" href="lab05_multi.html" style="--accent:linear-gradient(90deg,#eab308,#ca8a04)">
-    <div class="card-num">LAB 05</div>
+    <div class="card-num">LAB 05 <span class="tag" style="margin-left:8px;background:#eab30830;color:#eab308">★★☆ 중급</span></div>
     <h2>다인/집단 게임</h2>
     <p>공공재, 뷰티 콘테스트, 투표, 혼잡 게임 등 다수가 참여하는 전략 상황입니다.</p>
     <div class="tags"><span class="tag">공공재</span><span class="tag">뷰티콘테스트</span><span class="tag">혼잡</span></div>
   </a>
   <a class="card" href="lab06_auction.html" style="--accent:linear-gradient(90deg,#06b6d4,#0891b2)">
-    <div class="card-num">LAB 06</div>
+    <div class="card-num">LAB 06 <span class="tag" style="margin-left:8px;background:#ef444430;color:#ef4444">★★★ 심화</span></div>
     <h2>경매/메커니즘 디자인</h2>
     <p>비크리, 영국식, 네덜란드식 경매와 안정 매칭 알고리즘을 체험합니다.</p>
     <div class="tags"><span class="tag">비크리</span><span class="tag">게일-섀플리</span><span class="tag">TTC</span></div>
   </a>
   <a class="card" href="lab07_paradox.html" style="--accent:linear-gradient(90deg,#ec4899,#db2777)">
-    <div class="card-num">LAB 07</div>
+    <div class="card-num">LAB 07 <span class="tag" style="margin-left:8px;background:#ef444430;color:#ef4444">★★★ 심화</span></div>
     <h2>유명 역설과 사고실험</h2>
     <p>뉴컴 문제, 여행자 딜레마, 쿠르노/베르트랑 경쟁 등 역설적 상황을 탐구합니다.</p>
     <div class="tags"><span class="tag">뉴컴</span><span class="tag">쿠르노</span><span class="tag">핫텔링</span></div>
   </a>
   <a class="card" href="lab08_behavioral.html" style="--accent:linear-gradient(90deg,#f43f5e,#e11d48)">
-    <div class="card-num">LAB 08</div>
+    <div class="card-num">LAB 08 <span class="tag" style="margin-left:8px;background:#eab30830;color:#eab308">★★☆ 중급</span></div>
     <h2>행동경제학/실험 게임</h2>
     <p>제3자 처벌, 기부 교환, CPR 게임 등 행동경제학 실험을 직접 해봅니다.</p>
     <div class="tags"><span class="tag">처벌</span><span class="tag">호혜성</span><span class="tag">CPR</span></div>
@@ -224,6 +226,88 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0a0a1a;
     <p>경매 이론, VCG 메커니즘, 안정 매칭의 이론을 학습합니다.</p>
     <div class="tags"><span class="tag">경매</span><span class="tag">매칭</span></div>
   </a>
+</div>
+</div>
+
+<div class="tab-content" id="tab-paths">
+<div style="max-width:900px;margin:30px auto;padding:0 24px">
+  <div style="text-align:center;margin-bottom:30px">
+    <h2 style="color:#a78bfa;font-size:1.5rem;margin-bottom:8px">추천 학습 경로</h2>
+    <p style="color:#94a3b8;font-size:0.95rem">목표에 따라 최적의 학습 순서를 안내합니다</p>
+  </div>
+
+  <div style="background:#1e1e3a;border:1px solid #2a2a4a;border-radius:14px;padding:28px;margin-bottom:24px">
+    <h3 style="color:#60a5fa;margin-bottom:14px;font-size:1.15rem">기초 완성 코스 (입문자 추천)</h3>
+    <p style="color:#94a3b8;font-size:0.9rem;margin-bottom:16px">게임이론을 처음 접하는 분을 위한 순차적 학습 경로입니다.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <a href="doc01.html" style="padding:8px 14px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#60a5fa;font-size:0.85rem;text-decoration:none">교재 1</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="ch01.html" style="padding:8px 14px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#60a5fa;font-size:0.85rem;text-decoration:none">챕터 1</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="doc02.html" style="padding:8px 14px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#60a5fa;font-size:0.85rem;text-decoration:none">교재 2</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="ch02.html" style="padding:8px 14px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#60a5fa;font-size:0.85rem;text-decoration:none">챕터 2</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="doc03.html" style="padding:8px 14px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#60a5fa;font-size:0.85rem;text-decoration:none">교재 3</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="ch03.html" style="padding:8px 14px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#60a5fa;font-size:0.85rem;text-decoration:none">챕터 3</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="doc04.html" style="padding:8px 14px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#60a5fa;font-size:0.85rem;text-decoration:none">교재 4</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="ch04.html" style="padding:8px 14px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#60a5fa;font-size:0.85rem;text-decoration:none">챕터 4</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="doc05.html" style="padding:8px 14px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#60a5fa;font-size:0.85rem;text-decoration:none">교재 5</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="lab01_classic.html" style="padding:8px 14px;background:#12122a;border:1px solid #f97316;border-radius:8px;color:#f97316;font-size:0.85rem;text-decoration:none">Lab 1 실습</a>
+    </div>
+    <p style="color:#64748b;font-size:0.82rem;margin-top:10px">각 챕터의 교재를 먼저 읽고 → 인터랙티브 챕터로 체험 → 기초 완성 후 Lab에서 대전</p>
+  </div>
+
+  <div style="background:#1e1e3a;border:1px solid #2a2a4a;border-radius:14px;padding:28px;margin-bottom:24px">
+    <h3 style="color:#34d399;margin-bottom:14px;font-size:1.15rem">전략 분석 심화 코스</h3>
+    <p style="color:#94a3b8;font-size:0.9rem;margin-bottom:16px">기초를 마친 후 순차게임, 정보 비대칭, 반복게임까지 확장합니다.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <a href="doc06.html" style="padding:8px 14px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#34d399;font-size:0.85rem;text-decoration:none">교재 6 순차</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="lab02_sequential.html" style="padding:8px 14px;background:#12122a;border:1px solid #f97316;border-radius:8px;color:#f97316;font-size:0.85rem;text-decoration:none">Lab 2 실습</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="doc07.html" style="padding:8px 14px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#34d399;font-size:0.85rem;text-decoration:none">교재 7 정보</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="lab03_info.html" style="padding:8px 14px;background:#12122a;border:1px solid #f97316;border-radius:8px;color:#f97316;font-size:0.85rem;text-decoration:none">Lab 3 실습</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="doc08.html" style="padding:8px 14px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#34d399;font-size:0.85rem;text-decoration:none">교재 8 반복</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="lab04_evolution.html" style="padding:8px 14px;background:#12122a;border:1px solid #f97316;border-radius:8px;color:#f97316;font-size:0.85rem;text-decoration:none">Lab 4 실습</a>
+    </div>
+    <p style="color:#64748b;font-size:0.82rem;margin-top:10px">교재로 이론 → Lab에서 즉시 체험하는 반복 학습</p>
+  </div>
+
+  <div style="background:#1e1e3a;border:1px solid #2a2a4a;border-radius:14px;padding:28px;margin-bottom:24px">
+    <h3 style="color:#f472b6;margin-bottom:14px;font-size:1.15rem">응용/제도 설계 코스</h3>
+    <p style="color:#94a3b8;font-size:0.9rem;margin-bottom:16px">협조게임, 경매, 매칭 등 현실 제도 설계의 기초를 학습합니다.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <a href="doc09.html" style="padding:8px 14px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#f472b6;font-size:0.85rem;text-decoration:none">교재 9 협조</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="ch09.html" style="padding:8px 14px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#f472b6;font-size:0.85rem;text-decoration:none">챕터 9</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="doc10.html" style="padding:8px 14px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#f472b6;font-size:0.85rem;text-decoration:none">교재 10 설계</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="lab06_auction.html" style="padding:8px 14px;background:#12122a;border:1px solid #f97316;border-radius:8px;color:#f97316;font-size:0.85rem;text-decoration:none">Lab 6 경매</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="lab05_multi.html" style="padding:8px 14px;background:#12122a;border:1px solid #f97316;border-radius:8px;color:#f97316;font-size:0.85rem;text-decoration:none">Lab 5 다인</a>
+    </div>
+  </div>
+
+  <div style="background:#1e1e3a;border:1px solid #2a2a4a;border-radius:14px;padding:28px;margin-bottom:24px">
+    <h3 style="color:#fbbf24;margin-bottom:14px;font-size:1.15rem">탐구/도전 코스</h3>
+    <p style="color:#94a3b8;font-size:0.9rem;margin-bottom:16px">유명 역설, 행동경제학 실험 등 심화 주제를 자유롭게 탐구합니다.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <a href="lab07_paradox.html" style="padding:8px 14px;background:#12122a;border:1px solid #f97316;border-radius:8px;color:#f97316;font-size:0.85rem;text-decoration:none">Lab 7 역설</a>
+      <span style="color:#4a4a6a">→</span>
+      <a href="lab08_behavioral.html" style="padding:8px 14px;background:#12122a;border:1px solid #f97316;border-radius:8px;color:#f97316;font-size:0.85rem;text-decoration:none">Lab 8 행동경제학</a>
+    </div>
+    <p style="color:#64748b;font-size:0.82rem;margin-top:10px">기초~심화를 모두 마친 후 자유롭게 탐구하는 코스</p>
+  </div>
 </div>
 </div>
 

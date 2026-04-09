@@ -59,7 +59,7 @@ var md = `# 챕터 3: 균형 개념의 핵심 이해
 
 > "아무도 혼자서는 더 잘할 수 없는 상태."
 
-2장에서 상호 최적반응이라는 직관을 만났다. 이 장에서는 그것을 공식화한 **내시균형(Nash Equilibrium)**을 정의하고, 균형이 의미하는 것과 의미하지 않는 것을 명확히 구분한다.
+[2장](doc02.html)에서 상호 최적반응이라는 직관을 만났다. 이 장에서는 그것을 공식화한 **내시균형(Nash Equilibrium)**을 정의하고, 균형이 의미하는 것과 의미하지 않는 것을 명확히 구분한다.
 
 ---
 
@@ -172,7 +172,7 @@ var md = `# 챕터 3: 균형 개념의 핵심 이해
 
 **반드시 그렇지는 않다.** 이것이 게임이론의 가장 중요한 통찰 중 하나다.
 
-> **예시: 죄수의 딜레마 (5장에서 상세히)**
+> **예시: 죄수의 딜레마 ([5장](doc05.html)에서 상세히)**
 >
 > |  | B: 협력 | B: 배신 |
 > |--|:---:|:---:|
@@ -214,7 +214,7 @@ var md = `# 챕터 3: 균형 개념의 핵심 이해
 > 하지만 신규가 실제로 진입한 뒤에 가격전쟁이 기존 기업에게도 손해라면?
 > → 이 위협은 신뢰할 수 없다 (빈 위협)
 >
-> 이 문제를 해결하는 것이 6장의 **부분게임완전균형**이다.
+> 이 문제를 해결하는 것이 [6장](doc06.html)의 **부분게임완전균형**이다.
 
 ### 내시균형의 약점
 
@@ -295,7 +295,7 @@ var md = `# 챕터 3: 균형 개념의 핵심 이해
 | 신뢰성 | 균형 경로 밖의 행동이 합리적인지는 별도 검증 필요 |
 | 모델 의존 | 가정을 바꾸면 균형도 바뀐다 |
 
-> **다음 챕터 예고**: 4장에서는 순수전략 균형이 없는 게임에서 **확률적으로 전략을 섞는** 혼합전략과 그 균형을 다룬다.
+> **다음 챕터 예고**: [4장](doc04.html)에서는 순수전략 균형이 없는 게임에서 **확률적으로 전략을 섞는** 혼합전략과 그 균형을 다룬다.
 
 ---
 
@@ -307,5 +307,15 @@ var md = `# 챕터 3: 균형 개념의 핵심 이해
 `;
 document.getElementById("content").innerHTML = marked.parse(md);
 </script>
+
+<div style="max-width:900px;margin:40px auto 20px;padding:0 20px">
+  <div style="background:#1a1a3a;border:1px solid #2a2a5a;border-radius:12px;padding:20px;text-align:center">
+    <div style="color:#64748b;font-size:0.85rem;margin-bottom:12px;font-weight:600;letter-spacing:1px">관련 자료</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+    <a href="ch03.html" style="display:inline-block;padding:8px 16px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#94a3b8;font-size:0.88rem;text-decoration:none;transition:all 0.2s" onmouseover="this.style.borderColor='#6366f1';this.style.color='#e0e0f0'" onmouseout="this.style.borderColor='#3a3a6a';this.style.color='#94a3b8'">챕터 03: 인터랙티브 학습</a>
+    <a href="lab01_classic.html" style="display:inline-block;padding:8px 16px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#94a3b8;font-size:0.88rem;text-decoration:none;transition:all 0.2s" onmouseover="this.style.borderColor='#6366f1';this.style.color='#e0e0f0'" onmouseout="this.style.borderColor='#3a3a6a';this.style.color='#94a3b8'">Lab 01: 클래식 2인 게임</a>
+    </div>
+  </div>
+</div>
 </body>
 </html>

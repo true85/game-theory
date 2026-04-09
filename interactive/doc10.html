@@ -126,7 +126,7 @@ var md = `# 챕터 10: 메커니즘과 제도 설계의 기초
 
 ### 역선택 문제의 메커니즘적 해결
 
-7장에서 다룬 역선택을 **메커니즘 설계 관점**에서 다시 본다.
+[7장](doc07.html)에서 다룬 역선택을 **메커니즘 설계 관점**에서 다시 본다.
 
 > **예시: 독점 기업의 가격 차별**
 >
@@ -384,5 +384,15 @@ B도 A를 자기 파트너보다 선호하는 경우
 `;
 document.getElementById("content").innerHTML = marked.parse(md);
 </script>
+
+<div style="max-width:900px;margin:40px auto 20px;padding:0 20px">
+  <div style="background:#1a1a3a;border:1px solid #2a2a5a;border-radius:12px;padding:20px;text-align:center">
+    <div style="color:#64748b;font-size:0.85rem;margin-bottom:12px;font-weight:600;letter-spacing:1px">관련 자료</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+    <a href="ch10.html" style="display:inline-block;padding:8px 16px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#94a3b8;font-size:0.88rem;text-decoration:none;transition:all 0.2s" onmouseover="this.style.borderColor='#6366f1';this.style.color='#e0e0f0'" onmouseout="this.style.borderColor='#3a3a6a';this.style.color='#94a3b8'">챕터 10: 인터랙티브 학습</a>
+    <a href="lab06_auction.html" style="display:inline-block;padding:8px 16px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#94a3b8;font-size:0.88rem;text-decoration:none;transition:all 0.2s" onmouseover="this.style.borderColor='#6366f1';this.style.color='#e0e0f0'" onmouseout="this.style.borderColor='#3a3a6a';this.style.color='#94a3b8'">Lab 06: 경매/메커니즘</a>
+    </div>
+  </div>
+</div>
 </body>
 </html>

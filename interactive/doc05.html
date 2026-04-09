@@ -100,7 +100,7 @@ T > R > P > S
 
 ### 핵심 질문
 
-"어떻게 하면 협력을 이끌어낼 수 있는가?" → 이것이 8장(반복게임)과 10장(메커니즘 설계)의 주제로 이어진다.
+"어떻게 하면 협력을 이끌어낼 수 있는가?" → 이것이 [8장](doc08.html)(반복게임)과 [10장](doc10.html)(메커니즘 설계)의 주제로 이어진다.
 
 ---
 
@@ -327,6 +327,94 @@ u₁(s) + u₂(s) = 0  (모든 전략 조합 s에 대해)
 
 ---
 
+## 5.8 연속 전략 게임: 과점 경쟁
+
+지금까지의 게임은 전략이 이산적(협력/배신, 양보/강경)이었다. 하지만 현실에서는 **연속적인 값**(가격, 생산량)을 선택하는 경우가 많다.
+
+### 쿠르노 경쟁 (Cournot Competition)
+
+두 기업이 동시에 **생산량**을 결정하는 모델이다.
+
+**설정:**
+- 시장 수요: P = a - b(q₁ + q₂)  (가격은 총 생산량에 따라 결정)
+- 비용: 단순화를 위해 한계비용 c, 고정비용 0
+
+**기업 1의 이윤:**
+\`\`\`
+π₁ = q₁ × [a - b(q₁ + q₂) - c]
+\`\`\`
+
+**최적반응(반응함수):**
+\`\`\`
+이윤 극대화 → ∂π₁/∂q₁ = 0
+
+q₁* = (a - c)/(2b) - q₂/2
+
+기업 1의 최적 생산량은 기업 2의 생산량이 클수록 줄어든다 (전략적 대체)
+\`\`\`
+
+**내시균형 (두 반응함수의 교점):**
+\`\`\`
+q₁* = q₂* = (a - c)/(3b)
+
+총 생산량: Q* = 2(a - c)/(3b)
+균형 가격: P* = (a + 2c)/3
+\`\`\`
+
+> **예시: a=100, b=1, c=10**
+> - 각 기업 생산량: 30
+> - 총 생산량: 60
+> - 가격: 40
+> - 각 기업 이윤: 30 × (40-10) = 900
+>
+> 독점이면? q=45, P=55, 이윤=2025 → 합쳐도 1800 < 2025
+> 완전경쟁이면? P=c=10, 이윤=0
+
+### 베르트랑 경쟁 (Bertrand Competition)
+
+두 기업이 동시에 **가격**을 결정하는 모델이다.
+
+**설정:**
+- 동질적 상품 (소비자는 싼 곳에서 구매)
+- 한계비용: 둘 다 c
+
+**균형 (베르트랑 역설):**
+\`\`\`
+p₁* = p₂* = c  (한계비용 = 가격)
+
+이윤 = 0!
+\`\`\`
+
+**왜?**
+- p₁ > c이면 → 기업 2가 조금만 낮추면 시장 전체를 가져감
+- p₁ = p₂ > c이면 → 어느 쪽이든 가격을 약간 낮추면 이득
+- → 유일한 균형은 둘 다 한계비용으로 가격 설정
+
+### 베르트랑 역설
+
+**단 두 기업만으로도 완전경쟁 결과!** 이것이 직관에 반하기에 "역설"이라 불린다.
+
+현실에서 이 역설이 성립하지 않는 이유:
+
+| 완화 조건 | 결과 |
+|----------|------|
+| 차별화된 상품 | 가격 경쟁이 완화 |
+| 용량 제약 | 쿠르노 결과에 가까워짐 |
+| 반복 게임 | 암묵적 담합 가능 |
+| 탐색 비용 | 소비자가 모든 가격을 비교하지 못함 |
+
+### 쿠르노 vs 베르트랑 비교
+
+| 비교 | 쿠르노 (수량 경쟁) | 베르트랑 (가격 경쟁) |
+|------|-------------------|-------------------|
+| 전략 변수 | 생산량 | 가격 |
+| 균형 가격 | 독점과 완전경쟁 사이 | 한계비용 (완전경쟁) |
+| 기업 이윤 | 양(+) | 0 |
+| 전략적 관계 | 대체재 (상대가 많이 생산하면 나는 줄임) | 하위재단 |
+| 현실 적합성 | 용량 먼저 결정하는 산업 | 가격 먼저 결정하는 산업 |
+
+---
+
 ## 핵심 정리
 
 | 게임 | 한 줄 요약 |
@@ -336,8 +424,10 @@ u₁(s) + u₂(s) = 0  (모든 전략 조합 s에 대해)
 | 사슴사냥 | 더 좋은 균형이 있지만 신뢰가 없으면 못 간다 |
 | 제로섬 | 완전 대립, 예측 불가능이 무기 |
 | 조정 | 같은 곳에 모이기만 하면 된다, 문제는 어디로? |
+| 쿠르노 | 수량 경쟁 — 독점과 완전경쟁 사이의 결과 |
+| 베르트랑 | 가격 경쟁 — 두 기업만으로도 완전경쟁 결과 (역설) |
 
-> **다음 챕터 예고**: 6장에서는 동시 게임이 아닌 **순서가 있는 게임**을 다룬다. 게임트리, 역진귀납법, 부분게임완전균형을 통해 "먼저 움직이는 것"이 유리한지 불리한지를 분석한다.
+> **다음 챕터 예고**: [6장](doc06.html)에서는 동시 게임이 아닌 **순서가 있는 게임**을 다룬다. 게임트리, 역진귀납법, 부분게임완전균형을 통해 "먼저 움직이는 것"이 유리한지 불리한지를 분석한다.
 
 ---
 
@@ -349,5 +439,15 @@ u₁(s) + u₂(s) = 0  (모든 전략 조합 s에 대해)
 `;
 document.getElementById("content").innerHTML = marked.parse(md);
 </script>
+
+<div style="max-width:900px;margin:40px auto 20px;padding:0 20px">
+  <div style="background:#1a1a3a;border:1px solid #2a2a5a;border-radius:12px;padding:20px;text-align:center">
+    <div style="color:#64748b;font-size:0.85rem;margin-bottom:12px;font-weight:600;letter-spacing:1px">관련 자료</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+    <a href="ch05.html" style="display:inline-block;padding:8px 16px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#94a3b8;font-size:0.88rem;text-decoration:none;transition:all 0.2s" onmouseover="this.style.borderColor='#6366f1';this.style.color='#e0e0f0'" onmouseout="this.style.borderColor='#3a3a6a';this.style.color='#94a3b8'">챕터 05: 인터랙티브 학습</a>
+    <a href="lab01_classic.html" style="display:inline-block;padding:8px 16px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#94a3b8;font-size:0.88rem;text-decoration:none;transition:all 0.2s" onmouseover="this.style.borderColor='#6366f1';this.style.color='#e0e0f0'" onmouseout="this.style.borderColor='#3a3a6a';this.style.color='#94a3b8'">Lab 01: 클래식 2인 게임</a>
+    </div>
+  </div>
+</div>
 </body>
 </html>

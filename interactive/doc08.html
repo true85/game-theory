@@ -311,6 +311,85 @@ t기 후 보수 1의 가치:    δᵗ
 
 ---
 
+## 8.8 진화 게임이론의 기초
+
+### 생물학과 게임이론의 만남
+
+반복게임의 논리를 **생물 집단**에 적용하면 새로운 질문이 생긴다: 합리적 판단 대신 **자연선택**이 전략을 결정하는 세계에서, 어떤 전략이 살아남는가?
+
+존 메이너드 스미스(John Maynard Smith)는 1973년 **진화적으로 안정한 전략(Evolutionarily Stable Strategy, ESS)** 개념을 제안하여 이 질문에 답했다.
+
+### 진화적으로 안정한 전략 (ESS)
+
+> 전략 s*가 **ESS**이다 ⟺ 집단 대부분이 s*를 사용할 때, 소수의 **돌연변이 전략 s'**가 침입하여 더 높은 적합도를 얻을 수 없다.
+
+수식으로:
+
+\`\`\`
+모든 돌연변이 전략 s' ≠ s*에 대해:
+
+(1) u(s*, s*) > u(s', s*)  — s*끼리 만났을 때가 더 좋거나
+(2) u(s*, s*) = u(s', s*) 이고 u(s*, s') > u(s', s')  — 같다면 돌연변이끼리 만났을 때 s*가 유리
+\`\`\`
+
+**직관**: ESS는 내시균형보다 **강한** 조건이다. 내시균형이면서 동시에 돌연변이의 침입에 저항하는 전략이다.
+
+### 예시: 매-비둘기 게임의 ESS
+
+두 동물이 자원(가치 V)을 놓고 경쟁한다. 싸움 비용은 C이다.
+
+|  | 비둘기 | 매 |
+|--|:---:|:---:|
+| **비둘기** | (V/2, V/2) | (0, V) |
+| **매** | (V, 0) | ((V-C)/2, (V-C)/2) |
+
+**V < C (싸움 비용이 자원 가치보다 큰 경우):**
+
+- 순수전략 ESS 없음 (매만 있으면 비둘기가 침입, 비둘기만 있으면 매가 침입)
+- **혼합전략 ESS**: 확률 p* = V/C로 매 전략을 선택
+- 집단에서 매의 비율이 V/C에 수렴
+
+**V > C (싸움 비용이 낮은 경우):**
+
+- 매가 ESS (모두 매일 때 비둘기가 침입해도 불리)
+
+### 복제자 동학 (Replicator Dynamics)
+
+진화 과정을 수학적으로 모델링하는 동학 방정식이다.
+
+\`\`\`
+전략 i의 비율 변화: dx_i/dt = x_i × [f_i(x) - f̄(x)]
+
+x_i : 전략 i를 사용하는 개체의 비율
+f_i(x) : 전략 i의 적합도 (기대보수)
+f̄(x) : 집단 평균 적합도
+\`\`\`
+
+**직관**:
+- 평균보다 잘하는 전략 → 비율 증가
+- 평균보다 못하는 전략 → 비율 감소
+- ESS는 복제자 동학의 **점근적으로 안정한 고정점**이다
+
+### ESS와 내시균형의 관계
+
+| 비교 | 내시균형 | ESS |
+|------|---------|-----|
+| 가정 | 합리적 행위자 | 자연선택 (비합리적 가능) |
+| 안정성 | 일방적 이탈에 대한 안정 | 돌연변이 침입에 대한 안정 |
+| 강도 | 더 약한 조건 | 더 강한 조건 |
+| 관계 | ESS ⊂ 내시균형 | 모든 ESS는 내시균형이지만, 역은 성립하지 않음 |
+
+### 진화 게임이론의 응용
+
+| 분야 | 적용 |
+|------|------|
+| 생물학 | 동물의 공격/양보 행동, 성비, 이타성 |
+| 경제학 | 관습과 규범의 진화, 시장 행동 패턴 |
+| 사회학 | 협력의 진화, 문화적 규범의 형성 |
+| 컴퓨터과학 | 진화 알고리즘, 다중 에이전트 시스템 |
+
+---
+
 ## 핵심 정리
 
 | 개념 | 한 줄 요약 |
@@ -321,8 +400,10 @@ t기 후 보수 1의 가치:    δᵗ
 | Tit-for-Tat | 첫 협력, 이후 상대 모방 (단순하고 효과적) |
 | 민속 정리 | δ가 크면 거의 모든 합리적 보수가 균형 가능 |
 | 평판 효과 | 반복이 비공식적 집행 메커니즘을 만든다 |
+| ESS | 돌연변이 전략의 침입에 저항하는 진화적으로 안정한 전략 |
+| 복제자 동학 | 전략 비율이 적합도에 따라 변화하는 진화 모델 |
 
-> **다음 챕터 예고**: 9장에서는 경쟁이 아닌 **협력**의 관점에서 게임을 분석한다. 연합을 이루면 이익을 어떻게 나눌 것인가? 코어, 샤플리값 등 분배의 원리를 다룬다.
+> **다음 챕터 예고**: [9장](doc09.html)에서는 경쟁이 아닌 **협력**의 관점에서 게임을 분석한다. 연합을 이루면 이익을 어떻게 나눌 것인가? 코어, 샤플리값 등 분배의 원리를 다룬다.
 
 ---
 
@@ -334,5 +415,15 @@ t기 후 보수 1의 가치:    δᵗ
 `;
 document.getElementById("content").innerHTML = marked.parse(md);
 </script>
+
+<div style="max-width:900px;margin:40px auto 20px;padding:0 20px">
+  <div style="background:#1a1a3a;border:1px solid #2a2a5a;border-radius:12px;padding:20px;text-align:center">
+    <div style="color:#64748b;font-size:0.85rem;margin-bottom:12px;font-weight:600;letter-spacing:1px">관련 자료</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+    <a href="ch08.html" style="display:inline-block;padding:8px 16px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#94a3b8;font-size:0.88rem;text-decoration:none;transition:all 0.2s" onmouseover="this.style.borderColor='#6366f1';this.style.color='#e0e0f0'" onmouseout="this.style.borderColor='#3a3a6a';this.style.color='#94a3b8'">챕터 08: 인터랙티브 학습</a>
+    <a href="lab04_evolution.html" style="display:inline-block;padding:8px 16px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#94a3b8;font-size:0.88rem;text-decoration:none;transition:all 0.2s" onmouseover="this.style.borderColor='#6366f1';this.style.color='#e0e0f0'" onmouseout="this.style.borderColor='#3a3a6a';this.style.color='#94a3b8'">Lab 04: 반복/진화 게임</a>
+    </div>
+  </div>
+</div>
 </body>
 </html>

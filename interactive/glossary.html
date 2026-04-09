@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>용어 사전 - 게임이론 인터랙티브 교재</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0e0;font-family:'Segoe UI','Malgun Gothic',sans-serif;min-height:100vh;line-height:1.7}
+a{color:#94a3b8;text-decoration:none}a:hover{text-decoration:underline}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1000;background:rgba(10,10,26,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #2a2a4a;padding:12px 20px;width:100%}
+h1{text-align:center;font-size:2rem;margin:30px 0 8px;background:linear-gradient(135deg,#a78bfa,#6366f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{text-align:center;color:#aaa;margin-bottom:30px;font-size:1.05rem}
+.container{max-width:900px;margin:0 auto;padding:0 20px 60px}
+.search-box{display:flex;margin-bottom:30px}
+.search-box input{flex:1;background:#1e1e3a;border:1px solid #3a3a6a;color:#e0e0e0;padding:12px 16px;border-radius:10px;font-size:1rem;outline:none;transition:border-color .2s}
+.search-box input:focus{border-color:#6366f1}
+.search-box input::placeholder{color:#555}
+.letter-nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:30px}
+.letter-nav a{display:inline-block;padding:6px 12px;background:#1e1e3a;border:1px solid #2a2a5a;border-radius:6px;color:#94a3b8;font-size:0.9rem;font-weight:600;transition:all .2s}
+.letter-nav a:hover,.letter-nav a.active{background:#6366f1;border-color:#6366f1;color:#fff;text-decoration:none}
+.section-letter{font-size:1.6rem;color:#6366f1;font-weight:800;margin:28px 0 14px;padding-bottom:8px;border-bottom:2px solid #2a2a4a}
+.term-card{background:#1e1e3a;border:1px solid #2a2a4a;border-radius:10px;padding:16px 20px;margin-bottom:12px;transition:border-color .2s}
+.term-card:hover{border-color:#6366f1}
+.term-name{font-size:1.05rem;font-weight:700;color:#a78bfa;margin-bottom:2px}
+.term-name .eng{font-weight:400;color:#64748b;font-size:0.88rem;margin-left:8px}
+.term-def{color:#cbd5e1;font-size:0.92rem}
+.term-ref{margin-top:6px;font-size:0.82rem;color:#64748b}
+.term-ref a{color:#6366f1}
+.hidden{display:none}
+@media(max-width:640px){
+  body{line-height:1.6}
+  h1{font-size:1.5rem}
+  .container{padding:0 14px 40px}
+  .term-card{padding:12px 14px}
+}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <a href="index.html">&larr; 목차로</a>
+</div>
+<h1>용어 사전</h1>
+<p class="subtitle">게임이론 핵심 용어를 가나다순으로 정리합니다</p>
+
+<div class="container">
+  <div class="search-box">
+    <input type="text" id="search" placeholder="용어 검색..." oninput="filterTerms()">
+  </div>
+  <div class="letter-nav" id="letter-nav"></div>
+  <div id="glossary-content"></div>
+</div>
+
+<script>
+var terms = [
+  {ko:"게임트리",en:"Game Tree",def:"순차 게임을 마디(결정 시점)와 가지(행동)로 표현한 나무 구조. 전개형(extensive form) 표현이라고도 한다.",ref:"doc06"},
+  {ko:"공공재 게임",en:"Public Goods Game",def:"각자 공공 풀에 기여한 금액의 합에 배수를 곱해 균등 분배하는 게임. 무임승차가 개인에게 합리적이지만 전원 기여가 사회적 최적.",ref:"lab05"},
+  {ko:"공통 지식",en:"Common Knowledge",def:"모든 플레이어가 사실 X를 알고, 모두가 '모두가 X를 안다'는 것을 알고, 이것이 무한히 반복되는 상태. 균형 분석의 기본 가정.",ref:"doc01"},
+  {ko:"균형",en:"Equilibrium",def:"합리적인 플레이어들이 도달할 것으로 예측되는 전략 조합. 내시균형, 부분게임완전균형, 베이지안 균형 등 다양한 개념이 있다.",ref:"doc03"},
+  {ko:"기대보수",en:"Expected Payoff",def:"혼합전략을 사용할 때 각 결과의 보수에 발생 확률을 곱하여 합산한 값.",ref:"doc04"},
+  {ko:"내시균형",en:"Nash Equilibrium",def:"모든 플레이어가 자신의 전략에서 일방적으로 이탈할 유인이 없는 전략 조합. 존 내시(1950)가 정의.",ref:"doc03"},
+  {ko:"내시 협상해",en:"Nash Bargaining Solution",def:"비합의점 대비 각 플레이어 이득의 곱을 최대화하는 협상 결과. 4가지 공리(효율성, 대칭성, 무관한 대안의 독립, 불변성)를 만족하는 유일한 해.",ref:"doc06"},
+  {ko:"데드락",en:"Deadlock",def:"배신이 지배전략이면서 (배신, 배신)이 파레토 효율적인 게임. 죄수의 딜레마와 달리 딜레마가 없다.",ref:"doc05"},
+  {ko:"도덕적 해이",en:"Moral Hazard",def:"계약 후 상대의 행동을 관찰할 수 없어 생기는 비효율. 대리인이 노력을 줄이는 문제.",ref:"doc10"},
+  {ko:"루빈스타인 모델",en:"Rubinstein Bargaining Model",def:"두 플레이어가 교대로 분배를 제안하는 무한 순차 협상 모델. 할인인자가 클수록 균등 분배에 가까워진다.",ref:"doc06"},
+  {ko:"레몬 시장",en:"Market for Lemons",def:"정보 비대칭으로 좋은 상품이 시장에서 퇴출되는 역선택 현상. 애커로프(1970)가 분석.",ref:"doc07"},
+  {ko:"매-비둘기 게임",en:"Hawk-Dove Game",def:"자원을 두고 강경(매)과 양보(비둘기) 전략이 경쟁하는 게임. 치킨 게임과 구조가 같으며, 진화 게임이론의 핵심 모델.",ref:"doc05"},
+  {ko:"매칭 페니",en:"Matching Pennies",def:"순수전략 내시균형이 존재하지 않는 제로섬 게임. 각자 50:50 혼합전략만이 균형.",ref:"doc05"},
+  {ko:"메커니즘 설계",en:"Mechanism Design",def:"원하는 결과가 나오도록 게임의 규칙(메시지 공간, 결과 함수)을 설계하는 역(逆) 게임이론.",ref:"doc10"},
+  {ko:"민속 정리",en:"Folk Theorem",def:"할인인자가 충분히 크면, 개인 합리적 보수 이상의 거의 모든 보수 조합이 무한 반복게임의 균형으로 유지 가능하다는 정리.",ref:"doc08"},
+  {ko:"반복게임",en:"Repeated Game",def:"같은 단계 게임을 여러 번 플레이하는 게임. 유한 반복과 무한 반복으로 나뉜다.",ref:"doc08"},
+  {ko:"베르트랑 경쟁",en:"Bertrand Competition",def:"두 기업이 동시에 가격을 결정하는 과점 모델. 동질 상품일 때 두 기업만으로도 완전경쟁 결과(가격=한계비용)가 나오는 역설.",ref:"doc05"},
+  {ko:"베이즈 규칙",en:"Bayes' Rule",def:"새로운 정보(행동 관찰 등)를 사전 믿음에 반영하여 사후 믿음을 업데이트하는 확률 공식. P(θ|a) = P(a|θ)×P(θ)/P(a).",ref:"doc07"},
+  {ko:"베이지안 내시균형",en:"Bayesian Nash Equilibrium",def:"불완비정보 게임의 균형. 각 타입의 플레이어가 믿음에 기반하여 기대보수를 최대화하며, 믿음이 베이즈 규칙과 일관적인 상태.",ref:"doc07"},
+  {ko:"보수",en:"Payoff",def:"각 전략 조합의 결과로 플레이어가 얻는 수치. 선호를 반영한다.",ref:"doc01"},
+  {ko:"보수 행렬",en:"Payoff Matrix",def:"동시 게임을 표 형태로 요약한 것. 행은 플레이어 1의 전략, 열은 플레이어 2의 전략, 칸에 보수를 기록.",ref:"doc02"},
+  {ko:"복제자 동학",en:"Replicator Dynamics",def:"전략 비율이 적합도(기대보수)에 따라 변화하는 진화적 동학 모델. 평균보다 잘하는 전략의 비율이 증가한다.",ref:"doc08"},
+  {ko:"부분게임완전균형",en:"Subgame Perfect Nash Equilibrium (SPNE)",def:"모든 부분게임에서 내시균형인 전략 프로파일. 역진귀납법으로 구할 수 있다. 빈 위협을 배제한다.",ref:"doc06"},
+  {ko:"분리 균형",en:"Separating Equilibrium",def:"서로 다른 타입이 서로 다른 행동을 선택하여, 행동을 보면 타입을 추론할 수 있는 균형.",ref:"doc07"},
+  {ko:"비크리 경매",en:"Vickrey Auction",def:"2차 가격 밀봉 입찰 경매. 최고가 입찰자가 두 번째 높은 가격을 지불. 진실된 가치 입찰이 지배전략.",ref:"doc10"},
+  {ko:"사슴사냥",en:"Stag Hunt",def:"두 사냥꾼이 함께 사슴(큰 보상)을 잡거나 각자 토끼(작은 보상)를 잡는 게임. 신뢰 기반 협력 vs 안전의 딜레마.",ref:"doc05"},
+  {ko:"샤플리값",en:"Shapley Value",def:"협조게임에서 각 플레이어의 공정한 배분을 계산하는 방법. 모든 가능한 연합 순서에서의 한계 기여도의 평균.",ref:"doc09"},
+  {ko:"성별 전쟁",en:"Battle of the Sexes",def:"함께 가는 것이 중요하지만 선호하는 장소가 다른 조정+분배 갈등 게임.",ref:"doc05"},
+  {ko:"수입 동치 정리",en:"Revenue Equivalence Theorem",def:"특정 조건 하에서 영국식, 네덜란드식, 1가 밀봉, 2가 밀봉 경매의 기대 수입이 동일하다는 정리.",ref:"doc10"},
+  {ko:"순차 게임",en:"Sequential Game",def:"플레이어들이 순서대로 결정하며, 후에 결정하는 플레이어가 앞선 선택을 관찰할 수 있는 게임.",ref:"doc06"},
+  {ko:"신호 보내기",en:"Signaling",def:"사적 정보를 가진 쪽이 행동을 통해 자신의 타입을 전달하려는 시도. 스펜스 교육 모델이 대표적.",ref:"doc07"},
+  {ko:"역선택",en:"Adverse Selection",def:"정보 비대칭으로 나쁜 유형이 시장에 남고 좋은 유형이 퇴출되는 현상.",ref:"doc07"},
+  {ko:"역진귀납법",en:"Backward Induction",def:"게임의 끝에서부터 거꾸로 풀어가는 분석 방법. 순차 게임의 부분게임완전균형을 찾는 핵심 도구.",ref:"doc06"},
+  {ko:"유인정합성",en:"Incentive Compatibility",def:"메커니즘에서 참여자가 진실을 보고하는 것이 최적 전략인 성질.",ref:"doc10"},
+  {ko:"전략",en:"Strategy",def:"가능한 모든 상황에서 어떻게 행동할지를 미리 정한 완전한 계획.",ref:"doc01"},
+  {ko:"전략적 상호작용",en:"Strategic Interaction",def:"각 행위자의 결과가 자신의 행동뿐 아니라 다른 행위자의 행동에도 의존하는 상황.",ref:"doc01"},
+  {ko:"정보집합",en:"Information Set",def:"플레이어가 결정 시점에 구분할 수 없는 마디들의 묶음.",ref:"doc06"},
+  {ko:"정상형 게임",en:"Normal Form Game",def:"플레이어, 전략 집합, 보수 함수로 정의되는 게임의 표현 방식. 보수 행렬로 나타낸다.",ref:"doc02"},
+  {ko:"제로섬 게임",en:"Zero-Sum Game",def:"한 플레이어의 이득이 정확히 다른 플레이어의 손실인 완전 대립 게임.",ref:"doc05"},
+  {ko:"조정 게임",en:"Coordination Game",def:"플레이어들이 같은 선택을 하면 이득인 게임. 복수 균형이 존재하며 어디로 맞출지가 관건.",ref:"doc05"},
+  {ko:"죄수의 딜레마",en:"Prisoner's Dilemma",def:"개인 합리성(배신)이 집단 비효율을 낳는 게임. 배신이 지배전략이지만 상호 협력이 상호 배신보다 나은 딜레마.",ref:"doc05"},
+  {ko:"지배전략",en:"Dominant Strategy",def:"상대가 무엇을 하든 항상 다른 전략보다 같거나 더 나은 결과를 주는 전략.",ref:"doc02"},
+  {ko:"진화적으로 안정한 전략",en:"Evolutionarily Stable Strategy (ESS)",def:"집단 대부분이 사용할 때 소수의 돌연변이 전략이 침입할 수 없는 전략. 내시균형보다 강한 안정성 조건.",ref:"doc08"},
+  {ko:"치킨 게임",en:"Chicken Game",def:"두 플레이어가 양보와 강경 사이에서 선택하는 게임. 둘 다 강경이면 최악, 한쪽만 강경이면 강경한 쪽이 유리.",ref:"doc05"},
+  {ko:"코어",en:"Core",def:"협조게임에서 어떤 부분 연합도 이탈하여 더 나은 분배를 만들 수 없는 배분들의 집합.",ref:"doc09"},
+  {ko:"쿠르노 경쟁",en:"Cournot Competition",def:"두 기업이 동시에 생산량을 결정하는 과점 모델. 균형 가격은 독점과 완전경쟁 사이.",ref:"doc05"},
+  {ko:"타입",en:"Type",def:"플레이어의 사적 정보를 요약한 것. 비용, 품질, 능력, 선호 등.",ref:"doc07"},
+  {ko:"특성함수",en:"Characteristic Function",def:"협조게임에서 각 연합이 만들 수 있는 가치를 할당하는 함수 v: 2^N → ℝ.",ref:"doc09"},
+  {ko:"파레토 효율",en:"Pareto Efficiency",def:"어떤 플레이어도 다른 플레이어를 손해 보게 하지 않고는 더 나아질 수 없는 상태.",ref:"doc03"},
+  {ko:"플레이어",en:"Player",def:"게임에 참여하는 의사결정 주체. 개인, 기업, 국가 등이 될 수 있다.",ref:"doc01"},
+  {ko:"풀링 균형",en:"Pooling Equilibrium",def:"서로 다른 타입이 같은 행동을 선택하여, 행동만으로는 타입을 구분할 수 없는 균형.",ref:"doc07"},
+  {ko:"하사니 변환",en:"Harsanyi Transformation",def:"불완비정보를 불완전정보로 변환하는 방법. 자연이 타입을 무작위로 결정하는 것으로 모델링.",ref:"doc07"},
+  {ko:"할인인자",en:"Discount Factor (δ)",def:"미래 보수를 현재 가치로 환산하는 비율 (0<δ<1). δ가 클수록 인내심이 강하고 미래를 중시.",ref:"doc08"},
+  {ko:"현시 원리",en:"Revelation Principle",def:"어떤 메커니즘이 특정 균형을 달성할 수 있다면, 진실 보고가 균형인 직접 메커니즘으로도 같은 결과 달성 가능.",ref:"doc10"},
+  {ko:"혼합전략",en:"Mixed Strategy",def:"여러 순수전략에 확률을 배분하여 랜덤하게 선택하는 전략. 순수전략은 혼합전략의 특수한 경우.",ref:"doc04"},
+  {ko:"협조게임",en:"Cooperative Game",def:"플레이어들이 구속력 있는 합의를 할 수 있는 게임. 연합 형성과 이익 분배가 분석 초점.",ref:"doc09"},
+  {ko:"최적반응",en:"Best Response",def:"상대의 전략이 주어졌을 때 자신의 보수를 최대화하는 전략.",ref:"doc02"},
+  {ko:"IESDS",en:"Iterated Elimination of Strictly Dominated Strategies",def:"피지배전략을 반복적으로 제거하여 합리적 결과를 좁혀가는 분석 방법.",ref:"doc02"},
+  {ko:"Tit-for-Tat",en:"Tit-for-Tat",def:"반복게임 전략. 첫 라운드 협력, 이후 상대의 이전 행동을 그대로 따라함. 단순하면서 효과적.",ref:"doc08"},
+  {ko:"VCG 메커니즘",en:"Vickrey-Clarke-Groves Mechanism",def:"참여자가 진실된 가치를 보고하도록 유인하는 메커니즘. 각 참여자는 자신이 다른 사람들에게 끼치는 외부성만큼 지불.",ref:"doc10"}
+];
+
+// Sort by Korean
+terms.sort(function(a,b){return a.ko.localeCompare(b.ko,'ko')});
+
+// Build letter nav and content
+var letters = [];
+var content = '';
+var currentLetter = '';
+
+terms.forEach(function(t){
+  var first = t.ko.charAt(0);
+  // Get the Korean consonant group
+  var code = first.charCodeAt(0);
+  var letter;
+  if (code >= 0xAC00 && code <= 0xD7A3) {
+    var idx = Math.floor((code - 0xAC00) / 588);
+    var consonants = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    letter = consonants[idx];
+  } else {
+    letter = first.toUpperCase();
+  }
+
+  if (letter !== currentLetter) {
+    currentLetter = letter;
+    if (letters.indexOf(letter) === -1) letters.push(letter);
+    content += '<div class="section-letter" id="letter-' + letter + '">' + letter + '</div>';
+  }
+
+  var refLink = t.ref ? '<div class="term-ref">참조: <a href="' + t.ref + '.html">' + t.ref + '</a></div>' : '';
+  content += '<div class="term-card" data-search="' + t.ko + ' ' + t.en + ' ' + t.def + '">';
+  content += '<div class="term-name">' + t.ko + '<span class="eng">' + t.en + '</span></div>';
+  content += '<div class="term-def">' + t.def + '</div>';
+  content += refLink;
+  content += '</div>';
+});
+
+document.getElementById('glossary-content').innerHTML = content;
+
+// Build letter nav
+var navHtml = '';
+letters.forEach(function(l){
+  navHtml += '<a href="#letter-' + l + '">' + l + '</a>';
+});
+document.getElementById('letter-nav').innerHTML = navHtml;
+
+// Search filter
+function filterTerms(){
+  var q = document.getElementById('search').value.toLowerCase();
+  var cards = document.querySelectorAll('.term-card');
+  var sections = document.querySelectorAll('.section-letter');
+
+  cards.forEach(function(c){
+    var text = c.getAttribute('data-search').toLowerCase();
+    c.classList.toggle('hidden', q && text.indexOf(q) === -1);
+  });
+
+  // Hide empty section letters
+  sections.forEach(function(s){
+    var next = s.nextElementSibling;
+    var hasVisible = false;
+    while(next && !next.classList.contains('section-letter')){
+      if(!next.classList.contains('hidden')) hasVisible = true;
+      next = next.nextElementSibling;
+    }
+    s.classList.toggle('hidden', q && !hasVisible);
+  });
+}
+</script>
+</body>
+</html>

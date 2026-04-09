@@ -342,6 +342,88 @@ Step 2: 한 단계 앞 — 기업A의 결정
 
 ---
 
+## 6.8 협상 게임의 이론
+
+순차 게임의 중요한 응용 중 하나가 **협상(bargaining)**이다. 두 플레이어가 잉여(surplus)를 나누는 문제를 분석한다.
+
+### 내시 협상해 (Nash Bargaining Solution)
+
+존 내시는 협상 문제를 **공리적(axiomatic) 접근**으로 풀었다.
+
+**설정:**
+- 두 플레이어가 합의하면 일정한 이익을 나눈다
+- 합의 실패 시 각자 **비합의점(disagreement point)** d = (d₁, d₂)를 받는다
+- 합의 가능 영역: 합의하면 받을 수 있는 보수 조합의 집합
+
+**4가지 공리:**
+1. **파레토 효율성**: 합의는 낭비 없이 전체를 분배
+2. **대칭성**: 두 플레이어가 완전히 같다면 같은 몫
+3. **무관한 대안의 독립**: 선택하지 않은 대안을 제거해도 결과 불변
+4. **불변성**: 보수의 선형 변환에 결과가 비례적으로 변환
+
+**결과:** 이 4가지 공리를 만족하는 유일한 해는:
+
+\`\`\`
+내시 협상해 = argmax (u₁ - d₁)(u₂ - d₂)
+
+즉, 비합의점 대비 이득의 곱을 최대화하는 분배
+\`\`\`
+
+> **예시: 100만원 분배**
+> - 비합의점: (0, 0) (합의 실패 시 둘 다 0)
+> - 내시 협상해: (50, 50) → 균등 분배
+>
+> 비합의점이 (30, 0)이면? → 내시 협상해: (65, 35)
+> 합의 실패 시 유리한 쪽이 더 많은 몫을 가져간다.
+
+### 루빈스타인 교대 제안 모델 (1982)
+
+내시 협상해가 **공리에서 출발**한다면, 루빈스타인 모델은 **실제 협상 과정을 모델링**한다.
+
+**규칙:**
+1. 플레이어 1이 분배를 제안
+2. 플레이어 2가 수락 또는 거절
+3. 거절하면 역할을 바꿔 2가 제안
+4. 이것이 무한 반복, 매 라운드 할인인자 δ로 감소
+
+\`\`\`
+1라운드: P1 제안 → P2 수락/거절
+2라운드: P2 제안 → P1 수락/거절 (보수에 δ 곱)
+3라운드: P1 제안 → P2 수락/거절 (보수에 δ² 곱)
+...
+\`\`\`
+
+**균형 결과 (부분게임완전균형):**
+
+\`\`\`
+δ₁ = δ₂ = δ일 때:
+
+P1의 몫: 1/(1+δ)
+P2의 몫: δ/(1+δ)
+
+δ → 1이면: (1/2, 1/2) → 균등 분배
+δ가 작으면: 먼저 제안하는 쪽이 유리
+\`\`\`
+
+### 협상력의 결정 요인
+
+| 요인 | 설명 |
+|------|------|
+| **인내심 (δ)** | 기다릴 수 있는 쪽이 유리 |
+| **비합의점** | 합의 실패 시 대안이 좋은 쪽이 유리 |
+| **정보** | 상대의 유보 가격을 아는 쪽이 유리 |
+| **선제안 권한** | 먼저 제안하는 쪽이 약간 유리 (δ < 1일 때) |
+
+### 최후통첩 게임과의 연결
+
+Lab 02에서 체험하는 최후통첩 게임은 루빈스타인 모델의 **1라운드 버전**이다.
+
+- 이론적 SPNE: 제안자가 거의 전부를 가져감
+- 현실 실험: 40~50% 제안이 일반적, 20% 미만은 거절 빈도 높음
+- 이 차이가 **공정성 선호**와 **행동경제학**의 출발점이다
+
+---
+
 ## 핵심 정리
 
 | 개념 | 한 줄 요약 |
@@ -352,8 +434,10 @@ Step 2: 한 단계 앞 — 기업A의 결정
 | 부분게임 | 독립적으로 분석 가능한 하위 게임 |
 | 부분게임완전균형 | 모든 부분게임에서 내시균형인 전략 |
 | 신뢰성 | 위협/약속이 실행 시점에서도 최적인지 여부 |
+| 내시 협상해 | 비합의점 대비 이득의 곱을 최대화하는 분배 |
+| 루빈스타인 모델 | 교대 제안을 통한 협상의 순차 게임 모델 |
 
-> **다음 챕터 예고**: 7장에서는 상대의 **타입(보수 구조)을 모르는** 상황을 다룬다. 불완전정보 하에서 신호, 분리 균형, 풀링 균형 등의 개념을 배운다.
+> **다음 챕터 예고**: [7장](doc07.html)에서는 상대의 **타입(보수 구조)을 모르는** 상황을 다룬다. 불완전정보 하에서 신호, 분리 균형, 풀링 균형 등의 개념을 배운다.
 
 ---
 
@@ -365,5 +449,15 @@ Step 2: 한 단계 앞 — 기업A의 결정
 `;
 document.getElementById("content").innerHTML = marked.parse(md);
 </script>
+
+<div style="max-width:900px;margin:40px auto 20px;padding:0 20px">
+  <div style="background:#1a1a3a;border:1px solid #2a2a5a;border-radius:12px;padding:20px;text-align:center">
+    <div style="color:#64748b;font-size:0.85rem;margin-bottom:12px;font-weight:600;letter-spacing:1px">관련 자료</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+    <a href="ch06.html" style="display:inline-block;padding:8px 16px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#94a3b8;font-size:0.88rem;text-decoration:none;transition:all 0.2s" onmouseover="this.style.borderColor='#6366f1';this.style.color='#e0e0f0'" onmouseout="this.style.borderColor='#3a3a6a';this.style.color='#94a3b8'">챕터 06: 인터랙티브 학습</a>
+    <a href="lab02_sequential.html" style="display:inline-block;padding:8px 16px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#94a3b8;font-size:0.88rem;text-decoration:none;transition:all 0.2s" onmouseover="this.style.borderColor='#6366f1';this.style.color='#e0e0f0'" onmouseout="this.style.borderColor='#3a3a6a';this.style.color='#94a3b8'">Lab 02: 순차/동적 게임</a>
+    </div>
+  </div>
+</div>
 </body>
 </html>

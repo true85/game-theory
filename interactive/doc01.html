@@ -257,7 +257,33 @@ u = (u₁, u₂, ..., uₙ)  : 보수 함수들
 > - 구매자는 모른다
 > - 이 정보 비대칭이 거래 자체를 어렵게 만들 수 있다 (레몬 시장 문제)
 
-정보 구조는 7장에서 본격적으로 다룬다.
+정보 구조는 [7장](doc07.html)에서 본격적으로 다룬다.
+
+### 공통 지식 (Common Knowledge)
+
+게임이론에서 특히 중요한 정보 개념이 **공통 지식**이다.
+
+> 사실 X가 **공통 지식**이다 = 모두가 X를 알고, 모두가 "모두가 X를 안다"는 것을 알고, 모두가 "모두가 '모두가 X를 안다'는 것을 안다"는 것을 알고, ... (무한히 반복)
+
+\`\`\`
+1단계: 나는 X를 안다
+2단계: 나는 "상대도 X를 안다"는 것을 안다
+3단계: 나는 "상대가 '내가 X를 안다'는 것을 안다"는 것을 안다
+... (무한 반복)
+\`\`\`
+
+**왜 중요한가?**
+
+> **예시: 조정 게임**
+> 두 사람이 같은 장소에서 만나야 한다. "서울역에서 만나자"라고 약속했다.
+>
+> - "서울역"이라는 정보를 **둘 다 아는 것**만으로는 부족하다
+> - 상대가 "내가 알고 있다는 것"을 알아야 상대가 확신을 갖고 서울역에 온다
+> - 이 확신의 연쇄가 **공통 지식**이다
+>
+> 만약 문자가 제대로 전달됐는지 확신이 없다면? 공통 지식이 성립하지 않아 조정 실패 가능.
+
+게임이론의 균형 분석은 **게임 구조(규칙, 보수)가 공통 지식**이라는 가정에 기반한다. 이 가정이 성립하지 않으면 분석이 근본적으로 달라진다.
 
 ---
 
@@ -306,9 +332,10 @@ u = (u₁, u₂, ..., uₙ)  : 보수 함수들
 | 보수 | 전략 조합의 결과로 얻는 수치 (선호 반영) |
 | 동시 게임 | 상대의 선택을 모르고 결정 |
 | 순차 게임 | 앞선 선택을 관찰한 뒤 결정 |
+| 공통 지식 | 모두가 알고, 그 사실을 모두가 아는 무한 연쇄 |
 | 해 | 합리적 플레이어들이 도달할 것으로 예측되는 결과 |
 
-> **다음 챕터 예고**: 2장에서는 동시 게임을 행렬로 표현하는 방법과, 그 안에서 전략을 분석하는 기초 도구(지배전략, 최적반응)를 배운다.
+> **다음 챕터 예고**: [2장](doc02.html)에서는 동시 게임을 행렬로 표현하는 방법과, 그 안에서 전략을 분석하는 기초 도구(지배전략, 최적반응)를 배운다.
 
 ---
 
@@ -319,5 +346,14 @@ u = (u₁, u₂, ..., uₙ)  : 보수 함수들
 `;
 document.getElementById("content").innerHTML = marked.parse(md);
 </script>
+
+<div style="max-width:900px;margin:40px auto 20px;padding:0 20px">
+  <div style="background:#1a1a3a;border:1px solid #2a2a5a;border-radius:12px;padding:20px;text-align:center">
+    <div style="color:#64748b;font-size:0.85rem;margin-bottom:12px;font-weight:600;letter-spacing:1px">관련 자료</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+    <a href="ch01.html" style="display:inline-block;padding:8px 16px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#94a3b8;font-size:0.88rem;text-decoration:none;transition:all 0.2s" onmouseover="this.style.borderColor='#6366f1';this.style.color='#e0e0f0'" onmouseout="this.style.borderColor='#3a3a6a';this.style.color='#94a3b8'">챕터 01: 인터랙티브 학습</a>
+    </div>
+  </div>
+</div>
 </body>
 </html>

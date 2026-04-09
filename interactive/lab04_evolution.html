@@ -98,6 +98,13 @@ canvas{width:100%;height:280px;border-radius:8px;background:#0d0d20;display:bloc
 <p class="subtitle">반복적 상호작용과 진화적 역학에서 전략이 어떻게 선택되고 변화하는지 실험합니다</p>
 
 <div class="tabs" id="tabs"></div>
+<div style="max-width:780px;margin:0 auto 20px;padding:0 20px">
+  <div style="background:#12122a;border:1px solid #2a2a5a;border-radius:10px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+    <span style="background:#6366f130;color:#a78bfa;padding:4px 12px;border-radius:6px;font-size:0.82rem;font-weight:700">난이도 ★★★</span>
+    <span style="background:#2a2a5a;color:#94a3b8;padding:4px 10px;border-radius:6px;font-size:0.82rem">심화</span>
+    <span style="color:#94a3b8;font-size:0.85rem;flex:1;min-width:200px">다양한 전략의 장기적 생존력을 비교하세요. Tit-for-Tat이 왜 단순하면서도 강력한지, 공유지의 비극이 어떻게 발생하는지 관찰하세요.</span>
+  </div>
+</div>
 <div id="panels"></div>
 
 <script>
@@ -915,5 +922,15 @@ window.addEventListener('resize', () => {
   if (sdData.length > 0) drawLineChart('sd-canvas', sdData, ['삽질', '대기'], ['#22c55e', '#ef4444'], '비율');
 });
 </script>
+
+<div style="max-width:900px;margin:40px auto 20px;padding:0 20px">
+  <div style="background:#1a1a3a;border:1px solid #2a2a5a;border-radius:12px;padding:20px;text-align:center">
+    <div style="color:#64748b;font-size:0.85rem;margin-bottom:12px;font-weight:600;letter-spacing:1px">관련 자료</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+    <a href="ch08.html" style="display:inline-block;padding:8px 16px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#94a3b8;font-size:0.88rem;text-decoration:none;transition:all 0.2s" onmouseover="this.style.borderColor='#6366f1';this.style.color='#e0e0f0'" onmouseout="this.style.borderColor='#3a3a6a';this.style.color='#94a3b8'">챕터 08: 반복게임</a>
+    <a href="doc08.html" style="display:inline-block;padding:8px 16px;background:#12122a;border:1px solid #3a3a6a;border-radius:8px;color:#94a3b8;font-size:0.88rem;text-decoration:none;transition:all 0.2s" onmouseover="this.style.borderColor='#6366f1';this.style.color='#e0e0f0'" onmouseout="this.style.borderColor='#3a3a6a';this.style.color='#94a3b8'">교재 08: 반복게임 이론</a>
+    </div>
+  </div>
+</div>
 </body>
 </html>
